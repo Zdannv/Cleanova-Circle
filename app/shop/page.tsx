@@ -1,31 +1,22 @@
 import prisma from "../../lib/prisma";
 import CatalogClient from "./CatalogClient";
+import { toShopProduct } from "../../lib/shop";
+import { resolveSections } from "../../lib/landing";
 
 export const metadata = {
-  title: "Cleanova Shop — Katalog Produk Premium",
-  description: "Belanja produk perawatan koleksi premium di Cleanova Circle.",
+  title: "Cleanova Shop — Pembersih Perhiasan Plant-Based",
+  description: "Belanja pembersih perhiasan plant-based, paket hemat, gift box, dan aksesori perawatan perhiasan Cleanova.",
 };
 
 // Katalog harus selalu fresh — produk bisa ditambah/diubah admin kapan saja.
 export const dynamic = "force-dynamic";
 
 export default async function ShopPage() {
-  const products = await prisma.product.findMany({
-    orderBy: [{ isActive: "desc" }, { createdAt: "desc" }],
-  });
+  const [products, landing] = await Promise.all([
+    prisma.product.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } }),
+    prisma.landingPage.findUnique({ where: { id: "default" }, select: { sections: true } }),
+  ]);
+  const links = resolveSections(landing?.sections).links;
 
-  // Serialisasi Date supaya aman dilempar ke client component.
-  const serial = products.map((p) => ({
-    id: p.id,
-    name: p.name,
-    slug: p.slug,
-    description: p.description,
-    price: p.price,
-    stock: p.stock,
-    weight: p.weight,
-    imageUrl: p.imageUrl,
-    isActive: p.isActive,
-  }));
-
-  return <CatalogClient products={serial} />;
+  return <CatalogClient products={products.map(toShopProduct)} shopeeUrl={links.shopee} tiktokShopUrl={links.tiktokShop} />;
 }

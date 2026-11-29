@@ -244,6 +244,12 @@ export const ProductScalarFieldEnum = {
   weight: 'weight',
   imageUrl: 'imageUrl',
   isActive: 'isActive',
+  compareAtPrice: 'compareAtPrice',
+  gallery: 'gallery',
+  category: 'category',
+  highlights: 'highlights',
+  soldCount: 'soldCount',
+  rating: 'rating',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -289,7 +289,7 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
   // Loading skeleton saat hydrate.
   if (!isHydrated) {
     return (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-12">
         <div className="h-8 w-40 bg-stone-200 rounded animate-pulse mb-8" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-3">
@@ -302,16 +302,14 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-14 space-y-8">
       {/* Header */}
-      <header className="space-y-2">
-        <p className="text-[10px] uppercase tracking-widest text-amber-700 dark:text-amber-500 font-semibold">Cleanova Shop</p>
-        <h1 className="text-3xl md:text-4xl font-serif font-light tracking-tight">
-          Keranjang <span className="italic text-amber-600 dark:text-amber-500 font-medium">Belanja</span>
+      <header>
+        <p className="eyebrow text-amber-700 dark:text-amber-300">Cleanova Shop</p>
+        <h1 className="display mt-3 text-4xl sm:text-5xl">
+          Keranjang <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">belanja.</span>
         </h1>
-        <p className="text-sm text-stone-500 dark:text-stone-400 font-light">
-          Pastikan barang dan data pengiriman Anda sudah benar sebelum checkout.
-        </p>
+        <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">Cek kembali pesanan dan alamat pengiriman sebelum membayar.</p>
       </header>
 
       {items.length === 0 ? (
@@ -324,7 +322,7 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
           <p className="text-stone-500">Keranjang Anda masih kosong.</p>
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 mt-2 px-5 py-2.5 bg-stone-900 text-white text-xs font-bold uppercase tracking-wider rounded-full hover:bg-amber-600 transition-colors dark:bg-white dark:text-stone-900"
+            className="inline-flex items-center gap-1.5 mt-2 px-6 py-3 bg-ink text-white text-sm font-semibold rounded-full hover:bg-plum transition-colors dark:bg-white dark:text-ink"
           >
             Mulai Belanja
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -353,7 +351,7 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
                   <li key={it.productId} className="p-5 flex gap-4 items-start">
                     <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-800 flex-shrink-0">
                       {it.imageUrl ? (
-                        <Image src={it.imageUrl} alt={it.name} fill sizes="80px" className="object-contain p-1.5" unoptimized />
+                        <Image src={it.imageUrl} alt={it.name} fill sizes="80px" className="object-cover" unoptimized />
                       ) : null}
                     </div>
                     <div className="flex-1 min-w-0 space-y-2">

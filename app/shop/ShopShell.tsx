@@ -13,7 +13,7 @@ export default function ShopShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-mist text-ink dark:bg-stone-950 dark:text-stone-50 font-sans flex flex-col">
       {/* Top bar */}
       <header className="sticky top-0 z-40 bg-mist/85 dark:bg-stone-950/85 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 lg:h-[72px] flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 lg:h-[72px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4">
             <Link href="/" aria-label="Cleanova, ke beranda" className="text-[15px] text-plum dark:text-lavender">
               <Wordmark />
@@ -24,16 +24,19 @@ export default function ShopShell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          <nav className="flex items-center gap-2 sm:gap-4">
+          <nav className="flex items-center gap-1 sm:gap-2">
             <Link
               href="/shop"
               className={`text-sm font-medium px-3 py-2 rounded-full transition-colors ${
-                pathname === "/shop"
+                pathname === "/shop" || (pathname.startsWith("/shop/") && pathname !== "/shop/cart")
                   ? "text-ink bg-stone-200/70 dark:text-white dark:bg-stone-800"
                   : "text-stone-600 hover:text-stone-900 dark:text-stone-400"
               }`}
             >
-              Katalog
+              Produk
+            </Link>
+            <Link href="/dashboard" className="hidden sm:inline-flex text-sm font-medium px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 dark:text-stone-400 transition-colors">
+              Komunitas
             </Link>
             <Link
               href="/shop/cart"
@@ -60,7 +63,7 @@ export default function ShopShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
 
       <footer className="bg-ink text-stone-400 dark:bg-black">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-4">
             <Wordmark className="text-sm text-white" />
             <span>&copy; {new Date().getFullYear()} Cleanova Circle. Semua hak dilindungi.</span>

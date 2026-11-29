@@ -6,8 +6,10 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
+import { toast } from "sonner";
 
 const STORAGE_KEY = "cleanova_cart_v1";
 
@@ -54,6 +56,34 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
     setIsHydrated(true);
   }, []);
+
+  // Sekali setelah hydrate: selaraskan keranjang dengan data produk terbaru di server.
+  const synced = useRef(false);
+  useEffect(() => {
+    if (!isHydrated || synced.current) return;
+    synced.current = true;
+    const ids = items.map((it) => it.productId);
+    if (ids.length === 0) return;
+    fetch("/api/shop/cart-sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids }) })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { products?: { id: string; name: string; price: number; imageUrl: string; stock: number; weight: number }[] } | null) => {
+        if (!data?.products) return;
+        const fresh = new Map(data.products.map((p) => [p.id, p]));
+        let removed = 0;
+        setItems((prev) =>
+          prev.flatMap((it) => {
+            const p = fresh.get(it.productId);
+            if (!p || p.stock <= 0) {
+              removed++;
+              return [];
+            }
+            return [{ ...it, name: p.name, price: p.price, imageUrl: p.imageUrl, stock: p.stock, weight: p.weight, quantity: Math.min(it.quantity, p.stock) }];
+          })
+        );
+        if (removed > 0) toast.info(`${removed} produk di keranjang sudah tidak tersedia dan dihapus.`);
+      })
+      .catch(() => {});
+  }, [isHydrated, items]);
 
   // Persist setiap perubahan.
   useEffect(() => {

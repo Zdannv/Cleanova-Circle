@@ -52,7 +52,7 @@ export default async function Home() {
     prisma.product.findMany({
       where: { isActive: true },
       take: 4,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }],
     }),
   ]);
 
@@ -253,8 +253,8 @@ export default async function Home() {
                 {products.map((product) => {
                   const isOut = product.stock <= 0;
                   return (
-                    <Link key={product.id} href="/shop" className="group block">
-                      <div className={`relative overflow-hidden rounded-2xl bg-lavender-soft dark:bg-stone-900 ${fewProducts ? "aspect-[4/5] sm:aspect-square" : "aspect-[4/5]"}`}>
+                    <Link key={product.id} href={`/shop/${product.slug}`} className="group block">
+                      <div className={`relative overflow-hidden rounded-2xl bg-lavender-soft dark:bg-stone-900 aspect-square`}>
                         {product.imageUrl ? (
                           <Image
                             src={product.imageUrl}
@@ -278,7 +278,12 @@ export default async function Home() {
                       </div>
                       <div className="mt-4 flex items-start justify-between gap-4">
                         <h3 className="font-semibold text-base sm:text-lg text-ink dark:text-white leading-snug">{product.name}</h3>
-                        <p className="font-semibold text-base sm:text-lg text-ink dark:text-white whitespace-nowrap">{formatRupiah(product.price)}</p>
+                        <div className="text-right">
+                          <p className="font-semibold text-base sm:text-lg text-ink dark:text-white whitespace-nowrap">{formatRupiah(product.price)}</p>
+                          {product.compareAtPrice && product.compareAtPrice > product.price && (
+                            <p className="text-xs text-stone-400 line-through">{formatRupiah(product.compareAtPrice)}</p>
+                          )}
+                        </div>
                       </div>
                     </Link>
                   );

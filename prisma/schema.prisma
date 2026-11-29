@@ -196,6 +196,13 @@ model Product {
   weight      Int         @default(500) // berat dalam gram (untuk hitung ongkir)
   imageUrl    String
   isActive    Boolean     @default(true)
+  // Marketplace
+  compareAtPrice Int?                 // harga sebelum diskon (opsional)
+  gallery        String[]  @default([]) // foto tambahan selain imageUrl
+  category       String    @default("Pembersih")
+  highlights     String[]  @default([]) // label singkat, mis. "Aman untuk kulit"
+  soldCount      Int       @default(0)  // terjual (di Shopee) untuk social proof
+  rating         Float?
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   OrderItem   OrderItem[]

@@ -1,334 +1,191 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCart, formatRupiah } from "./CartContext";
-import { toast } from "sonner";
+import ProductCard from "./components/ProductCard";
+import { PRODUCT_CATEGORIES, discountPercent, type ShopProduct } from "../../lib/shop";
 
-type Product = {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  price: number;
-  stock: number;
-  weight: number;
-  imageUrl: string;
-  isActive: boolean;
-};
+type Sort = "BEST" | "NEWEST" | "PRICE_ASC" | "PRICE_DESC" | "DISCOUNT";
 
-export default function CatalogClient({ products }: { products: Product[] }) {
-  const { add, totalQty } = useCart();
-  const [justAdded, setJustAdded] = useState<string | null>(null);
-  
-  // Interactive search & filter state
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState<"ALL" | "INSTOCK">("ALL");
-  const [sortBy, setSortBy] = useState<"NEWEST" | "PRICE_ASC" | "PRICE_DESC">("NEWEST");
+const SORTS: { value: Sort; label: string }[] = [
+  { value: "BEST", label: "Terlaris" },
+  { value: "NEWEST", label: "Terbaru" },
+  { value: "DISCOUNT", label: "Diskon terbesar" },
+  { value: "PRICE_ASC", label: "Harga terendah" },
+  { value: "PRICE_DESC", label: "Harga tertinggi" },
+];
 
-  const handleAdd = (p: Product) => {
-    add({
-      productId: p.id,
-      name: p.name,
-      price: p.price,
-      imageUrl: p.imageUrl,
-      stock: p.stock,
-      weight: p.weight,
-      quantity: 1,
-    });
-    setJustAdded(p.id);
-    toast.success(`${p.name} berhasil ditambahkan ke keranjang!`, {
-      action: {
-        label: "Buka Keranjang",
-        onClick: () => window.location.href = "/shop/cart"
-      }
-    });
-    window.setTimeout(() => setJustAdded((cur) => (cur === p.id ? null : cur)), 1400);
-  };
+const TRUST = [
+  { title: "100% original", text: "Langsung dari Cleanova", icon: "M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" },
+  { title: "Plant-based", text: "0% alkohol & amonia", icon: "M12 3c-1.5 3-6 5.5-6 10a6 6 0 0 0 12 0c0-4.5-4.5-7-6-10Zm0 0v18" },
+  { title: "Kirim ke seluruh Indonesia", text: "Ongkir dihitung otomatis", icon: "M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" },
+  { title: "Pembayaran aman", text: "Diproses lewat Midtrans", icon: "M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" },
+];
 
-  // Filtered & Sorted products computation
-  const filteredProducts = useMemo(() => {
-    let result = [...products];
+export default function CatalogClient({ products, shopeeUrl, tiktokShopUrl }: { products: ShopProduct[]; shopeeUrl: string; tiktokShopUrl: string }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string>("");
+  const [sort, setSort] = useState<Sort>("BEST");
 
-    // Search query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.description && p.description.toLowerCase().includes(q))
-      );
+  const counts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const p of products) map[p.category] = (map[p.category] ?? 0) + 1;
+    return map;
+  }, [products]);
+  const categories = [...PRODUCT_CATEGORIES.filter((c) => counts[c]), ...Object.keys(counts).filter((c) => !PRODUCT_CATEGORIES.includes(c as (typeof PRODUCT_CATEGORIES)[number]))];
+
+  // Tiga produk terlaris mendapat label.
+  const bestIds = useMemo(
+    () => new Set([...products].filter((p) => p.soldCount > 0).sort((a, b) => b.soldCount - a.soldCount).slice(0, 3).map((p) => p.id)),
+    [products]
+  );
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = products.filter((p) => (!category || p.category === category) && (!q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)));
+    const byDiscount = (p: ShopProduct) => discountPercent(p.price, p.compareAtPrice) ?? 0;
+    switch (sort) {
+      case "BEST":
+        return list.sort((a, b) => b.soldCount - a.soldCount);
+      case "PRICE_ASC":
+        return list.sort((a, b) => a.price - b.price);
+      case "PRICE_DESC":
+        return list.sort((a, b) => b.price - a.price);
+      case "DISCOUNT":
+        return list.sort((a, b) => byDiscount(b) - byDiscount(a));
+      default:
+        return list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
+  }, [products, query, category, sort]);
 
-    // Availability filter
-    if (selectedFilter === "INSTOCK") {
-      result = result.filter((p) => p.stock > 0 && p.isActive);
-    }
-
-    // Sorting logic
-    if (sortBy === "PRICE_ASC") {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sortBy === "PRICE_DESC") {
-      result.sort((a, b) => b.price - a.price);
-    } else {
-      // NEWEST — sorted by default from the server
-    }
-
-    return result;
-  }, [products, searchQuery, selectedFilter, sortBy]);
+  const chip = (active: boolean) =>
+    `inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+      active ? "bg-ink text-white dark:bg-white dark:text-ink" : "border border-stone-200 bg-white text-stone-700 hover:border-ink dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+    }`;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-12">
-      
-      {/* Header / Hero */}
-      <header className="space-y-4 text-center sm:text-left relative">
-        <span className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-amber-700 dark:text-amber-400 font-semibold bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/40 px-3.5 py-1.5 rounded-full">
-          Catalog Premium
-        </span>
-        <h1 className="display text-4xl md:text-6xl text-ink dark:text-white">
-          Produk Perawatan <br />
-          <span className="block mt-1 font-serif italic font-normal tracking-tight text-plum dark:text-lavender">Koleksi Berharga Anda.</span>
-        </h1>
-        <p className="text-stone-600 dark:text-stone-400 max-w-2xl text-sm sm:text-base leading-relaxed mx-auto sm:mx-0">
-          Pilihan formula orisinal, ultrasonic cleaner, dan lap pembersih mikrofiber yang dikurasi khusus untuk memulihkan keindahan perhiasan serta logam mulia secara instan.
-        </p>
-      </header>
-
-      {/* Interactive Search & Filters Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 bg-white dark:bg-stone-900/60 p-4 md:p-5 rounded-2xl border border-stone-200/80 dark:border-stone-850 shadow-sm backdrop-blur">
-        
-        {/* Search Input */}
-        <div className="relative flex-1 min-w-[260px]">
-          <svg
-            className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2.5}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            type="text"
-            placeholder="Cari nama produk atau bahan perawatan..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-11 pr-16 py-3 rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
-          />
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 hover:text-amber-600 transition-colors"
-            >
-              Reset
-            </button>
-          )}
-        </div>
-
-        {/* Filters Tabs & Sorting Dropdown */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-          {/* Availability Tabs */}
-          <div className="flex bg-stone-100 dark:bg-stone-950 p-1 rounded-xl border border-stone-200/60 dark:border-stone-850 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => setSelectedFilter("ALL")}
-              className={`flex-1 sm:flex-none px-5 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
-                selectedFilter === "ALL"
-                  ? "bg-white text-stone-900 shadow-sm dark:bg-stone-900 dark:text-white"
-                  : "text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
-              }`}
-            >
-              Semua
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedFilter("INSTOCK")}
-              className={`flex-1 sm:flex-none px-5 py-2 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all ${
-                selectedFilter === "INSTOCK"
-                  ? "bg-white text-stone-900 shadow-sm dark:bg-stone-900 dark:text-white"
-                  : "text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
-              }`}
-            >
-              Tersedia
-            </button>
-          </div>
-
-          {/* Sorting */}
-          <div className="relative w-full sm:w-auto">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as any)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-stone-200 dark:border-stone-850 bg-stone-50 dark:bg-stone-950 text-[10px] font-bold uppercase tracking-wider text-stone-650 dark:text-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer appearance-none pr-10"
-            >
-              <option value="NEWEST">Terbaru</option>
-              <option value="PRICE_ASC">Harga Terendah</option>
-              <option value="PRICE_DESC">Harga Tertinggi</option>
-            </select>
-            <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-stone-500">
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-              </svg>
+    <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-10">
+      {/* Banner */}
+      <section className="relative overflow-hidden rounded-[1.75rem] bg-lavender-soft dark:bg-stone-900">
+        <div className="grid items-center gap-6 md:grid-cols-2">
+          <div className="relative z-10 p-6 sm:p-10 lg:p-14">
+            <p className="eyebrow text-amber-700 dark:text-amber-300">Cleanova Official Store</p>
+            <h1 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
+              Rawat perhiasan,
+              <span className="block font-serif italic font-normal tracking-tight text-plum dark:text-lavender">kinclong dalam 10 menit.</span>
+            </h1>
+            <p className="mt-4 max-w-md text-stone-600 dark:text-stone-300">Pembersih plant-based, paket hemat, gift box, dan aksesori perawatan — langsung dari brand-nya.</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <a href="#katalog" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink">
+                Belanja sekarang
+              </a>
+              <button type="button" onClick={() => { setCategory("Paket Hemat"); document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-6 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors dark:border-stone-700 dark:bg-transparent dark:text-white">
+                Lihat paket hemat
+              </button>
             </div>
           </div>
-        </div>
-
-      </div>
-
-      {/* Catalog Grid */}
-      {filteredProducts.length === 0 ? (
-        <div className="border border-dashed border-stone-300 dark:border-stone-800 rounded-3xl py-24 text-center max-w-md mx-auto space-y-4">
-          <div className="w-12 h-12 rounded-full bg-stone-100 dark:bg-stone-900 flex items-center justify-center mx-auto text-stone-400">
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+          <div className="relative h-64 md:h-full md:min-h-[420px]">
+            <Image src="/media/still-silver-chain.jpg" alt="Natural Jewelry Wash bersama perhiasan perak" fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-lavender-soft/70 via-transparent to-transparent md:bg-gradient-to-r md:from-lavender-soft md:via-lavender-soft/20 md:to-transparent dark:from-stone-900" />
           </div>
-          <h3 className="font-serif text-lg text-stone-900 dark:text-white font-medium">Produk Tidak Ditemukan</h3>
-          <p className="text-stone-550 dark:text-stone-400 text-xs font-light max-w-xs mx-auto leading-relaxed">
-            Tidak ada produk perawatan yang sesuai dengan kata kunci pencarian Anda. Silakan coba kata kunci lain.
-          </p>
-          <button
-            onClick={() => {
-              setSearchQuery("");
-              setSelectedFilter("ALL");
-              setSortBy("NEWEST");
-            }}
-            className="px-5 py-2.5 bg-stone-900 text-white dark:bg-white dark:text-stone-950 font-semibold text-[10px] uppercase tracking-wider rounded-lg transition-colors hover:bg-amber-500 hover:text-stone-950"
-          >
-            Reset Semua Filter
-          </button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8">
-          {filteredProducts.map((p) => {
-            const isOut = !p.isActive || p.stock <= 0;
-            const wasJustAdded = justAdded === p.id;
-            return (
-              <article
-                key={p.id}
-                className="group relative flex flex-col"
-              >
-                {/* Image Container with Hover Scaling */}
-                <div className="relative aspect-[4/5] rounded-2xl bg-lavender-soft dark:bg-stone-900 overflow-hidden">
-                  {p.imageUrl ? (
-                    <Image
-                      src={p.imageUrl}
-                      alt={p.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className={`object-cover transition-transform duration-700 ease-out ${isOut ? "opacity-40 grayscale" : "group-hover:scale-[1.04]"}`}
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="absolute inset-0 grid place-items-center text-stone-400 text-xs">Tidak ada gambar</div>
-                  )}
+      </section>
 
-                  {/* Stock Badges / Label Tags */}
-                  {isOut ? (
-                    <span className="absolute top-3.5 left-3.5 px-3 py-1 bg-stone-950 text-white text-[9px] uppercase tracking-widest font-extrabold rounded-full shadow backdrop-blur-sm">
-                      Habis
-                    </span>
-                  ) : p.stock <= 5 ? (
-                    <span className="absolute top-3.5 left-3.5 px-3 py-1 bg-rose-600 text-white text-[9px] uppercase tracking-widest font-extrabold rounded-full shadow">
-                      Sisa {p.stock} pcs!
-                    </span>
-                  ) : (
-                    <span className="absolute top-3.5 left-3.5 px-2.5 py-1 bg-amber-400/90 text-stone-950 text-[8px] uppercase tracking-widest font-extrabold rounded-full shadow">
-                      Tersedia
-                    </span>
-                  )}
-                  
-                  {p.weight && (
-                    <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-2 py-0.5 text-[10px] text-stone-600 font-medium">
-                      {p.weight} g
-                    </span>
-                  )}
-                </div>
+      {/* Jaminan */}
+      <ul className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        {TRUST.map((t) => (
+          <li key={t.title} className="flex items-center gap-3 rounded-2xl border border-stone-200/70 bg-white p-3 sm:p-4 dark:border-stone-800 dark:bg-stone-900">
+            <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-lavender-soft text-plum dark:bg-stone-800 dark:text-lavender">
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d={t.icon} /></svg>
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold leading-tight">{t.title}</span>
+              <span className="block text-xs text-stone-500 dark:text-stone-400">{t.text}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
 
-                {/* Content Block */}
-                <div className="pt-4 flex flex-col flex-1 gap-4">
-                  <div className="space-y-1.5 flex-1">
-                    <h3 className="font-semibold text-base sm:text-lg leading-snug text-ink dark:text-white line-clamp-2">
-                      {p.name}
-                    </h3>
-                    {p.description && (
-                      <p className="text-sm text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">
-                        {p.description}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Pricing and Action Button */}
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">Harga</p>
-                      <p className="font-semibold text-stone-900 dark:text-white text-sm sm:text-base">{formatRupiah(p.price)}</p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleAdd(p)}
-                      disabled={isOut}
-                      aria-label={`Tambah ${p.name} ke keranjang`}
-                      className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-semibold rounded-full transition-all active:scale-95 duration-150 ${
-                        isOut
-                          ? "bg-stone-100 text-stone-400 cursor-not-allowed dark:bg-stone-850 dark:text-stone-600"
-                          : wasJustAdded
-                            ? "bg-emerald-600 text-white"
-                            : "bg-ink text-white hover:bg-plum dark:bg-white dark:text-ink dark:hover:bg-lavender"
-                      }`}
-                    >
-                      {wasJustAdded ? (
-                        <>
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                          </svg>
-                          ✓ Masuk
-                        </>
-                      ) : isOut ? (
-                        "Habis"
-                      ) : (
-                        <>
-                          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-                          </svg>
-                          Beli
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Cart Navigation Helper */}
-      <div className="bg-plum-deep text-white rounded-[2rem] p-8 md:p-14 text-center relative overflow-hidden">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500/35 blur-3xl"></div>
-        <div className="relative z-10 space-y-6">
-          <div className="space-y-2">
-            <p className="eyebrow text-lavender">
-              {totalQty > 0 ? `Terdapat ${totalQty} Produk Di Keranjang Anda` : "Keranjang Belanja"}
-            </p>
-            <h2 className="display text-3xl md:text-5xl">
-              Siap untuk <span className="font-serif italic font-normal tracking-tight text-lavender">checkout?</span>
-            </h2>
+      {/* Katalog */}
+      <section id="katalog" className="scroll-mt-24 pt-12">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="display text-3xl sm:text-4xl text-ink dark:text-white">
+            Semua <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">produk</span>
+          </h2>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <label className="relative block sm:w-72">
+              <span className="sr-only">Cari produk</span>
+              <svg className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari produk…" className="w-full rounded-full border border-stone-200 bg-white py-2.5 pl-11 pr-4 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-900" />
+            </label>
+            <label className="relative">
+              <span className="sr-only">Urutkan</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="w-full appearance-none rounded-full border border-stone-200 bg-white py-2.5 pl-4 pr-10 text-sm font-medium focus:border-amber-400 focus:outline-none dark:border-stone-700 dark:bg-stone-900 sm:w-auto">
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>{s.label}</option>
+                ))}
+              </select>
+              <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>
+            </label>
           </div>
-          
-          <Link
-            href="/shop/cart"
-            className="inline-flex items-center gap-2.5 px-8 py-4 bg-white hover:bg-lavender active:scale-95 duration-150 text-ink font-semibold text-sm rounded-full transition-colors"
-          >
-            Buka Keranjang Belanja
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272" />
-            </svg>
-          </Link>
         </div>
-      </div>
-      
+
+        <nav aria-label="Kategori produk" className="-mx-4 mt-5 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+          <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+            <li>
+              <button type="button" onClick={() => setCategory("")} className={chip(!category)}>
+                Semua <span className={!category ? "text-white/60 dark:text-ink/50" : "text-stone-400"}>{products.length}</span>
+              </button>
+            </li>
+            {categories.map((c) => (
+              <li key={c}>
+                <button type="button" onClick={() => setCategory(c)} className={chip(category === c)}>
+                  {c} <span className={category === c ? "text-white/60 dark:text-ink/50" : "text-stone-400"}>{counts[c]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {visible.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-dashed border-stone-300 py-16 text-center dark:border-stone-700">
+            <p className="font-semibold">Produk tidak ditemukan</p>
+            <p className="mt-1 text-sm text-stone-500">Coba kata kunci lain atau pilih kategori “Semua”.</p>
+            <button type="button" onClick={() => { setQuery(""); setCategory(""); }} className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-ink">
+              Reset filter
+            </button>
+          </div>
+        ) : (
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            {visible.map((p) => (
+              <ProductCard key={p.id} product={p} badge={bestIds.has(p.id) ? "Terlaris" : undefined} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Marketplace lain */}
+      <section className="mt-16 grid gap-3 sm:grid-cols-2">
+        <a href={shopeeUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl bg-white p-5 transition-colors hover:bg-lavender-soft dark:bg-stone-900 dark:hover:bg-stone-800">
+          <span>
+            <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[#ee4d2d]">Shopee Mall</span>
+            <span className="mt-1 block font-semibold">Belanja juga di Official Shopee Store</span>
+          </span>
+          <span className="text-plum transition-transform group-hover:translate-x-1 dark:text-lavender">↗</span>
+        </a>
+        <a href={tiktokShopUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl bg-white p-5 transition-colors hover:bg-lavender-soft dark:bg-stone-900 dark:hover:bg-stone-800">
+          <span>
+            <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">TikTok Shop</span>
+            <span className="mt-1 block font-semibold">Ikuti live & promo di TikTok Shop</span>
+          </span>
+          <span className="text-plum transition-transform group-hover:translate-x-1 dark:text-lavender">↗</span>
+        </a>
+      </section>
+
+      <p className="mt-6 text-center text-xs text-stone-400">
+        Rating & jumlah terjual diambil dari toko resmi Cleanova di Shopee. <Link href="/" className="underline underline-offset-2">Kembali ke beranda</Link>
+      </p>
     </div>
   );
 }
