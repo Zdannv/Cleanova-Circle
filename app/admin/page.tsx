@@ -27,6 +27,12 @@ export default async function AdminOverviewPage() {
     prisma.order.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, shippingName: true, totalAmount: true, status: true, createdAt: true } }),
     prisma.video.count({ where: { isFeatured: true } }),
   ]);
+  const [jewelryItems, lemariUsers, glowPending, glowApproved] = await Promise.all([
+    prisma.jewelryItem.count(),
+    prisma.jewelryItem.groupBy({ by: ["userId"] }).then((g) => g.length),
+    prisma.glowPost.count({ where: { status: "PENDING" } }),
+    prisma.glowPost.count({ where: { status: "APPROVED" } }),
+  ]);
 
   const quick = [
     { label: "Tambah video", href: "/admin/videos?new=1", text: "Upload MP4 atau link YouTube" },
@@ -57,6 +63,18 @@ export default async function AdminOverviewPage() {
       <div className="mt-4 rounded-2xl bg-plum p-6 text-white sm:p-7">
         <p className="text-sm text-white/70">Total penjualan (pesanan dibayar)</p>
         <p className="mt-2 text-4xl font-semibold tracking-tight">{rupiah(revenue._sum.totalAmount ?? 0)}</p>
+      </div>
+
+      {glowPending > 0 && (
+        <Link href="/admin/galeri" className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold text-amber-900 hover:border-amber-300 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+          <span>{glowPending} foto before–after menunggu ditinjau di Galeri Kilau</span>
+          <span aria-hidden="true">Tinjau →</span>
+        </Link>
+      )}
+
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4">
+        <StatCard label="Lemari Perhiasan" value={jewelryItems} hint={`perhiasan dicatat oleh ${lemariUsers} member`} />
+        <StatCard label="Galeri Kilau" value={glowApproved} hint={glowPending ? `tampil · ${glowPending} menunggu` : "postingan tampil"} href="/admin/galeri" />
       </div>
 
       <section className="mt-8">

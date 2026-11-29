@@ -106,3 +106,23 @@ export type Order = Prisma.OrderModel
  * 
  */
 export type OrderItem = Prisma.OrderItemModel
+/**
+ * Model JewelryItem
+ * 
+ */
+export type JewelryItem = Prisma.JewelryItemModel
+/**
+ * Model CareLog
+ * 
+ */
+export type CareLog = Prisma.CareLogModel
+/**
+ * Model GlowPost
+ * 
+ */
+export type GlowPost = Prisma.GlowPostModel
+/**
+ * Model GlowReaction
+ * 
+ */
+export type GlowReaction = Prisma.GlowReactionModel

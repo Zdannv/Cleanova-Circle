@@ -5,6 +5,9 @@ import Wordmark from "../components/Wordmark";
 import LazyVideo from "../components/LazyVideo";
 import ReelsStrip from "../components/ReelsStrip";
 import { DEFAULT_TEXTS, isVideoSrc, resolveSections, type LandingTextKey, type MediaRef } from "../lib/landing";
+import { getServerSession } from "next-auth";
+import { authOptions } from "./api/auth/[...nextauth]/route";
+import { Swatch } from "./dashboard/components/Swatch";
 
 const ArrowIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -46,15 +49,52 @@ function MediaFill({ media, alt, sizes, eager = false, label }: { media: MediaRe
 
 const isRemote = (src: string) => src.startsWith("http");
 
+/** Fitur khusus member yang dipamerkan di landing page. */
+const CIRCLE_FEATURES = [
+  {
+    key: "cek",
+    href: "/dashboard/cek-kilau",
+    title: "Cek Kilau",
+    text: "Cek kondisi perhiasan, jam & aksesori dalam 30 detik.",
+    points: ["Skor kilau", "Tips sesuai kondisi", "Produk yang pas"],
+    image: "/media/circle-cek-kilau.jpg",
+    alt: "Tangan memakai jam tangan dan gelang",
+    video: null,
+  },
+  {
+    key: "lemari",
+    href: "/dashboard/lemari",
+    title: "Lemari Perhiasan",
+    text: "Catat koleksimu, kami yang ingat jadwalnya.",
+    points: ["Notif pengingat", "Jadwal per barang", "Riwayat perawatan"],
+    image: "/media/circle-lemari.jpg",
+    alt: "Kotak perhiasan berisi anting dan cincin",
+    video: null,
+  },
+  {
+    key: "galeri",
+    href: "/dashboard/galeri",
+    title: "Galeri Kilau",
+    text: "Hasil nyata dari sesama member.",
+    points: ["Geser before–after", "Kasih reaksi", "Dikurasi tim Cleanova"],
+    image: "/media/reel-hasil.jpg",
+    alt: "Perhiasan emas setelah dibersihkan",
+    video: "/media/reel-hasil.mp4",
+  },
+] as const;
+
 export default async function Home() {
-  const [landingPage, products] = await Promise.all([
+  const [landingPage, products, session] = await Promise.all([
     prisma.landingPage.findUnique({ where: { id: "default" } }),
     prisma.product.findMany({
       where: { isActive: true },
       take: 4,
       orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }],
     }),
+    getServerSession(authOptions),
   ]);
+  const isMember = !!session?.user;
+  const memberHref = (path: string) => (isMember ? path : "/register");
 
   const s = resolveSections(landingPage?.sections);
 
@@ -362,7 +402,7 @@ export default async function Home() {
               <div className="flex flex-col items-start gap-3">
                 <p className="flex items-center gap-2 text-sm text-lavender-soft/85">
                   <Sparkle className="w-3 h-3 text-lavender" />
-                  Gratis: tips &amp; video perawatan perhiasan.
+                  Gratis: Cek Kilau, Lemari Perhiasan &amp; Galeri Kilau.
                 </p>
                 <Link
                   href="/register"
@@ -374,24 +414,105 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
-              {content.features.map((feature, i) => (
-                <article key={i} className="group relative aspect-[4/5] overflow-hidden rounded-2xl bg-plum">
-                  <Image
-                    src={feature.imageUrl}
-                    alt={feature.title}
-                    fill
-                    unoptimized={isRemote(feature.imageUrl)}
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-plum-deep via-plum-deep/10 to-transparent" />
-                  <div className="absolute inset-x-0 bottom-0 p-6">
-                    <h3 className="text-xl sm:text-2xl font-semibold tracking-tight">{feature.title}</h3>
-                    <p className="mt-1.5 text-sm leading-relaxed text-white/80 line-clamp-2">{feature.description}</p>
-                  </div>
-                </article>
-              ))}
+            {/* Fitur member Circle */}
+            <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:overflow-visible lg:px-0">
+              <ul className="flex w-max snap-x snap-mandatory gap-3 sm:gap-4 lg:grid lg:w-auto lg:grid-cols-3 lg:gap-6">
+                {CIRCLE_FEATURES.map((f) => (
+                  <li key={f.key} className="w-[80vw] max-w-[360px] shrink-0 snap-start lg:w-auto lg:max-w-none">
+                    <Link href={memberHref(f.href)} className="group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-plum text-white ring-1 ring-white/10 xl:aspect-[4/5]">
+                      {f.video ? (
+                        <LazyVideo src={f.video} poster={f.image} label={f.title} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                      ) : (
+                        <Image src={f.image} alt={f.alt} fill sizes="(max-width: 1024px) 360px, 33vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-plum-deep via-plum-deep/45 to-transparent" />
+
+                      {/* Contoh tampilan fitur */}
+                      <div aria-hidden="true" className="absolute inset-x-4 top-4 sm:inset-x-5 sm:top-5">
+                        {f.key === "cek" && (
+                          <div className="space-y-2">
+                            <div className="flex w-fit items-center gap-3 rounded-2xl bg-white/90 p-2.5 pr-4 text-ink shadow-lg backdrop-blur-md">
+                              <span className="relative grid h-12 w-12 place-items-center">
+                                <svg viewBox="0 0 48 48" className="absolute inset-0 -rotate-90">
+                                  <circle cx="24" cy="24" r="20" fill="none" strokeWidth="4" className="stroke-lavender-soft" />
+                                  <circle cx="24" cy="24" r="20" fill="none" strokeWidth="4" strokeLinecap="round" strokeDasharray="116 126" className="stroke-plum" />
+                                </svg>
+                                <span className="text-sm font-bold">92</span>
+                              </span>
+                              <span>
+                                <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-stone-500">Skor Kilau</span>
+                                <span className="flex items-center gap-1.5 text-sm font-semibold">
+                                  <Swatch type="jam" size={14} /> Jam tangan
+                                </span>
+                              </span>
+                            </div>
+                            <div className="ml-6 flex w-fit max-w-[85%] items-start gap-2 rounded-2xl rounded-tl-md bg-plum/90 px-3.5 py-2.5 text-xs leading-snug text-white shadow-lg backdrop-blur-md transition-transform duration-500 group-hover:translate-x-1">
+                              <Sparkle className="mt-0.5 h-3 w-3 flex-shrink-0 text-lavender" />
+                              Rendam strapnya saja, bodi jam cukup dilap.
+                            </div>
+                          </div>
+                        )}
+                        {f.key === "lemari" && (
+                          <div className="space-y-2">
+                            <div className="flex items-start gap-3 rounded-2xl bg-white/90 p-3 text-ink shadow-lg backdrop-blur-md transition-transform duration-500 group-hover:-translate-y-0.5">
+                              <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-plum text-white">
+                                <Sparkle className="h-4 w-4" />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-[10px] font-medium text-stone-500">Cleanova Circle · 08.00</span>
+                                <span className="block text-sm font-semibold leading-snug">Waktunya merawat cincin perakmu ✨</span>
+                              </span>
+                            </div>
+                            <div className="ml-6 flex items-center gap-2.5 rounded-2xl bg-white/80 px-3 py-2 text-ink shadow-lg backdrop-blur-md">
+                              <Swatch type="jam" size={22} />
+                              <span className="min-w-0 flex-1 truncate text-xs font-semibold">Jam tangan</span>
+                              <span className="whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">3 hari lagi</span>
+                            </div>
+                          </div>
+                        )}
+                        {f.key === "galeri" && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-plum backdrop-blur">
+                            <Sparkle className="h-2.5 w-2.5" /> Before · After
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                        <h3 className="text-2xl font-semibold tracking-tight">{f.title}</h3>
+                        <p className="mt-1 text-sm text-white/80">{f.text}</p>
+                        <ul className="mt-4 flex flex-wrap gap-1.5">
+                          {f.points.map((pt) => (
+                            <li key={pt} className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+                              <svg className="h-3 w-3 text-lavender" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                              </svg>
+                              {pt}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Konten edukasi (pendukung) */}
+            <div className="mt-10 border-t border-white/10 pt-8 sm:mt-12">
+              <p className="eyebrow text-lavender/80">Plus konten edukasi</p>
+              <ul className="mt-5 grid gap-3 sm:gap-4 md:grid-cols-3">
+                {content.features.map((feature, i) => (
+                  <li key={i} className="group flex items-center gap-4 rounded-2xl bg-white/5 p-3 ring-1 ring-white/10 transition-colors hover:bg-white/10">
+                    <span className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-plum sm:h-20 sm:w-20">
+                      <Image src={feature.imageUrl} alt="" fill unoptimized={isRemote(feature.imageUrl)} sizes="80px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-semibold leading-snug">{feature.title}</span>
+                      <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-white/65">{feature.description}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>

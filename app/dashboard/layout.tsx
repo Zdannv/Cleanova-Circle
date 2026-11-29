@@ -7,12 +7,40 @@ import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import Wordmark from "../../components/Wordmark";
 
-const NAV = [
-  { label: "Beranda", href: "/dashboard", icon: "m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" },
-  { label: "Video", href: "/dashboard/videos", icon: "m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" },
-  { label: "Artikel", href: "/dashboard/articles", icon: "M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z" },
-  { label: "Tersimpan", href: "/dashboard/bookmarks", icon: "M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" },
+const ICONS = {
+  home: "m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25",
+  video: "m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z",
+  article: "M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z",
+  bookmark: "M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z",
+  sparkle: "M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.183a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z",
+  box: "m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z",
+  photo: "m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z",
+};
+
+type NavLink = { label: string; short?: string; href: string; icon: string };
+
+const NAV_GROUPS: { title: string; links: NavLink[] }[] = [
+  {
+    title: "Komunitas",
+    links: [
+      { label: "Beranda", href: "/dashboard", icon: ICONS.home },
+      { label: "Video", href: "/dashboard/videos", icon: ICONS.video },
+      { label: "Artikel", href: "/dashboard/articles", icon: ICONS.article },
+      { label: "Galeri Kilau", short: "Galeri", href: "/dashboard/galeri", icon: ICONS.photo },
+    ],
+  },
+  {
+    title: "Perawatanku",
+    links: [
+      { label: "Cek Kilau", href: "/dashboard/cek-kilau", icon: ICONS.sparkle },
+      { label: "Lemari Perhiasan", short: "Lemari", href: "/dashboard/lemari", icon: ICONS.box },
+      { label: "Tersimpan", href: "/dashboard/bookmarks", icon: ICONS.bookmark },
+    ],
+  },
 ];
+
+const ALL_LINKS = NAV_GROUPS.flatMap((g) => g.links);
+const MOBILE_NAV = ["/dashboard", "/dashboard/videos", "/dashboard/cek-kilau", "/dashboard/lemari", "/dashboard/galeri"].map((h) => ALL_LINKS.find((l) => l.href === h)!);
 
 const ADMIN_ICON = "M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z";
 const SHOP_ICON = "M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z";
@@ -79,8 +107,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </button>
 
         <nav aria-label="Menu komunitas" className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
-          {!collapsed && <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">Komunitas</p>}
-          {NAV.map((link) => {
+          {NAV_GROUPS.map((group, gi) => (
+            <div key={group.title} className={gi > 0 ? "pt-5" : ""}>
+          {!collapsed && <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">{group.title}</p>}
+          {collapsed && gi > 0 && <div className="mb-4 border-t border-stone-200 dark:border-stone-800" />}
+          {group.links.map((link) => {
             const active = isActive(link.href);
             return (
               <Link
@@ -99,6 +130,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </Link>
             );
           })}
+            </div>
+          ))}
 
           {!collapsed && <p className="px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">Lainnya</p>}
           {collapsed && <div className="my-4 border-t border-stone-200 dark:border-stone-800" />}
@@ -176,6 +209,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                 </svg>
               </Link>
+              <Link href="/dashboard/bookmarks" aria-label="Video tersimpan" className="grid h-10 w-10 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
+                <Icon d={ICONS.bookmark} />
+              </Link>
               {isAdmin && (
                 <Link href="/admin" aria-label="Admin Panel" className="grid h-10 w-10 place-items-center rounded-full text-plum hover:bg-lavender-soft dark:text-lavender md:hidden">
                   <Icon d={ADMIN_ICON} />
@@ -196,20 +232,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Bottom nav mobile */}
         <nav aria-label="Menu komunitas" className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-stone-800 dark:bg-stone-900/90 md:hidden">
-          <div className="flex justify-around px-2">
-            {NAV.map((link) => {
+          <div className="flex justify-around px-1">
+            {MOBILE_NAV.map((link) => {
               const active = isActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${active ? "text-plum dark:text-lavender" : "text-stone-500 dark:text-stone-400"}`}
+                  className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${active ? "text-plum dark:text-lavender" : "text-stone-500 dark:text-stone-400"}`}
                 >
                   <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-lavender-soft dark:bg-stone-800" : ""}`}>
                     <Icon d={link.icon} />
                   </span>
-                  {link.label}
+                  <span className="truncate">{link.short ?? link.label}</span>
                 </Link>
               );
             })}

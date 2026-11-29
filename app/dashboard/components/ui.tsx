@@ -35,13 +35,36 @@ export function PageHeader({
   );
 }
 
-/** Judul baris konten + tautan "lihat semua". */
-export function SectionHeader({ title, href, linkLabel = "Lihat semua" }: { title: string; href?: string; linkLabel?: string }) {
+/** Judul baris konten + tautan "lihat semua". Kata `accent` ditulis serif italic. */
+export function SectionHeader({
+  title,
+  accent,
+  description,
+  href,
+  linkLabel = "Lihat semua",
+}: {
+  title: string;
+  accent?: string;
+  description?: string;
+  href?: string;
+  linkLabel?: string;
+}) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4 sm:mb-5">
-      <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink dark:text-white">{title}</h2>
+      <div className="min-w-0">
+        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-ink dark:text-white">
+          {title}
+          {accent && (
+            <>
+              {" "}
+              <span className="font-serif italic font-normal text-plum dark:text-lavender">{accent}</span>
+            </>
+          )}
+        </h2>
+        {description && <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{description}</p>}
+      </div>
       {href && (
-        <Link href={href} className="group inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-plum dark:text-lavender">
+        <Link href={href} className="group inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-plum dark:text-lavender">
           {linkLabel}
           <svg className="h-4 w-4 transition-transform group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />

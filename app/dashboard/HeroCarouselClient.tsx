@@ -17,7 +17,7 @@ export type SpotlightItem = {
   vertical?: boolean;
 };
 
-export default function HeroCarouselClient({ items }: { items: SpotlightItem[] }) {
+export default function HeroCarouselClient({ items, compact = false }: { items: SpotlightItem[]; compact?: boolean }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -43,9 +43,9 @@ export default function HeroCarouselClient({ items }: { items: SpotlightItem[] }
       aria-label="Konten unggulan"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative overflow-hidden rounded-[1.75rem] bg-plum-deep text-white"
+      className={`relative overflow-hidden rounded-[1.75rem] bg-plum-deep text-white ${compact ? "h-full" : ""}`}
     >
-      <div key={index} className="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9] animate-rise">
+      <div key={index} className={`relative animate-rise ${compact ? "aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[460px]" : "aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9]"}`}>
         {/* Latar */}
         {item.image && (
           <Image
@@ -85,7 +85,7 @@ export default function HeroCarouselClient({ items }: { items: SpotlightItem[] }
             ) : null}
             {item.tag}
           </span>
-          <h2 className="display mt-4 text-3xl sm:text-4xl lg:text-5xl text-balance">{item.title}</h2>
+          <h2 className={`display mt-4 text-3xl sm:text-4xl text-balance ${compact ? "" : "lg:text-5xl"}`}>{item.title}</h2>
           {item.description && (
             <p className="mt-3 hidden max-w-lg text-sm leading-relaxed text-white/80 sm:line-clamp-2 sm:block">{item.description}</p>
           )}

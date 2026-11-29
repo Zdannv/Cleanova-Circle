@@ -396,7 +396,11 @@ export const ModelName = {
   LandingPage: 'LandingPage',
   Product: 'Product',
   Order: 'Order',
-  OrderItem: 'OrderItem'
+  OrderItem: 'OrderItem',
+  JewelryItem: 'JewelryItem',
+  CareLog: 'CareLog',
+  GlowPost: 'GlowPost',
+  GlowReaction: 'GlowReaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -412,7 +416,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "bookmark" | "like" | "comment" | "note" | "progress" | "user" | "video" | "category" | "article" | "landingPage" | "product" | "order" | "orderItem"
+    modelProps: "bookmark" | "like" | "comment" | "note" | "progress" | "user" | "video" | "category" | "article" | "landingPage" | "product" | "order" | "orderItem" | "jewelryItem" | "careLog" | "glowPost" | "glowReaction"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1378,6 +1382,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    JewelryItem: {
+      payload: Prisma.$JewelryItemPayload<ExtArgs>
+      fields: Prisma.JewelryItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JewelryItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JewelryItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>
+        }
+        findFirst: {
+          args: Prisma.JewelryItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JewelryItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>
+        }
+        findMany: {
+          args: Prisma.JewelryItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>[]
+        }
+        create: {
+          args: Prisma.JewelryItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>
+        }
+        createMany: {
+          args: Prisma.JewelryItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JewelryItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>[]
+        }
+        delete: {
+          args: Prisma.JewelryItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>
+        }
+        update: {
+          args: Prisma.JewelryItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.JewelryItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JewelryItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JewelryItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.JewelryItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JewelryItemPayload>
+        }
+        aggregate: {
+          args: Prisma.JewelryItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJewelryItem>
+        }
+        groupBy: {
+          args: Prisma.JewelryItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JewelryItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JewelryItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JewelryItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    CareLog: {
+      payload: Prisma.$CareLogPayload<ExtArgs>
+      fields: Prisma.CareLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CareLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CareLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>
+        }
+        findFirst: {
+          args: Prisma.CareLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CareLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>
+        }
+        findMany: {
+          args: Prisma.CareLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>[]
+        }
+        create: {
+          args: Prisma.CareLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>
+        }
+        createMany: {
+          args: Prisma.CareLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.CareLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>[]
+        }
+        delete: {
+          args: Prisma.CareLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>
+        }
+        update: {
+          args: Prisma.CareLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.CareLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CareLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CareLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.CareLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CareLogPayload>
+        }
+        aggregate: {
+          args: Prisma.CareLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCareLog>
+        }
+        groupBy: {
+          args: Prisma.CareLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CareLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CareLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CareLogCountAggregateOutputType> | number
+        }
+      }
+    }
+    GlowPost: {
+      payload: Prisma.$GlowPostPayload<ExtArgs>
+      fields: Prisma.GlowPostFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GlowPostFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GlowPostFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>
+        }
+        findFirst: {
+          args: Prisma.GlowPostFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GlowPostFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>
+        }
+        findMany: {
+          args: Prisma.GlowPostFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>[]
+        }
+        create: {
+          args: Prisma.GlowPostCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>
+        }
+        createMany: {
+          args: Prisma.GlowPostCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GlowPostCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>[]
+        }
+        delete: {
+          args: Prisma.GlowPostDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>
+        }
+        update: {
+          args: Prisma.GlowPostUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>
+        }
+        deleteMany: {
+          args: Prisma.GlowPostDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GlowPostUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GlowPostUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>[]
+        }
+        upsert: {
+          args: Prisma.GlowPostUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowPostPayload>
+        }
+        aggregate: {
+          args: Prisma.GlowPostAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGlowPost>
+        }
+        groupBy: {
+          args: Prisma.GlowPostGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlowPostGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GlowPostCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlowPostCountAggregateOutputType> | number
+        }
+      }
+    }
+    GlowReaction: {
+      payload: Prisma.$GlowReactionPayload<ExtArgs>
+      fields: Prisma.GlowReactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GlowReactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GlowReactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>
+        }
+        findFirst: {
+          args: Prisma.GlowReactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GlowReactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>
+        }
+        findMany: {
+          args: Prisma.GlowReactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>[]
+        }
+        create: {
+          args: Prisma.GlowReactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>
+        }
+        createMany: {
+          args: Prisma.GlowReactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.GlowReactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>[]
+        }
+        delete: {
+          args: Prisma.GlowReactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>
+        }
+        update: {
+          args: Prisma.GlowReactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.GlowReactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GlowReactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GlowReactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.GlowReactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GlowReactionPayload>
+        }
+        aggregate: {
+          args: Prisma.GlowReactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGlowReaction>
+        }
+        groupBy: {
+          args: Prisma.GlowReactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlowReactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GlowReactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GlowReactionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1627,6 +1927,60 @@ export const OrderItemScalarFieldEnum = {
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
 
 
+export const JewelryItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  type: 'type',
+  photoUrl: 'photoUrl',
+  intervalDays: 'intervalDays',
+  lastCleanedAt: 'lastCleanedAt',
+  remindersOn: 'remindersOn',
+  lastRemindedAt: 'lastRemindedAt',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type JewelryItemScalarFieldEnum = (typeof JewelryItemScalarFieldEnum)[keyof typeof JewelryItemScalarFieldEnum]
+
+
+export const CareLogScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  cleanedAt: 'cleanedAt'
+} as const
+
+export type CareLogScalarFieldEnum = (typeof CareLogScalarFieldEnum)[keyof typeof CareLogScalarFieldEnum]
+
+
+export const GlowPostScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  beforeUrl: 'beforeUrl',
+  afterUrl: 'afterUrl',
+  caption: 'caption',
+  jewelryType: 'jewelryType',
+  allowRepost: 'allowRepost',
+  status: 'status',
+  rejectReason: 'rejectReason',
+  isFeatured: 'isFeatured',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type GlowPostScalarFieldEnum = (typeof GlowPostScalarFieldEnum)[keyof typeof GlowPostScalarFieldEnum]
+
+
+export const GlowReactionScalarFieldEnum = {
+  id: 'id',
+  postId: 'postId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type GlowReactionScalarFieldEnum = (typeof GlowReactionScalarFieldEnum)[keyof typeof GlowReactionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1778,6 +2132,20 @@ export type EnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pris
 export type ListEnumOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrderStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'GlowStatus'
+ */
+export type EnumGlowStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GlowStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'GlowStatus[]'
+ */
+export type ListEnumGlowStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'GlowStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1886,6 +2254,10 @@ export type GlobalOmitConfig = {
   product?: Prisma.ProductOmit
   order?: Prisma.OrderOmit
   orderItem?: Prisma.OrderItemOmit
+  jewelryItem?: Prisma.JewelryItemOmit
+  careLog?: Prisma.CareLogOmit
+  glowPost?: Prisma.GlowPostOmit
+  glowReaction?: Prisma.GlowReactionOmit
 }
 
 /* Types for Logging */

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "../api/auth/[...nextauth]/route";
+import prisma from "../../lib/prisma";
 import AdminShell from "./AdminShell";
 
 export const metadata: Metadata = {
@@ -13,5 +14,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await getServerSession(authOptions);
   if (!session?.user || session.user.role !== "ADMIN") redirect("/dashboard");
 
-  return <AdminShell adminName={session.user.name || "Admin"}>{children}</AdminShell>;
+  const pendingGlow = await prisma.glowPost.count({ where: { status: "PENDING" } });
+  return (
+    <AdminShell adminName={session.user.name || "Admin"} pendingGlow={pendingGlow}>
+      {children}
+    </AdminShell>
+  );
 }

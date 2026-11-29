@@ -63,7 +63,11 @@ export const ModelName = {
   LandingPage: 'LandingPage',
   Product: 'Product',
   Order: 'Order',
-  OrderItem: 'OrderItem'
+  OrderItem: 'OrderItem',
+  JewelryItem: 'JewelryItem',
+  CareLog: 'CareLog',
+  GlowPost: 'GlowPost',
+  GlowReaction: 'GlowReaction'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -290,6 +294,60 @@ export const OrderItemScalarFieldEnum = {
 } as const
 
 export type OrderItemScalarFieldEnum = (typeof OrderItemScalarFieldEnum)[keyof typeof OrderItemScalarFieldEnum]
+
+
+export const JewelryItemScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  type: 'type',
+  photoUrl: 'photoUrl',
+  intervalDays: 'intervalDays',
+  lastCleanedAt: 'lastCleanedAt',
+  remindersOn: 'remindersOn',
+  lastRemindedAt: 'lastRemindedAt',
+  notes: 'notes',
+  createdAt: 'createdAt'
+} as const
+
+export type JewelryItemScalarFieldEnum = (typeof JewelryItemScalarFieldEnum)[keyof typeof JewelryItemScalarFieldEnum]
+
+
+export const CareLogScalarFieldEnum = {
+  id: 'id',
+  itemId: 'itemId',
+  cleanedAt: 'cleanedAt'
+} as const
+
+export type CareLogScalarFieldEnum = (typeof CareLogScalarFieldEnum)[keyof typeof CareLogScalarFieldEnum]
+
+
+export const GlowPostScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  beforeUrl: 'beforeUrl',
+  afterUrl: 'afterUrl',
+  caption: 'caption',
+  jewelryType: 'jewelryType',
+  allowRepost: 'allowRepost',
+  status: 'status',
+  rejectReason: 'rejectReason',
+  isFeatured: 'isFeatured',
+  createdAt: 'createdAt',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type GlowPostScalarFieldEnum = (typeof GlowPostScalarFieldEnum)[keyof typeof GlowPostScalarFieldEnum]
+
+
+export const GlowReactionScalarFieldEnum = {
+  id: 'id',
+  postId: 'postId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type GlowReactionScalarFieldEnum = (typeof GlowReactionScalarFieldEnum)[keyof typeof GlowReactionScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -220,6 +220,9 @@ export type UserWhereInput = {
   Note?: Prisma.NoteListRelationFilter
   Progress?: Prisma.ProgressListRelationFilter
   Order?: Prisma.OrderListRelationFilter
+  JewelryItem?: Prisma.JewelryItemListRelationFilter
+  GlowPost?: Prisma.GlowPostListRelationFilter
+  GlowReaction?: Prisma.GlowReactionListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -238,6 +241,9 @@ export type UserOrderByWithRelationInput = {
   Note?: Prisma.NoteOrderByRelationAggregateInput
   Progress?: Prisma.ProgressOrderByRelationAggregateInput
   Order?: Prisma.OrderOrderByRelationAggregateInput
+  JewelryItem?: Prisma.JewelryItemOrderByRelationAggregateInput
+  GlowPost?: Prisma.GlowPostOrderByRelationAggregateInput
+  GlowReaction?: Prisma.GlowReactionOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -259,6 +265,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   Note?: Prisma.NoteListRelationFilter
   Progress?: Prisma.ProgressListRelationFilter
   Order?: Prisma.OrderListRelationFilter
+  JewelryItem?: Prisma.JewelryItemListRelationFilter
+  GlowPost?: Prisma.GlowPostListRelationFilter
+  GlowReaction?: Prisma.GlowReactionListRelationFilter
 }, "id" | "phone" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -307,6 +316,9 @@ export type UserCreateInput = {
   Note?: Prisma.NoteCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -325,6 +337,9 @@ export type UserUncheckedCreateInput = {
   Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -343,6 +358,9 @@ export type UserUpdateInput = {
   Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -361,6 +379,9 @@ export type UserUncheckedUpdateInput = {
   Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -535,6 +556,48 @@ export type UserUpdateOneWithoutOrderNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutOrderInput, Prisma.UserUpdateWithoutOrderInput>, Prisma.UserUncheckedUpdateWithoutOrderInput>
 }
 
+export type UserCreateNestedOneWithoutJewelryItemInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutJewelryItemInput, Prisma.UserUncheckedCreateWithoutJewelryItemInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutJewelryItemInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutJewelryItemNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutJewelryItemInput, Prisma.UserUncheckedCreateWithoutJewelryItemInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutJewelryItemInput
+  upsert?: Prisma.UserUpsertWithoutJewelryItemInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutJewelryItemInput, Prisma.UserUpdateWithoutJewelryItemInput>, Prisma.UserUncheckedUpdateWithoutJewelryItemInput>
+}
+
+export type UserCreateNestedOneWithoutGlowPostInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGlowPostInput, Prisma.UserUncheckedCreateWithoutGlowPostInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGlowPostInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGlowPostNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGlowPostInput, Prisma.UserUncheckedCreateWithoutGlowPostInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGlowPostInput
+  upsert?: Prisma.UserUpsertWithoutGlowPostInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGlowPostInput, Prisma.UserUpdateWithoutGlowPostInput>, Prisma.UserUncheckedUpdateWithoutGlowPostInput>
+}
+
+export type UserCreateNestedOneWithoutGlowReactionInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGlowReactionInput, Prisma.UserUncheckedCreateWithoutGlowReactionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGlowReactionInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutGlowReactionNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutGlowReactionInput, Prisma.UserUncheckedCreateWithoutGlowReactionInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutGlowReactionInput
+  upsert?: Prisma.UserUpsertWithoutGlowReactionInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutGlowReactionInput, Prisma.UserUpdateWithoutGlowReactionInput>, Prisma.UserUncheckedUpdateWithoutGlowReactionInput>
+}
+
 export type UserCreateWithoutBookmarkInput = {
   id: string
   name: string
@@ -550,6 +613,9 @@ export type UserCreateWithoutBookmarkInput = {
   Note?: Prisma.NoteCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBookmarkInput = {
@@ -567,6 +633,9 @@ export type UserUncheckedCreateWithoutBookmarkInput = {
   Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBookmarkInput = {
@@ -600,6 +669,9 @@ export type UserUpdateWithoutBookmarkInput = {
   Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBookmarkInput = {
@@ -617,6 +689,9 @@ export type UserUncheckedUpdateWithoutBookmarkInput = {
   Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLikeInput = {
@@ -634,6 +709,9 @@ export type UserCreateWithoutLikeInput = {
   Note?: Prisma.NoteCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLikeInput = {
@@ -651,6 +729,9 @@ export type UserUncheckedCreateWithoutLikeInput = {
   Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLikeInput = {
@@ -684,6 +765,9 @@ export type UserUpdateWithoutLikeInput = {
   Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLikeInput = {
@@ -701,6 +785,9 @@ export type UserUncheckedUpdateWithoutLikeInput = {
   Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentInput = {
@@ -718,6 +805,9 @@ export type UserCreateWithoutCommentInput = {
   Note?: Prisma.NoteCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentInput = {
@@ -735,6 +825,9 @@ export type UserUncheckedCreateWithoutCommentInput = {
   Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentInput = {
@@ -768,6 +861,9 @@ export type UserUpdateWithoutCommentInput = {
   Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentInput = {
@@ -785,6 +881,9 @@ export type UserUncheckedUpdateWithoutCommentInput = {
   Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutNoteInput = {
@@ -802,6 +901,9 @@ export type UserCreateWithoutNoteInput = {
   Like?: Prisma.LikeCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutNoteInput = {
@@ -819,6 +921,9 @@ export type UserUncheckedCreateWithoutNoteInput = {
   Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutNoteInput = {
@@ -852,6 +957,9 @@ export type UserUpdateWithoutNoteInput = {
   Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNoteInput = {
@@ -869,6 +977,9 @@ export type UserUncheckedUpdateWithoutNoteInput = {
   Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutProgressInput = {
@@ -886,6 +997,9 @@ export type UserCreateWithoutProgressInput = {
   Like?: Prisma.LikeCreateNestedManyWithoutUserInput
   Note?: Prisma.NoteCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutProgressInput = {
@@ -903,6 +1017,9 @@ export type UserUncheckedCreateWithoutProgressInput = {
   Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
   Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutProgressInput = {
@@ -936,6 +1053,9 @@ export type UserUpdateWithoutProgressInput = {
   Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
   Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProgressInput = {
@@ -953,6 +1073,9 @@ export type UserUncheckedUpdateWithoutProgressInput = {
   Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
   Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOrderInput = {
@@ -970,6 +1093,9 @@ export type UserCreateWithoutOrderInput = {
   Like?: Prisma.LikeCreateNestedManyWithoutUserInput
   Note?: Prisma.NoteCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOrderInput = {
@@ -987,6 +1113,9 @@ export type UserUncheckedCreateWithoutOrderInput = {
   Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
   Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
   Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOrderInput = {
@@ -1020,6 +1149,9 @@ export type UserUpdateWithoutOrderInput = {
   Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
   Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderInput = {
@@ -1037,6 +1169,297 @@ export type UserUncheckedUpdateWithoutOrderInput = {
   Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
   Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
   Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutJewelryItemInput = {
+  id: string
+  name: string
+  avatar?: string | null
+  phone?: string | null
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  acceptsMarketing?: boolean
+  createdAt?: Date | string
+  Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
+  Like?: Prisma.LikeCreateNestedManyWithoutUserInput
+  Note?: Prisma.NoteCreateNestedManyWithoutUserInput
+  Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutJewelryItemInput = {
+  id: string
+  name: string
+  avatar?: string | null
+  phone?: string | null
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  acceptsMarketing?: boolean
+  createdAt?: Date | string
+  Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutJewelryItemInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutJewelryItemInput, Prisma.UserUncheckedCreateWithoutJewelryItemInput>
+}
+
+export type UserUpsertWithoutJewelryItemInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutJewelryItemInput, Prisma.UserUncheckedUpdateWithoutJewelryItemInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutJewelryItemInput, Prisma.UserUncheckedCreateWithoutJewelryItemInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutJewelryItemInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutJewelryItemInput, Prisma.UserUncheckedUpdateWithoutJewelryItemInput>
+}
+
+export type UserUpdateWithoutJewelryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutJewelryItemInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutGlowPostInput = {
+  id: string
+  name: string
+  avatar?: string | null
+  phone?: string | null
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  acceptsMarketing?: boolean
+  createdAt?: Date | string
+  Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
+  Like?: Prisma.LikeCreateNestedManyWithoutUserInput
+  Note?: Prisma.NoteCreateNestedManyWithoutUserInput
+  Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGlowPostInput = {
+  id: string
+  name: string
+  avatar?: string | null
+  phone?: string | null
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  acceptsMarketing?: boolean
+  createdAt?: Date | string
+  Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowReaction?: Prisma.GlowReactionUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGlowPostInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGlowPostInput, Prisma.UserUncheckedCreateWithoutGlowPostInput>
+}
+
+export type UserUpsertWithoutGlowPostInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGlowPostInput, Prisma.UserUncheckedUpdateWithoutGlowPostInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGlowPostInput, Prisma.UserUncheckedCreateWithoutGlowPostInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGlowPostInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGlowPostInput, Prisma.UserUncheckedUpdateWithoutGlowPostInput>
+}
+
+export type UserUpdateWithoutGlowPostInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGlowPostInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowReaction?: Prisma.GlowReactionUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutGlowReactionInput = {
+  id: string
+  name: string
+  avatar?: string | null
+  phone?: string | null
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  acceptsMarketing?: boolean
+  createdAt?: Date | string
+  Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
+  Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
+  Like?: Prisma.LikeCreateNestedManyWithoutUserInput
+  Note?: Prisma.NoteCreateNestedManyWithoutUserInput
+  Progress?: Prisma.ProgressCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutGlowReactionInput = {
+  id: string
+  name: string
+  avatar?: string | null
+  phone?: string | null
+  email?: string | null
+  password?: string | null
+  role?: $Enums.Role
+  acceptsMarketing?: boolean
+  createdAt?: Date | string
+  Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
+  Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  Note?: Prisma.NoteUncheckedCreateNestedManyWithoutUserInput
+  Progress?: Prisma.ProgressUncheckedCreateNestedManyWithoutUserInput
+  Order?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  JewelryItem?: Prisma.JewelryItemUncheckedCreateNestedManyWithoutUserInput
+  GlowPost?: Prisma.GlowPostUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutGlowReactionInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutGlowReactionInput, Prisma.UserUncheckedCreateWithoutGlowReactionInput>
+}
+
+export type UserUpsertWithoutGlowReactionInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutGlowReactionInput, Prisma.UserUncheckedUpdateWithoutGlowReactionInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutGlowReactionInput, Prisma.UserUncheckedCreateWithoutGlowReactionInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutGlowReactionInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutGlowReactionInput, Prisma.UserUncheckedUpdateWithoutGlowReactionInput>
+}
+
+export type UserUpdateWithoutGlowReactionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
+  Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  Note?: Prisma.NoteUpdateManyWithoutUserNestedInput
+  Progress?: Prisma.ProgressUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutGlowReactionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
+  Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  Note?: Prisma.NoteUncheckedUpdateManyWithoutUserNestedInput
+  Progress?: Prisma.ProgressUncheckedUpdateManyWithoutUserNestedInput
+  Order?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  JewelryItem?: Prisma.JewelryItemUncheckedUpdateManyWithoutUserNestedInput
+  GlowPost?: Prisma.GlowPostUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1051,6 +1474,9 @@ export type UserCountOutputType = {
   Note: number
   Progress: number
   Order: number
+  JewelryItem: number
+  GlowPost: number
+  GlowReaction: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1060,6 +1486,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   Note?: boolean | UserCountOutputTypeCountNoteArgs
   Progress?: boolean | UserCountOutputTypeCountProgressArgs
   Order?: boolean | UserCountOutputTypeCountOrderArgs
+  JewelryItem?: boolean | UserCountOutputTypeCountJewelryItemArgs
+  GlowPost?: boolean | UserCountOutputTypeCountGlowPostArgs
+  GlowReaction?: boolean | UserCountOutputTypeCountGlowReactionArgs
 }
 
 /**
@@ -1114,6 +1543,27 @@ export type UserCountOutputTypeCountOrderArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.OrderWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountJewelryItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.JewelryItemWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGlowPostArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GlowPostWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountGlowReactionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GlowReactionWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1131,6 +1581,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   Note?: boolean | Prisma.User$NoteArgs<ExtArgs>
   Progress?: boolean | Prisma.User$ProgressArgs<ExtArgs>
   Order?: boolean | Prisma.User$OrderArgs<ExtArgs>
+  JewelryItem?: boolean | Prisma.User$JewelryItemArgs<ExtArgs>
+  GlowPost?: boolean | Prisma.User$GlowPostArgs<ExtArgs>
+  GlowReaction?: boolean | Prisma.User$GlowReactionArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1178,6 +1631,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   Note?: boolean | Prisma.User$NoteArgs<ExtArgs>
   Progress?: boolean | Prisma.User$ProgressArgs<ExtArgs>
   Order?: boolean | Prisma.User$OrderArgs<ExtArgs>
+  JewelryItem?: boolean | Prisma.User$JewelryItemArgs<ExtArgs>
+  GlowPost?: boolean | Prisma.User$GlowPostArgs<ExtArgs>
+  GlowReaction?: boolean | Prisma.User$GlowReactionArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1192,6 +1648,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     Note: Prisma.$NotePayload<ExtArgs>[]
     Progress: Prisma.$ProgressPayload<ExtArgs>[]
     Order: Prisma.$OrderPayload<ExtArgs>[]
+    JewelryItem: Prisma.$JewelryItemPayload<ExtArgs>[]
+    GlowPost: Prisma.$GlowPostPayload<ExtArgs>[]
+    GlowReaction: Prisma.$GlowReactionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1603,6 +2062,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   Note<T extends Prisma.User$NoteArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$NoteArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Progress<T extends Prisma.User$ProgressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$ProgressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   Order<T extends Prisma.User$OrderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$OrderArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  JewelryItem<T extends Prisma.User$JewelryItemArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$JewelryItemArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JewelryItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  GlowPost<T extends Prisma.User$GlowPostArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$GlowPostArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GlowPostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  GlowReaction<T extends Prisma.User$GlowReactionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$GlowReactionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GlowReactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2175,6 +2637,78 @@ export type User$OrderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * User.JewelryItem
+ */
+export type User$JewelryItemArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the JewelryItem
+   */
+  select?: Prisma.JewelryItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the JewelryItem
+   */
+  omit?: Prisma.JewelryItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.JewelryItemInclude<ExtArgs> | null
+  where?: Prisma.JewelryItemWhereInput
+  orderBy?: Prisma.JewelryItemOrderByWithRelationInput | Prisma.JewelryItemOrderByWithRelationInput[]
+  cursor?: Prisma.JewelryItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.JewelryItemScalarFieldEnum | Prisma.JewelryItemScalarFieldEnum[]
+}
+
+/**
+ * User.GlowPost
+ */
+export type User$GlowPostArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GlowPost
+   */
+  select?: Prisma.GlowPostSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GlowPost
+   */
+  omit?: Prisma.GlowPostOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GlowPostInclude<ExtArgs> | null
+  where?: Prisma.GlowPostWhereInput
+  orderBy?: Prisma.GlowPostOrderByWithRelationInput | Prisma.GlowPostOrderByWithRelationInput[]
+  cursor?: Prisma.GlowPostWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GlowPostScalarFieldEnum | Prisma.GlowPostScalarFieldEnum[]
+}
+
+/**
+ * User.GlowReaction
+ */
+export type User$GlowReactionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GlowReaction
+   */
+  select?: Prisma.GlowReactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GlowReaction
+   */
+  omit?: Prisma.GlowReactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GlowReactionInclude<ExtArgs> | null
+  where?: Prisma.GlowReactionWhereInput
+  orderBy?: Prisma.GlowReactionOrderByWithRelationInput | Prisma.GlowReactionOrderByWithRelationInput[]
+  cursor?: Prisma.GlowReactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GlowReactionScalarFieldEnum | Prisma.GlowReactionScalarFieldEnum[]
 }
 
 /**

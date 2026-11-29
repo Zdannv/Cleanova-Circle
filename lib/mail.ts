@@ -28,7 +28,12 @@ type SendResult = { success: boolean; messageId?: string; error?: unknown };
  * Low-level helper — kirim email HTML. Tidak melempar error (best-effort),
  * supaya kegagalan email tidak menggagalkan transaksi/aksi utama.
  */
-export async function sendMail(to: string, subject: string, html: string): Promise<SendResult> {
+export async function sendMail(
+  to: string,
+  subject: string,
+  html: string,
+  opts: { fromName?: string; headers?: Record<string, string> } = {}
+): Promise<SendResult> {
   if (!to) {
     // eslint-disable-next-line no-console
     console.warn("[mail] dilewati: alamat email kosong.");
@@ -42,10 +47,11 @@ export async function sendMail(to: string, subject: string, html: string): Promi
 
   try {
     const info = await getTransporter().sendMail({
-      from: `"Cleanova Shop" <${process.env.SMTP_USER}>`,
+      from: `"${opts.fromName ?? "Cleanova Shop"}" <${process.env.SMTP_USER}>`,
       to,
       subject,
       html,
+      headers: opts.headers,
     });
     return { success: true, messageId: info.messageId };
   } catch (error) {
