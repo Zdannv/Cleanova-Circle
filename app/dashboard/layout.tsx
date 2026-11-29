@@ -2,189 +2,218 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import Image from "next/image";
 import Wordmark from "../../components/Wordmark";
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const NAV = [
+  { label: "Beranda", href: "/dashboard", icon: "m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" },
+  { label: "Video", href: "/dashboard/videos", icon: "m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" },
+  { label: "Artikel", href: "/dashboard/articles", icon: "M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 0 1-2.25 2.25M16.5 7.5V18a2.25 2.25 0 0 0 2.25 2.25M16.5 7.5V4.875c0-.621-.504-1.125-1.125-1.125H4.125C3.504 3.75 3 4.254 3 4.875V18a2.25 2.25 0 0 0 2.25 2.25h13.5M6 7.5h3v3H6v-3Z" },
+  { label: "Tersimpan", href: "/dashboard/bookmarks", icon: "M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" },
+];
+
+const ADMIN_ICON = "M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z";
+const SHOP_ICON = "M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z";
+const LOGOUT_ICON = "M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9";
+
+function Icon({ d, className = "h-5 w-5" }: { d: string; className?: string }) {
+  return (
+    <svg className={`${className} flex-shrink-0`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d={d} />
+    </svg>
+  );
+}
+
+function Avatar({ avatar, size = 40 }: { avatar?: string | null; size?: number }) {
+  return (
+    <span className="relative block overflow-hidden rounded-full bg-lavender-soft ring-2 ring-white dark:bg-stone-800 dark:ring-stone-900" style={{ width: size, height: size }}>
+      {avatar ? (
+        <Image src={`/avatar/${avatar}`} alt="Profil" fill sizes={`${size}px`} className="object-contain p-0.5" />
+      ) : (
+        <span className="absolute inset-0 grid place-items-center text-plum dark:text-lavender">
+          <Icon d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" className="h-1/2 w-1/2" />
+        </span>
+      )}
+    </span>
+  );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const isAdmin = (session?.user as any)?.role === "ADMIN";
+  const [collapsed, setCollapsed] = useState(false);
+  const user = session?.user as { name?: string | null; role?: string; avatar?: string | null } | undefined;
+  const isAdmin = user?.role === "ADMIN";
 
-  const navLinks = [
-    { label: "Dashboard", href: "/dashboard", icon: "M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" },
-    { label: "Video", href: "/dashboard/videos", icon: "M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" },
-    { label: "Artikel", href: "/dashboard/articles", icon: "M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" },
-    { label: "Saved", href: "/dashboard/bookmarks", icon: "M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" },
-  ];
-
-  // Admin-only icon (shield-check) for admin access
-  const adminIconPath = "M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z";
+  const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname.startsWith(href));
 
   return (
-    <div className="flex h-screen bg-mist text-ink font-sans dark:bg-stone-950 dark:text-stone-50 overflow-hidden">
-      {/* Desktop Sidebar */}
-      <aside className={`hidden md:flex flex-col border-r border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 relative z-20 shadow-sm transition-all duration-300 ease-in-out ${isSidebarOpen ? "w-64" : "w-20"}`}>
-        {/* Toggle Button */}
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute -right-3.5 top-8 w-7 h-7 bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-full flex items-center justify-center shadow-sm text-stone-500 hover:text-amber-600 z-30 transition-colors"
+    <div className="flex h-screen overflow-hidden bg-mist text-ink font-sans dark:bg-stone-950 dark:text-stone-50">
+      {/* Sidebar desktop */}
+      <aside
+        className={`relative z-20 hidden flex-col border-r border-stone-200/80 bg-white transition-[width] duration-300 dark:border-stone-800 dark:bg-stone-900 md:flex ${
+          collapsed ? "w-[76px]" : "w-64"
+        }`}
+      >
+        <div className={`flex h-[72px] items-center border-b border-stone-200/80 dark:border-stone-800 ${collapsed ? "justify-center" : "px-6"}`}>
+          <Link href="/" aria-label="Cleanova, ke beranda" className="text-plum dark:text-lavender">
+            {collapsed ? (
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-lavender-soft text-sm font-semibold dark:bg-stone-800">C</span>
+            ) : (
+              <Wordmark className="text-[15px]" suffix="Circle" />
+            )}
+          </Link>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setCollapsed((c) => !c)}
+          aria-label={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
+          className="absolute -right-3.5 top-[58px] z-30 grid h-7 w-7 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 shadow-sm hover:text-plum dark:border-stone-700 dark:bg-stone-800"
         >
-          <svg className={`w-4 h-4 transition-transform duration-300 ${isSidebarOpen ? "rotate-0" : "rotate-180"}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg className={`h-3.5 w-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
 
-        <div className={`p-6 border-b border-stone-200 dark:border-stone-800 flex ${isSidebarOpen ? "items-center" : "justify-center"}`}>
-          <Link href="/" aria-label="Cleanova, ke beranda" className="flex items-center text-plum dark:text-lavender">
-            {isSidebarOpen ? (
-              <Wordmark className="text-[15px]" suffix="Circle" />
-            ) : (
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-lavender-soft text-sm font-semibold dark:bg-stone-800" aria-hidden="true">
-                C
-              </span>
-            )}
-          </Link>
-        </div>
-        
-        <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-2">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
+        <nav aria-label="Menu komunitas" className="flex-1 space-y-1 overflow-y-auto px-3 py-6">
+          {!collapsed && <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">Komunitas</p>}
+          {NAV.map((link) => {
+            const active = isActive(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                title={!isSidebarOpen ? link.label : undefined}
-                className={`flex items-center ${isSidebarOpen ? "gap-3 px-3" : "justify-center px-0"} py-3 rounded-xl text-sm font-medium transition-all ${isActive ? "bg-amber-50 text-amber-800 dark:bg-stone-800 dark:text-amber-400 shadow-sm border border-amber-100 dark:border-stone-700" : "text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100 border border-transparent"}`}
+                title={collapsed ? link.label : undefined}
+                aria-current={active ? "page" : undefined}
+                className={`flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${collapsed ? "justify-center" : "gap-3 px-3"} ${
+                  active
+                    ? "bg-ink text-white dark:bg-white dark:text-ink"
+                    : "text-stone-600 hover:bg-stone-100 hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
+                }`}
               >
-                <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={isActive ? 2.5 : 2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
-                </svg>
-                <span className={`whitespace-nowrap transition-all duration-300 ${isSidebarOpen ? "opacity-100 block" : "opacity-0 hidden"}`}>
-                  {link.label}
-                </span>
+                <Icon d={link.icon} />
+                {!collapsed && link.label}
               </Link>
             );
           })}
-        </nav>
-        
-        <div className="p-4 border-t border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-900 space-y-2">
+
+          {!collapsed && <p className="px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">Lainnya</p>}
+          {collapsed && <div className="my-4 border-t border-stone-200 dark:border-stone-800" />}
+          <Link
+            href="/shop"
+            title={collapsed ? "Toko" : undefined}
+            className={`flex items-center rounded-xl py-2.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 ${collapsed ? "justify-center" : "gap-3 px-3"}`}
+          >
+            <Icon d={SHOP_ICON} />
+            {!collapsed && "Toko Cleanova"}
+          </Link>
           {isAdmin && (
             <Link
               href="/admin"
-              title={!isSidebarOpen ? "Admin Panel" : undefined}
-              className={`flex items-center ${isSidebarOpen ? "gap-3 px-3" : "justify-center px-0"} py-3 w-full rounded-xl text-sm font-medium text-amber-700 hover:text-amber-800 bg-amber-50/80 hover:bg-amber-100 dark:text-amber-400 dark:hover:text-amber-300 dark:bg-amber-900/20 dark:hover:bg-amber-900/30 transition-colors border border-amber-200/60 dark:border-amber-800/40`}
+              title={collapsed ? "Admin Panel" : undefined}
+              className={`flex items-center rounded-xl py-2.5 text-sm font-medium text-plum hover:bg-lavender-soft dark:text-lavender dark:hover:bg-stone-800 ${collapsed ? "justify-center" : "gap-3 px-3"}`}
             >
-              <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d={adminIconPath} />
-              </svg>
-              <span className={`whitespace-nowrap transition-all duration-300 ${isSidebarOpen ? "opacity-100 block" : "opacity-0 hidden"}`}>
-                Admin Panel
-              </span>
+              <Icon d={ADMIN_ICON} />
+              {!collapsed && "Admin Panel"}
             </Link>
           )}
-          <button
-            onClick={() => signOut({ callbackUrl: '/' })}
-            title={!isSidebarOpen ? "Keluar Akun" : undefined}
-            className={`flex items-center ${isSidebarOpen ? "gap-3 px-3" : "justify-center px-0"} py-3 w-full rounded-xl text-sm font-medium text-stone-600 hover:text-red-600 hover:bg-red-50 dark:text-stone-400 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition-colors border border-transparent`}
+        </nav>
+
+        <div className="border-t border-stone-200/80 p-3 dark:border-stone-800">
+          <Link
+            href="/dashboard/profile"
+            className={`flex items-center rounded-xl p-2 hover:bg-stone-100 dark:hover:bg-stone-800 ${collapsed ? "justify-center" : "gap-3"}`}
           >
-            <svg className="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            <span className={`whitespace-nowrap transition-all duration-300 ${isSidebarOpen ? "opacity-100 block" : "opacity-0 hidden"}`}>
-              Keluar
-            </span>
+            <Avatar avatar={user?.avatar} size={36} />
+            {!collapsed && (
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{user?.name || "Member"}</span>
+                <span className="block text-xs text-stone-500 dark:text-stone-400">{isAdmin ? "Admin" : "Member Circle"}</span>
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/" })}
+            title={collapsed ? "Keluar" : undefined}
+            className={`mt-1 flex w-full items-center rounded-xl py-2.5 text-sm font-medium text-stone-500 hover:bg-rose-50 hover:text-rose-600 dark:text-stone-400 dark:hover:bg-rose-950/40 ${collapsed ? "justify-center" : "gap-3 px-3"}`}
+          >
+            <Icon d={LOGOUT_ICON} />
+            {!collapsed && "Keluar"}
           </button>
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0 h-full relative z-10">
-        {/* Mobile Header */}
-        <header className="md:hidden flex items-center justify-between p-4 border-b border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 backdrop-blur-md sticky top-0 z-30">
-          <Link href="/" aria-label="Cleanova, ke beranda" className="flex-1 text-[15px] text-plum dark:text-lavender">
-            <Wordmark />
-          </Link>
-          <div className="flex items-center gap-2">
-            {isAdmin && (
-              <Link
-                href="/admin"
-                title="Admin Panel"
-                className="text-amber-600 hover:text-amber-700 dark:text-amber-500 dark:hover:text-amber-400 p-2 rounded-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/20 dark:hover:bg-amber-900/30 transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d={adminIconPath} />
+      <div className="relative z-10 flex h-full min-w-0 flex-1 flex-col">
+        {/* Top bar */}
+        <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-mist/85 backdrop-blur-xl dark:border-stone-800 dark:bg-stone-950/85">
+          <div className="flex h-16 items-center gap-3 px-4 md:h-[72px] md:px-10">
+            <Link href="/dashboard" aria-label="Beranda komunitas" className="text-plum dark:text-lavender md:hidden">
+              <Wordmark className="text-[14px]" />
+            </Link>
+
+            <form action="/dashboard/videos" role="search" className="ml-auto hidden max-w-md flex-1 md:ml-0 md:block">
+              <label className="relative block">
+                <span className="sr-only">Cari video</span>
+                <svg className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                </svg>
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="Cari video: perak, jam tangan, mutiara…"
+                  className="w-full rounded-full border border-stone-200 bg-white py-2.5 pl-11 pr-4 text-sm placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-900 dark:focus:ring-amber-900/40"
+                />
+              </label>
+            </form>
+
+            <div className="ml-auto flex items-center gap-1.5">
+              <Link href="/dashboard/videos" aria-label="Cari video" className="grid h-10 w-10 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                 </svg>
               </Link>
-            )}
-            <Link 
-              href="/dashboard/profile"
-              className="text-stone-500 hover:text-amber-600 dark:text-stone-400 dark:hover:text-amber-500 p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-              </svg>
-            </Link>
-            <button
-              onClick={() => signOut({ callbackUrl: '/' })}
-              className="text-stone-500 hover:text-red-600 dark:text-stone-400 dark:hover:text-red-400 p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-            </button>
+              {isAdmin && (
+                <Link href="/admin" aria-label="Admin Panel" className="grid h-10 w-10 place-items-center rounded-full text-plum hover:bg-lavender-soft dark:text-lavender md:hidden">
+                  <Icon d={ADMIN_ICON} />
+                </Link>
+              )}
+              <Link href="/shop" className="hidden items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink lg:inline-flex">
+                <Icon d={SHOP_ICON} className="h-4 w-4" />
+                Toko
+              </Link>
+              <Link href="/dashboard/profile" aria-label="Profil saya" className="ml-1">
+                <Avatar avatar={user?.avatar} size={38} />
+              </Link>
+            </div>
           </div>
         </header>
 
-        {/* Desktop Absolute Top Right Profile */}
-        <div className="hidden md:block absolute top-6 right-8 md:right-10 z-30">
-          <Link 
-            href="/dashboard/profile" 
-            className="group flex flex-col items-center gap-1.5"
-          >
-            <div className="w-12 h-12 rounded-full overflow-hidden bg-white dark:bg-stone-800 shadow-md border-2 border-stone-200 dark:border-stone-700 group-hover:border-amber-500 transition-all duration-300 ease-out group-hover:shadow-lg group-hover:shadow-amber-500/20 group-hover:-translate-y-1 relative">
-              {(session?.user as any)?.avatar ? (
-                <Image src={`/avatar/${(session?.user as any).avatar}`} alt="Profile" fill className="object-contain p-1" />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-stone-400">
-                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                  </svg>
-                </div>
-              )}
-            </div>
-          </Link>
-        </div>
+        <main className="w-full flex-1 overflow-y-auto scroll-smooth px-4 pb-28 pt-6 md:px-10 md:pb-12 md:pt-8">{children}</main>
 
-        {/* Main Content Area */}
-        <main className="flex-1 overflow-y-auto w-full p-4 md:p-10 pb-24 scroll-smooth">
-          {children}
-        </main>
-
-        {/* Mobile Bottom Nav */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 border-t border-stone-200 dark:border-stone-800 bg-white/90 dark:bg-stone-900/90 backdrop-blur-lg flex justify-around pb-safe z-40 px-2 shadow-[0_-4px_15px_-3px_rgba(0,0,0,0.05)]">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex flex-col items-center py-3 px-4 flex-1 transition-all ${isActive ? "text-amber-600 dark:text-amber-500 -translate-y-1" : "text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"}`}
-              >
-                <div className={`p-1.5 rounded-full mb-1 ${isActive ? "bg-amber-50 dark:bg-amber-900/20" : ""}`}>
-                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={isActive ? 2.5 : 2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
-                  </svg>
-                </div>
-                <span className={`text-[10px] sm:text-xs ${isActive ? "font-semibold" : "font-medium"}`}>{link.label}</span>
-              </Link>
-            );
-          })}
+        {/* Bottom nav mobile */}
+        <nav aria-label="Menu komunitas" className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-stone-800 dark:bg-stone-900/90 md:hidden">
+          <div className="flex justify-around px-2">
+            {NAV.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${active ? "text-plum dark:text-lavender" : "text-stone-500 dark:text-stone-400"}`}
+                >
+                  <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-lavender-soft dark:bg-stone-800" : ""}`}>
+                    <Icon d={link.icon} />
+                  </span>
+                  {link.label}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
       </div>
     </div>

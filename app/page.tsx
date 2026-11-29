@@ -3,7 +3,8 @@ import Image from "next/image";
 import prisma from "../lib/prisma";
 import Wordmark from "../components/Wordmark";
 import LazyVideo from "../components/LazyVideo";
-import ReelsStrip, { type Reel } from "../components/ReelsStrip";
+import ReelsStrip from "../components/ReelsStrip";
+import { DEFAULT_TEXTS, isVideoSrc, resolveSections, type LandingTextKey, type MediaRef } from "../lib/landing";
 
 const ArrowIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -35,29 +36,15 @@ const TikTokIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   </svg>
 );
 
-const SHOPEE_URL =
-  "https://shopee.co.id/cleanova_id?categoryId=100636&entryPoint=ShopByPDP&itemId=43856905949&upstream=search";
-const INSTAGRAM_URL = "https://www.instagram.com/cleanovaofficial/";
-const TIKTOK_URL = "https://www.tiktok.com/@cleanovaofficial";
-const TIKTOK_SHOP_URL = "https://tr.ee/cHnKMuwuPt";
-const WA_COLLAB_URL = "https://api.whatsapp.com/send/?phone=6281330343543&text&type=phone_number&app_absent=0";
+/** Gambar atau video (dari CMS) yang memenuhi wadahnya. */
+function MediaFill({ media, alt, sizes, eager = false, label }: { media: MediaRef; alt: string; sizes: string; eager?: boolean; label?: string }) {
+  if (isVideoSrc(media.src)) {
+    return <LazyVideo eager={eager} src={media.src} poster={media.poster || undefined} label={label} className="absolute inset-0 h-full w-full object-cover" />;
+  }
+  return <Image src={media.src} alt={alt} fill priority={eager} sizes={sizes} unoptimized={media.src.startsWith("http")} className="object-cover" />;
+}
 
-const MARQUEE = ["Skincare untuk Perhiasan", "Plant-Based", "0% Alkohol", "0% Amonia", "Emas", "Berlian", "Perak", "Jam Tangan"];
-
-const STEPS = [
-  { title: "Rendam", text: "3–10 menit dalam cairan Cleanova.", video: "/media/step-rendam" },
-  { title: "Sikat lembut", text: "Angkat debu, keringat & sisa lotion.", video: "/media/step-sikat" },
-  { title: "Bilas & kilau", text: "Bilas air biasa, keringkan, selesai.", video: "/media/step-bilas" },
-];
-
-const REELS: Reel[] = [
-  { src: "/media/reel-hasil.mp4", poster: "/media/reel-hasil.jpg", caption: "OMG, ini hasilnya?" },
-  { src: "/media/reel-unboxing.mp4", poster: "/media/reel-unboxing.jpg", caption: "Before & after di rumah" },
-  { src: "/media/reel-plantbased.mp4", poster: "/media/reel-plantbased.jpg", caption: "Bukan cuma kulit yang perlu skincare" },
-  { src: "/media/reel-tips.mp4", poster: "/media/reel-tips.jpg", caption: "Tips perhiasan tidak lengket" },
-  { src: "/media/reel-flatlay.mp4", poster: "/media/reel-flatlay.jpg", caption: "Good for jewelry, gentle for skin" },
-  { src: "/media/reel-event.mp4", poster: "/media/reel-event.jpg", caption: "Cleanova di event pop-up" },
-];
+const isRemote = (src: string) => src.startsWith("http");
 
 export default async function Home() {
   const [landingPage, products] = await Promise.all([
@@ -69,45 +56,26 @@ export default async function Home() {
     }),
   ]);
 
+  const s = resolveSections(landingPage?.sections);
+
+  const t = (key: LandingTextKey) => (landingPage?.[key] as string | undefined)?.trim() || DEFAULT_TEXTS[key];
   const content = {
-    whatsappUrl: landingPage?.whatsappUrl || "https://wa.me/6287855310680?text=Halo%20Admin%20Cleanova,%20saya%20tertarik%20untuk%20mendaftar%20langganan%20web%20edukasi%20Cleanova%20Circle.",
-    heroTitle: landingPage?.heroTitle || "Solusi Kebersihan Modern",
-    heroSubtitle: landingPage?.heroSubtitle || "untuk Barang Berharga Anda",
-    // Jika admin mengisi gambar hero di CMS, gambar itu menggantikan video tengah.
-    heroImageUrl: landingPage?.heroImageUrl || "",
-
-    eduSubtitle: landingPage?.featureSubtitle || "Cleanova Circle",
-    eduTitle: landingPage?.featureTitle || "Komunitas dan Web Edukasi untuk membersihkan barang anda",
-    features: [
-      {
-        title: landingPage?.feature1Title || "DIY Hacks & Tricks",
-        description: landingPage?.feature1Description || "Rahasia merawat perak, emas, hingga berlian dengan cara yang aman.",
-        imageUrl: landingPage?.feature1ImageUrl || "/media/edu-pasta-gigi.jpg",
-      },
-      {
-        title: landingPage?.feature2Title || "Step-by-Step Video",
-        description: landingPage?.feature2Description || "Panduan visual restorasi perhiasan kusam dari awal sampai akhir.",
-        imageUrl: landingPage?.feature2ImageUrl || "/media/edu-merendam.jpg",
-      },
-      {
-        title: landingPage?.feature3Title || "Product Rating & Guide",
-        description: landingPage?.feature3Description || "Rekomendasi independen dan panduan pemakaian dari kurator.",
-        imageUrl: landingPage?.feature3ImageUrl || "/media/edu-gia-igi.jpg",
-      },
-    ],
-
-    valueTitle: landingPage?.valueTitle || "Kenapa Cleanova",
-    values: [
-      landingPage?.valueCard1Title || "Teknologi Canggih",
-      landingPage?.valueCard2Title || "Ekosistem Lengkap",
-      landingPage?.valueCard3Title || "Transaksi & Pengiriman Aman",
-    ],
-
-    shopCardTitle: landingPage?.shopCardTitle || "Jelajahi Produk",
-    eduCardTitle: landingPage?.eduCardTitle || "Pelajari Tips Bersih",
-
-    ctaTitle: landingPage?.ctaTitle || "Mulai Merawat",
-    ctaSubtitle: landingPage?.ctaSubtitle || "Koleksi Kesayangan Anda.",
+    whatsappUrl: t("whatsappUrl"),
+    heroTitle: t("heroTitle"),
+    heroSubtitle: t("heroSubtitle"),
+    eduSubtitle: t("featureSubtitle"),
+    eduTitle: t("featureTitle"),
+    features: ([1, 2, 3] as const).map((n) => ({
+      title: t(`feature${n}Title`),
+      description: t(`feature${n}Description`),
+      imageUrl: t(`feature${n}ImageUrl`),
+    })),
+    valueTitle: t("valueTitle"),
+    values: [t("valueCard1Title"), t("valueCard2Title"), t("valueCard3Title")],
+    shopCardTitle: t("shopCardTitle"),
+    eduCardTitle: t("eduCardTitle"),
+    ctaTitle: t("ctaTitle"),
+    ctaSubtitle: t("ctaSubtitle"),
   };
 
   const formatRupiah = (val: number) =>
@@ -159,19 +127,16 @@ export default async function Home() {
         {/* Hero: triptych video */}
         <section className="relative h-[calc(100svh-64px)] lg:h-[calc(100svh-72px)] min-h-[560px] max-h-[940px] overflow-hidden bg-plum-deep">
           <div className="absolute inset-0 grid gap-[3px] md:grid-cols-3">
-            <div className="relative hidden md:block">
-              <LazyVideo eager src="/media/hero-silk.mp4" poster="/media/hero-silk.jpg" className="absolute inset-0 h-full w-full object-cover" />
-            </div>
-            <div className="relative">
-              {content.heroImageUrl ? (
-                <Image src={content.heroImageUrl} alt="Produk Cleanova" fill priority sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
-              ) : (
-                <LazyVideo eager src="/media/hero-product.mp4" poster="/media/hero-product.jpg" className="absolute inset-0 h-full w-full object-cover" />
-              )}
-            </div>
-            <div className="relative hidden md:block">
-              <LazyVideo eager src="/media/hero-brush.mp4" poster="/media/hero-brush.jpg" className="absolute inset-0 h-full w-full object-cover" />
-            </div>
+            {[0, 1, 2].map((i) => {
+              const media = s.hero.media[i] ?? s.hero.media[0];
+              if (!media) return null;
+              // Di HP hanya panel tengah yang tampil.
+              return (
+                <div key={i} className={`relative ${i === 1 ? "" : "hidden md:block"}`}>
+                  <MediaFill media={media} alt="Produk Cleanova" sizes="(max-width: 768px) 100vw, 33vw" eager />
+                </div>
+              );
+            })}
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/5" />
 
@@ -208,7 +173,7 @@ export default async function Home() {
           <div className="flex w-max animate-marquee py-4">
             {[0, 1].map((dup) => (
               <ul key={dup} className="flex shrink-0 items-center" aria-hidden={dup === 1}>
-                {MARQUEE.map((item) => (
+                {s.marquee.map((item) => (
                   <li key={item} className="flex items-center gap-8 pr-8 text-sm sm:text-base font-semibold uppercase tracking-[0.14em] whitespace-nowrap">
                     {item}
                     <Sparkle className="w-3 h-3 opacity-60" />
@@ -224,23 +189,23 @@ export default async function Home() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="mb-8 sm:mb-10 flex items-end justify-between gap-6">
               <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
-                Restore your <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">sparkle.</span>
+                {s.lookbook.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.lookbook.accent}</span>
               </h2>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-ink dark:text-white whitespace-nowrap">
+              <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-ink dark:text-white whitespace-nowrap">
                 <InstagramIcon /> @cleanovaofficial
               </a>
             </div>
 
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2 lg:h-[720px]">
               <figure className="group relative col-span-2 aspect-[4/5] overflow-hidden rounded-2xl bg-lavender-soft lg:row-span-2 lg:aspect-auto">
-                <Image src="/media/model-portrait.jpg" alt="Model memegang botol Cleanova" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover object-top transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
+                <Image src={s.lookbook.model.image} alt={s.lookbook.model.caption} fill unoptimized={isRemote(s.lookbook.model.image)} sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover object-top transition-transform duration-[1.2s] ease-out group-hover:scale-[1.03]" />
                 <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-6 sm:p-8 text-white">
-                  <p className="font-serif italic text-3xl sm:text-4xl leading-tight">Good for jewelry,<br />gentle for skin.</p>
-                  <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/80">Plant-Based · 0% Alkohol · 0% Amonia</p>
+                  <p className="font-serif italic text-3xl sm:text-4xl leading-tight max-w-md text-balance">{s.lookbook.model.caption}</p>
+                  {s.lookbook.model.subcaption && <p className="mt-3 text-xs font-semibold uppercase tracking-[0.18em] text-white/80">{s.lookbook.model.subcaption}</p>}
                 </figcaption>
               </figure>
               <figure className="group relative aspect-square overflow-hidden rounded-2xl bg-lavender-soft lg:aspect-auto">
-                <Image src="/media/still-silver-chain.jpg" alt="Botol Cleanova dengan perhiasan perak" fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+                <Image src={s.lookbook.tiles[0]?.image ?? ""} alt={s.lookbook.tiles[0]?.alt ?? ""} fill unoptimized={isRemote(s.lookbook.tiles[0]?.image ?? "")} sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
               </figure>
               <div className="flex aspect-square flex-col justify-between rounded-2xl bg-plum p-5 sm:p-7 text-white lg:aspect-auto">
                 <p className="eyebrow text-lavender">{content.valueTitle}</p>
@@ -254,10 +219,10 @@ export default async function Home() {
                 </ol>
               </div>
               <figure className="group relative aspect-square overflow-hidden rounded-2xl bg-lavender-soft lg:aspect-auto">
-                <Image src="/media/still-skip-monday.jpg" alt="Cleanova dalam tas jaring, gaya editorial" fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+                <Image src={s.lookbook.tiles[1]?.image ?? ""} alt={s.lookbook.tiles[1]?.alt ?? ""} fill unoptimized={isRemote(s.lookbook.tiles[1]?.image ?? "")} sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
               </figure>
               <figure className="group relative aspect-square overflow-hidden rounded-2xl bg-lavender-soft lg:aspect-auto">
-                <Image src="/media/feature-watch.jpg" alt="Membersihkan jam tangan dengan sikat Cleanova" fill sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
+                <Image src={s.lookbook.tiles[2]?.image ?? ""} alt={s.lookbook.tiles[2]?.alt ?? ""} fill unoptimized={isRemote(s.lookbook.tiles[2]?.image ?? "")} sizes="(max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-[1.04]" />
               </figure>
             </div>
           </div>
@@ -332,17 +297,17 @@ export default async function Home() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-4">
               <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
-                Tiga langkah, <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">kilau kembali.</span>
+                {s.steps.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.steps.accent}</span>
               </h2>
-              <span className="rounded-full bg-lavender-soft px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-plum dark:bg-stone-800 dark:text-lavender">± 10 menit</span>
+              <span className="rounded-full bg-lavender-soft px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-plum dark:bg-stone-800 dark:text-lavender">{s.steps.badge}</span>
             </div>
 
             <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
               <ol className="flex w-max snap-x snap-mandatory gap-3 sm:grid sm:w-auto sm:grid-cols-3 sm:gap-6">
-                {STEPS.map((step, i) => (
-                  <li key={step.title} className="relative w-[78vw] max-w-[360px] shrink-0 snap-start overflow-hidden rounded-2xl bg-stone-900 sm:w-auto sm:max-w-none">
+                {s.steps.items.map((step, i) => (
+                  <li key={i} className="relative w-[78vw] max-w-[360px] shrink-0 snap-start overflow-hidden rounded-2xl bg-stone-900 sm:w-auto sm:max-w-none">
                     <div className="relative aspect-[4/5]">
-                      <LazyVideo src={`${step.video}.mp4`} poster={`${step.video}.jpg`} label={`Langkah ${i + 1}: ${step.title}`} className="absolute inset-0 h-full w-full object-cover" />
+                      <LazyVideo src={step.video} poster={step.poster || undefined} label={`Langkah ${i + 1}: ${step.title}`} className="absolute inset-0 h-full w-full object-cover" />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25" />
                       <span className="display absolute left-5 top-4 text-6xl text-white/90">{String(i + 1).padStart(2, "0")}</span>
                       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 text-white">
@@ -362,21 +327,21 @@ export default async function Home() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="eyebrow text-amber-700 dark:text-amber-300">#CleanovaMoment</p>
+                <p className="eyebrow text-amber-700 dark:text-amber-300">{s.reels.eyebrow}</p>
                 <h2 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
-                  Lihat <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">bukti nyatanya.</span>
+                  {s.reels.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.reels.accent}</span>
                 </h2>
               </div>
               <div className="flex gap-2">
-                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink">
+                <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink">
                   <InstagramIcon /> Instagram
                 </a>
-                <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors dark:border-stone-700 dark:text-white">
+                <a href={s.links.tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors dark:border-stone-700 dark:text-white">
                   <TikTokIcon /> TikTok
                 </a>
               </div>
             </div>
-            <ReelsStrip reels={REELS} />
+            <ReelsStrip reels={s.reels.items.filter((r) => r.video).map((r) => ({ src: r.video, poster: r.poster, caption: r.caption }))} />
           </div>
         </section>
 
@@ -411,6 +376,7 @@ export default async function Home() {
                     src={feature.imageUrl}
                     alt={feature.title}
                     fill
+                    unoptimized={isRemote(feature.imageUrl)}
                     sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
@@ -429,19 +395,18 @@ export default async function Home() {
         <section className="py-20 sm:py-28">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-end lg:gap-6 lg:px-10">
             <div className="lg:col-span-4 lg:pb-4">
-              <p className="eyebrow text-amber-700 dark:text-amber-300">Cleanova Cares</p>
+              <p className="eyebrow text-amber-700 dark:text-amber-300">{s.cares.eyebrow}</p>
               <h2 className="display mt-4 text-4xl sm:text-5xl text-ink dark:text-white">
-                Setiap pembelian, <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">menanam harapan.</span>
+                {s.cares.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.cares.accent}</span>
               </h2>
-              <p className="mt-5 max-w-sm text-stone-600 dark:text-stone-400">Tanam mangrove bersama LindungiHutan di pesisir Semarang.</p>
+              {s.cares.text && <p className="mt-5 max-w-sm text-stone-600 dark:text-stone-400">{s.cares.text}</p>}
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-8">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-lavender-soft">
-                <LazyVideo src="/media/impact-mangrove.mp4" poster="/media/impact-mangrove.jpg" label="504 pohon mangrove telah tumbuh bersama Cleanova" className="absolute inset-0 h-full w-full object-cover" />
-              </div>
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-lavender-soft">
-                <Image src="/media/impact-planted-hope.jpg" alt="Every purchase planted hope. Thank you, Cleanovers" fill sizes="(max-width: 1024px) 50vw, 33vw" className="object-cover" />
-              </div>
+              {s.cares.media.slice(0, 2).map((media, i) => (
+                <div key={i} className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-lavender-soft">
+                  <MediaFill media={media} alt={s.cares.title} label={s.cares.title} sizes="(max-width: 1024px) 50vw, 33vw" />
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -449,17 +414,17 @@ export default async function Home() {
         {/* Tersedia Di */}
         <section id="tersedia" className="scroll-mt-20 grid md:grid-cols-2 gap-[3px] bg-ink">
           <div className="relative min-h-[520px] overflow-hidden lg:min-h-[640px]">
-            <Image src="/media/still-skydive.jpg" alt="Kemasan Cleanova di langit" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+            <Image src={s.online.image} alt={s.online.title} fill unoptimized={isRemote(s.online.image)} sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 lg:p-12 text-white">
-              <p className="eyebrow text-lavender">Online</p>
-              <h2 className="display mt-3 text-4xl sm:text-5xl">Belanja dari genggaman.</h2>
+              <p className="eyebrow text-lavender">{s.online.eyebrow}</p>
+              <h2 className="display mt-3 text-4xl sm:text-5xl">{s.online.title}</h2>
               <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
                 <Link href="/shop" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink hover:bg-lavender transition-colors">
                   Toko Cleanova <ArrowIcon className="w-4 h-4" />
                 </Link>
                 <a
-                  href={SHOPEE_URL}
+                  href={s.links.shopee}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:border-white hover:bg-white/10 transition-colors"
@@ -468,7 +433,7 @@ export default async function Home() {
                   Shopee
                 </a>
                 <a
-                  href={TIKTOK_SHOP_URL}
+                  href={s.links.tiktokShop}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:border-white hover:bg-white/10 transition-colors"
@@ -481,11 +446,11 @@ export default async function Home() {
           </div>
 
           <div className="relative min-h-[520px] overflow-hidden bg-plum lg:min-h-[640px]">
-            <LazyVideo src="/media/offline-popup.mp4" poster="/media/offline-popup.jpg" className="absolute inset-0 h-full w-full object-cover" />
+            <MediaFill media={s.offline.media} alt={s.offline.title} sizes="(max-width: 768px) 100vw, 50vw" />
             <div className="absolute inset-0 bg-gradient-to-t from-plum-deep/90 via-plum-deep/25 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 lg:p-12 text-white">
-              <p className="eyebrow text-lavender">Offline &amp; Pop-up</p>
-              <h2 className="display mt-3 text-4xl sm:text-5xl">Ambil langsung di toko.</h2>
+              <p className="eyebrow text-lavender">{s.offline.eyebrow}</p>
+              <h2 className="display mt-3 text-4xl sm:text-5xl">{s.offline.title}</h2>
               <div className="mt-6 inline-flex items-center gap-3 rounded-full border border-white/25 bg-white/10 py-2 pl-2 pr-5 backdrop-blur-md">
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-lavender text-plum-deep">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -493,7 +458,7 @@ export default async function Home() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25s-7.5-4.108-7.5-11.25C4.5 5.25 7.821 2 12 2s7.5 3.25 7.5 8.5z" />
                   </svg>
                 </span>
-                <span className="text-sm"><span className="font-semibold">Hokky Supermarket</span> · Pakuwon City</span>
+                <span className="text-sm"><span className="font-semibold">{s.offline.storeName}</span>{s.offline.storeArea ? ` · ${s.offline.storeArea}` : ""}</span>
               </div>
             </div>
           </div>
@@ -541,10 +506,10 @@ export default async function Home() {
                 Skincare untuk perhiasan. Pembersih plant-based yang lembut untuk emas, berlian, dan perak.
               </p>
               <div className="mt-6 flex gap-2">
-                <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
+                <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
                   <InstagramIcon />
                 </a>
-                <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" aria-label="TikTok Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
+                <a href={s.links.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
                   <TikTokIcon />
                 </a>
                 <a href={content.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp admin Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
@@ -558,8 +523,8 @@ export default async function Home() {
               <ul className="mt-5 space-y-3 text-sm">
                 <li><Link href="/shop" className="hover:text-white transition-colors">Katalog</Link></li>
                 <li><Link href="/shop/cart" className="hover:text-white transition-colors">Keranjang</Link></li>
-                <li><a href={SHOPEE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Shopee</a></li>
-                <li><a href={TIKTOK_SHOP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">TikTok Shop</a></li>
+                <li><a href={s.links.shopee} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Shopee</a></li>
+                <li><a href={s.links.tiktokShop} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">TikTok Shop</a></li>
               </ul>
             </nav>
             <nav aria-label="Cleanova Circle" className="md:col-span-3">
@@ -575,7 +540,7 @@ export default async function Home() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white">Bantuan</p>
               <ul className="mt-5 space-y-3 text-sm">
                 <li><a href={content.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">WhatsApp admin</a></li>
-                <li><a href={WA_COLLAB_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Kolaborasi &amp; kerja sama</a></li>
+                <li><a href={s.links.waCollab} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Kolaborasi &amp; kerja sama</a></li>
                 <li><a href="#cara-pakai" className="hover:text-white transition-colors">Cara pakai</a></li>
                 <li><a href="#tersedia" className="hover:text-white transition-colors">Lokasi toko</a></li>
               </ul>

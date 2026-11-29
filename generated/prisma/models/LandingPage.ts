@@ -132,6 +132,7 @@ export type LandingPageCountAggregateOutputType = {
   shopCardTitle: number
   eduCardLabel: number
   eduCardTitle: number
+  sections: number
   updatedAt: number
   _all: number
 }
@@ -245,6 +246,7 @@ export type LandingPageCountAggregateInputType = {
   shopCardTitle?: true
   eduCardLabel?: true
   eduCardTitle?: true
+  sections?: true
   updatedAt?: true
   _all?: true
 }
@@ -355,6 +357,7 @@ export type LandingPageGroupByOutputType = {
   shopCardTitle: string
   eduCardLabel: string
   eduCardTitle: string
+  sections: runtime.JsonValue | null
   updatedAt: Date
   _count: LandingPageCountAggregateOutputType | null
   _min: LandingPageMinAggregateOutputType | null
@@ -413,6 +416,7 @@ export type LandingPageWhereInput = {
   shopCardTitle?: Prisma.StringFilter<"LandingPage"> | string
   eduCardLabel?: Prisma.StringFilter<"LandingPage"> | string
   eduCardTitle?: Prisma.StringFilter<"LandingPage"> | string
+  sections?: Prisma.JsonNullableFilter<"LandingPage">
   updatedAt?: Prisma.DateTimeFilter<"LandingPage"> | Date | string
 }
 
@@ -450,6 +454,7 @@ export type LandingPageOrderByWithRelationInput = {
   shopCardTitle?: Prisma.SortOrder
   eduCardLabel?: Prisma.SortOrder
   eduCardTitle?: Prisma.SortOrder
+  sections?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -490,6 +495,7 @@ export type LandingPageWhereUniqueInput = Prisma.AtLeast<{
   shopCardTitle?: Prisma.StringFilter<"LandingPage"> | string
   eduCardLabel?: Prisma.StringFilter<"LandingPage"> | string
   eduCardTitle?: Prisma.StringFilter<"LandingPage"> | string
+  sections?: Prisma.JsonNullableFilter<"LandingPage">
   updatedAt?: Prisma.DateTimeFilter<"LandingPage"> | Date | string
 }, "id">
 
@@ -527,6 +533,7 @@ export type LandingPageOrderByWithAggregationInput = {
   shopCardTitle?: Prisma.SortOrder
   eduCardLabel?: Prisma.SortOrder
   eduCardTitle?: Prisma.SortOrder
+  sections?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LandingPageCountOrderByAggregateInput
   _max?: Prisma.LandingPageMaxOrderByAggregateInput
@@ -570,6 +577,7 @@ export type LandingPageScalarWhereWithAggregatesInput = {
   shopCardTitle?: Prisma.StringWithAggregatesFilter<"LandingPage"> | string
   eduCardLabel?: Prisma.StringWithAggregatesFilter<"LandingPage"> | string
   eduCardTitle?: Prisma.StringWithAggregatesFilter<"LandingPage"> | string
+  sections?: Prisma.JsonNullableWithAggregatesFilter<"LandingPage">
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"LandingPage"> | Date | string
 }
 
@@ -607,6 +615,7 @@ export type LandingPageCreateInput = {
   shopCardTitle?: string
   eduCardLabel?: string
   eduCardTitle?: string
+  sections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -644,6 +653,7 @@ export type LandingPageUncheckedCreateInput = {
   shopCardTitle?: string
   eduCardLabel?: string
   eduCardTitle?: string
+  sections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -681,6 +691,7 @@ export type LandingPageUpdateInput = {
   shopCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardLabel?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  sections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -718,6 +729,7 @@ export type LandingPageUncheckedUpdateInput = {
   shopCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardLabel?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  sections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -755,6 +767,7 @@ export type LandingPageCreateManyInput = {
   shopCardTitle?: string
   eduCardLabel?: string
   eduCardTitle?: string
+  sections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -792,6 +805,7 @@ export type LandingPageUpdateManyMutationInput = {
   shopCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardLabel?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  sections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -829,6 +843,7 @@ export type LandingPageUncheckedUpdateManyInput = {
   shopCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardLabel?: Prisma.StringFieldUpdateOperationsInput | string
   eduCardTitle?: Prisma.StringFieldUpdateOperationsInput | string
+  sections?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -866,6 +881,7 @@ export type LandingPageCountOrderByAggregateInput = {
   shopCardTitle?: Prisma.SortOrder
   eduCardLabel?: Prisma.SortOrder
   eduCardTitle?: Prisma.SortOrder
+  sections?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -979,6 +995,7 @@ export type LandingPageSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   shopCardTitle?: boolean
   eduCardLabel?: boolean
   eduCardTitle?: boolean
+  sections?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["landingPage"]>
 
@@ -1016,6 +1033,7 @@ export type LandingPageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   shopCardTitle?: boolean
   eduCardLabel?: boolean
   eduCardTitle?: boolean
+  sections?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["landingPage"]>
 
@@ -1053,6 +1071,7 @@ export type LandingPageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   shopCardTitle?: boolean
   eduCardLabel?: boolean
   eduCardTitle?: boolean
+  sections?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["landingPage"]>
 
@@ -1090,10 +1109,11 @@ export type LandingPageSelectScalar = {
   shopCardTitle?: boolean
   eduCardLabel?: boolean
   eduCardTitle?: boolean
+  sections?: boolean
   updatedAt?: boolean
 }
 
-export type LandingPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "logoUrl" | "heroTitle" | "heroSubtitle" | "heroDescription" | "heroImageUrl" | "whatsappUrl" | "valueTitle" | "valueDescription" | "valueCard1Title" | "valueCard1Text" | "valueCard2Title" | "valueCard2Text" | "valueCard3Title" | "valueCard3Text" | "featureTitle" | "featureSubtitle" | "feature1Title" | "feature1Description" | "feature1ImageUrl" | "feature2Title" | "feature2Description" | "feature2ImageUrl" | "feature3Title" | "feature3Description" | "feature3ImageUrl" | "ctaTitle" | "ctaSubtitle" | "ctaDescription" | "shopCardLabel" | "shopCardTitle" | "eduCardLabel" | "eduCardTitle" | "updatedAt", ExtArgs["result"]["landingPage"]>
+export type LandingPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "logoUrl" | "heroTitle" | "heroSubtitle" | "heroDescription" | "heroImageUrl" | "whatsappUrl" | "valueTitle" | "valueDescription" | "valueCard1Title" | "valueCard1Text" | "valueCard2Title" | "valueCard2Text" | "valueCard3Title" | "valueCard3Text" | "featureTitle" | "featureSubtitle" | "feature1Title" | "feature1Description" | "feature1ImageUrl" | "feature2Title" | "feature2Description" | "feature2ImageUrl" | "feature3Title" | "feature3Description" | "feature3ImageUrl" | "ctaTitle" | "ctaSubtitle" | "ctaDescription" | "shopCardLabel" | "shopCardTitle" | "eduCardLabel" | "eduCardTitle" | "sections" | "updatedAt", ExtArgs["result"]["landingPage"]>
 
 export type $LandingPagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "LandingPage"
@@ -1132,6 +1152,7 @@ export type $LandingPagePayload<ExtArgs extends runtime.Types.Extensions.Interna
     shopCardTitle: string
     eduCardLabel: string
     eduCardTitle: string
+    sections: runtime.JsonValue | null
     updatedAt: Date
   }, ExtArgs["result"]["landingPage"]>
   composites: {}
@@ -1589,6 +1610,7 @@ export interface LandingPageFieldRefs {
   readonly shopCardTitle: Prisma.FieldRef<"LandingPage", 'String'>
   readonly eduCardLabel: Prisma.FieldRef<"LandingPage", 'String'>
   readonly eduCardTitle: Prisma.FieldRef<"LandingPage", 'String'>
+  readonly sections: Prisma.FieldRef<"LandingPage", 'Json'>
   readonly updatedAt: Prisma.FieldRef<"LandingPage", 'DateTime'>
 }
     

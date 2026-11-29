@@ -1,13 +1,12 @@
 "use client";
 
+import { AdminPageHeader } from "../ui";
 import { useState, useTransition } from "react";
-import Link from "next/link";
 import { sendBroadcastAction } from "../actions";
 import { toast } from "sonner";
 
 export default function MarketingClient({
   subscriberCount,
-  adminName,
 }: {
   subscriberCount: number;
   adminName: string;
@@ -48,30 +47,10 @@ export default function MarketingClient({
   };
 
   return (
-    <div className="min-h-screen bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors duration-300">
-      {/* Header */}
-      <header className="bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 transition-colors">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-4 flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
-              Kembali ke CMS
-            </Link>
-            <span className="text-stone-300 dark:text-stone-700">/</span>
-            <h1 className="text-base md:text-lg font-bold tracking-wide">Broadcast Marketing</h1>
-          </div>
-          <span className="text-xs font-medium text-stone-600 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 px-3 py-1.5 rounded-full ring-1 ring-stone-200 dark:ring-stone-700">
-            Admin: {adminName}
-          </span>
-        </div>
-      </header>
+    <div className="relative">
+      <AdminPageHeader title="Broadcast Email" description="Kirim email promo ke member yang menyetujui menerima informasi." />
 
-      <main className="max-w-4xl mx-auto p-4 md:p-8 space-y-6">
+      <div className="space-y-8">
         {/* Subscriber counter info */}
         <div className="bg-gradient-to-r from-amber-500/10 via-amber-600/5 to-transparent border border-amber-500/20 rounded-2xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div className="space-y-1">
@@ -95,14 +74,14 @@ export default function MarketingClient({
               <button
                 type="button"
                 onClick={() => setPreviewMode(false)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${!previewMode ? "bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm" : "text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"}`}
+                className={`px-3 py-1 text-xs font-medium rounded-xl transition-colors ${!previewMode ? "bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm" : "text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"}`}
               >
                 Editor
               </button>
               <button
                 type="button"
                 onClick={() => setPreviewMode(true)}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${previewMode ? "bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm" : "text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"}`}
+                className={`px-3 py-1 text-xs font-medium rounded-xl transition-colors ${previewMode ? "bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm" : "text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white"}`}
               >
                 Preview HTML
               </button>
@@ -193,7 +172,7 @@ export default function MarketingClient({
             </div>
           </form>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

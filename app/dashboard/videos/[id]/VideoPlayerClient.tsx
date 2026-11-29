@@ -1,18 +1,20 @@
 "use client";
 
-import { useState, useTransition, useEffect, useRef } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { 
-  addNoteAction, 
-  deleteNoteAction, 
+import {
+  addNoteAction,
+  deleteNoteAction,
   updateWatchedSecondsAction,
   markVideoCompletedAction,
   toggleBookmarkAction,
   toggleLikeAction,
   addCommentAction,
-  deleteCommentAction
+  deleteCommentAction,
 } from "./actions";
+import VideoCard, { type CardVideo } from "../../components/VideoCard";
+import { formatDuration, getYouTubeId, isFileVideo, isVerticalVideo } from "../../../../lib/video";
 
 type Video = {
   id: string;
@@ -22,14 +24,12 @@ type Video = {
   categoryId: string | null;
   Category?: { name: string } | null;
   toolsNeeded: string[];
+  thumbnailUrl?: string | null;
+  durationSeconds?: number | null;
+  isVertical?: boolean;
 };
 
-type Note = {
-  id: string;
-  content: string;
-  timestamp: number;
-  createdAt: Date;
-};
+type Note = { id: string; content: string; timestamp: number; createdAt: Date };
 
 type Comment = {
   id: string;
@@ -37,27 +37,20 @@ type Comment = {
   createdAt: Date;
   userId: string;
   parentId: string | null;
-  User: {
-    name: string;
-    avatar: string | null;
-  };
+  User: { name: string; avatar: string | null };
 };
 
-function getYouTubeId(url: string): string | null {
-  try {
-    const parsed = new URL(url);
-    if (parsed.searchParams.get("v")) return parsed.searchParams.get("v");
-    if (parsed.hostname === "youtu.be") return parsed.pathname.slice(1).split("?")[0];
-    if (parsed.pathname.startsWith("/embed/")) return parsed.pathname.split("/embed/")[1].split("?")[0];
-    if (parsed.pathname.startsWith("/shorts/")) return parsed.pathname.split("/shorts/")[1].split("?")[0];
-  } catch {
-    return null;
-  }
-  return null;
-}
+const SAVE_EVERY_MS = 10_000;
 
-export default function VideoPlayerClient({ 
+type YTPlayer = { getCurrentTime?: () => number };
+type YTWindow = Window & {
+  YT?: { Player: new (id: string, opts: unknown) => YTPlayer; PlayerState: { PLAYING: number; PAUSED: number; ENDED: number } };
+  onYouTubeIframeAPIReady?: () => void;
+};
+
+export default function VideoPlayerClient({
   video,
+  related = [],
   initialNotes = [],
   initialProgress = false,
   initialWatchedSeconds = 0,
@@ -65,9 +58,10 @@ export default function VideoPlayerClient({
   isBookmarked = false,
   initialComments = [],
   initialLikeCount = 0,
-  isLiked = false
-}: { 
+  isLiked = false,
+}: {
   video: Video;
+  related?: CardVideo[];
   initialNotes?: Note[];
   initialProgress?: boolean;
   initialWatchedSeconds?: number;
@@ -78,547 +72,460 @@ export default function VideoPlayerClient({
   isLiked?: boolean;
 }) {
   const youtubeId = getYouTubeId(video.url);
-  // Deteksi format Shorts dari raw URL (vertikal 9:16). Tidak ada perubahan schema.
-  const isShorts = typeof video.url === "string" && video.url.includes("/shorts/");
+  const isFile = isFileVideo(video.url);
+  const vertical = isVerticalVideo(video);
+
   const [isPending, startTransition] = useTransition();
   const [newNote, setNewNote] = useState("");
-  const [optimisticProgress, setOptimisticProgress] = useState(initialProgress);
-  const [optimisticBookmark, setOptimisticBookmark] = useState(isBookmarked);
+  const [completed, setCompleted] = useState(initialProgress);
+  const [bookmarked, setBookmarked] = useState(isBookmarked);
+  const [liked, setLiked] = useState(isLiked);
+  const [likeCount, setLikeCount] = useState(initialLikeCount);
   const [newComment, setNewComment] = useState("");
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyContent, setReplyContent] = useState("");
-  const [optimisticLike, setOptimisticLike] = useState(isLiked);
-  const [optimisticLikeCount, setOptimisticLikeCount] = useState(initialLikeCount);
-  const playerRef = useRef<any>(null);
-  const watchIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const optimisticProgressRef = useRef(initialProgress);
 
-  // Sync state with server props when they change (e.g., after revalidatePath)
+  const ytPlayerRef = useRef<YTPlayer | null>(null);
+  const fileRef = useRef<HTMLVideoElement>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const completedRef = useRef(initialProgress);
+
+  // Ikuti nilai terbaru dari server (mis. setelah revalidate) tanpa efek.
+  const [prevBookmarked, setPrevBookmarked] = useState(isBookmarked);
+  if (isBookmarked !== prevBookmarked) {
+    setPrevBookmarked(isBookmarked);
+    setBookmarked(isBookmarked);
+  }
   useEffect(() => {
-    setOptimisticBookmark(isBookmarked);
-  }, [isBookmarked]);
+    completedRef.current = completed;
+  }, [completed]);
 
-  // Keep ref in sync with state so interval callbacks always see latest value
-  useEffect(() => {
-    optimisticProgressRef.current = optimisticProgress;
-  }, [optimisticProgress]);
+  const saveSeconds = (seconds: number) => {
+    const s = Math.floor(seconds);
+    if (s > 0) updateWatchedSecondsAction(video.id, s).catch(() => {});
+  };
+  const stopInterval = () => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = null;
+  };
+  const markCompleted = () => {
+    if (completedRef.current) return;
+    completedRef.current = true;
+    setCompleted(true);
+    markVideoCompletedAction(video.id).catch(() => {});
+  };
 
+  // YouTube: pakai IFrame API untuk merekam progres.
   useEffect(() => {
     if (!youtubeId) return;
-
-    // Inject YouTube IFrame API script only once
-    if (!document.getElementById('yt-iframe-api')) {
-      const tag = document.createElement('script');
-      tag.id = 'yt-iframe-api';
+    if (!document.getElementById("yt-iframe-api")) {
+      const tag = document.createElement("script");
+      tag.id = "yt-iframe-api";
       tag.src = "https://www.youtube.com/iframe_api";
       document.head.appendChild(tag);
     }
-
-    const initPlayer = () => {
-      playerRef.current = new (window as any).YT.Player('youtube-player', {
+    const w = window as YTWindow;
+    const init = () => {
+      if (!w.YT) return;
+      const S = w.YT.PlayerState;
+      ytPlayerRef.current = new w.YT.Player("youtube-player", {
         events: {
-          onStateChange: (event: any) => {
-            const YT = (window as any).YT.PlayerState;
-
-            if (event.data === YT.PLAYING) {
-              // Rekam watchedSeconds setiap 10 detik saat video diputar
-              watchIntervalRef.current = setInterval(async () => {
-                const elapsed = Math.floor(playerRef.current?.getCurrentTime?.() ?? 0);
-                if (elapsed > 0) {
-                  try {
-                    await updateWatchedSecondsAction(video.id, elapsed);
-                  } catch (err) {
-                    console.error("Failed to update watchedSeconds", err);
-                  }
-                }
-              }, 10_000);
+          onStateChange: (e: { data: number }) => {
+            if (e.data === S.PLAYING) {
+              stopInterval();
+              intervalRef.current = setInterval(() => saveSeconds(ytPlayerRef.current?.getCurrentTime?.() ?? 0), SAVE_EVERY_MS);
             }
-
-            if (event.data === YT.PAUSED || event.data === YT.ENDED) {
-              // Hentikan interval saat video dijeda / selesai
-              if (watchIntervalRef.current) {
-                clearInterval(watchIntervalRef.current);
-                watchIntervalRef.current = null;
-              }
-              // Simpan posisi terakhir saat dijeda
-              const elapsed = Math.floor(playerRef.current?.getCurrentTime?.() ?? 0);
-              if (elapsed > 0) {
-                updateWatchedSecondsAction(video.id, elapsed).catch(console.error);
-              }
+            if (e.data === S.PAUSED || e.data === S.ENDED) {
+              stopInterval();
+              saveSeconds(ytPlayerRef.current?.getCurrentTime?.() ?? 0);
             }
-
-            if (event.data === YT.ENDED && !optimisticProgressRef.current) {
-              // Tandai otomatis selesai saat video habis
-              startTransition(async () => {
-                try {
-                  await markVideoCompletedAction(video.id);
-                  setOptimisticProgress(true);
-                } catch (err) {
-                  console.error("Failed to auto-mark completed", err);
-                }
-              });
-            }
-          }
-        }
+            if (e.data === S.ENDED) markCompleted();
+          },
+        },
       });
     };
-
-    if ((window as any).YT?.Player) {
-      initPlayer();
-    } else {
-      (window as any).onYouTubeIframeAPIReady = initPlayer;
-    }
-
-    return () => {
-      if (watchIntervalRef.current) clearInterval(watchIntervalRef.current);
-    };
+    if (w.YT?.Player) init();
+    else w.onYouTubeIframeAPIReady = init;
+    return stopInterval;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [video.id, youtubeId]);
 
-  const handleAddNote = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newNote.trim()) return;
-    const text = newNote;
-    setNewNote("");
+  useEffect(() => stopInterval, []);
+
+  // MP4: lanjutkan dari posisi terakhir.
+  const onFileLoaded = () => {
+    const v = fileRef.current;
+    if (!v) return;
+    if (!initialProgress && initialWatchedSeconds > 0 && initialWatchedSeconds < v.duration - 5) {
+      v.currentTime = initialWatchedSeconds;
+    }
+  };
+  const onFilePlay = () => {
+    stopInterval();
+    intervalRef.current = setInterval(() => saveSeconds(fileRef.current?.currentTime ?? 0), SAVE_EVERY_MS);
+  };
+  const onFilePause = () => {
+    stopInterval();
+    saveSeconds(fileRef.current?.currentTime ?? 0);
+  };
+
+  const toggleLike = () => {
+    const next = !liked;
+    setLiked(next);
+    setLikeCount((c) => (next ? c + 1 : c - 1));
     startTransition(async () => {
       try {
-        await addNoteAction(video.id, text);
-      } catch (err) {
-        console.error("Failed to add note", err);
+        await toggleLikeAction(video.id);
+      } catch {
+        setLiked(!next);
+        setLikeCount((c) => (next ? c - 1 : c + 1));
       }
     });
   };
-
-  const handleDeleteNote = (noteId: string) => {
-    startTransition(async () => {
-      try {
-        await deleteNoteAction(noteId);
-      } catch (err) {
-        console.error("Failed to delete note", err);
-      }
-    });
-  };
-
-
-
-  const handleToggleBookmark = () => {
-    const nextState = !optimisticBookmark;
-    setOptimisticBookmark(nextState);
+  const toggleBookmark = () => {
+    const next = !bookmarked;
+    setBookmarked(next);
     startTransition(async () => {
       try {
         await toggleBookmarkAction(video.id);
-      } catch (err) {
-        setOptimisticBookmark(!nextState); // revert on error
-        console.error("Failed to toggle bookmark", err);
+      } catch {
+        setBookmarked(!next);
       }
     });
   };
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: video.title, url });
+      else await navigator.clipboard.writeText(url);
+    } catch {
+      /* dibatalkan pengguna */
+    }
+  };
+
+  const addNote = (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = newNote.trim();
+    if (!text) return;
+    setNewNote("");
+    startTransition(async () => {
+      await addNoteAction(video.id, text).catch(() => setNewNote(text));
+    });
+  };
+  const deleteNote = (id: string) => startTransition(async () => void (await deleteNoteAction(id).catch(() => {})));
 
   const submitComment = (content: string, parentId?: string) => {
     if (!content.trim()) return;
     startTransition(async () => {
       try {
-        await addCommentAction(video.id, content, parentId);
-        if (!parentId) setNewComment("");
-        else {
+        await addCommentAction(video.id, content.trim(), parentId);
+        if (parentId) {
           setReplyContent("");
           setReplyingTo(null);
-        }
-      } catch (err) {
-        console.error("Failed to add comment", err);
+        } else setNewComment("");
+      } catch {
+        /* biarkan teks tetap di kolom */
       }
     });
   };
-
-  const handleAddComment = (e: React.FormEvent) => {
-    e.preventDefault();
-    submitComment(newComment);
+  const deleteComment = (id: string) => {
+    if (!confirm("Hapus komentar ini?")) return;
+    startTransition(async () => void (await deleteCommentAction(id).catch(() => {})));
   };
 
-  const handleAddReply = (e: React.FormEvent, parentId: string) => {
-    e.preventDefault();
-    submitComment(replyContent, parentId);
-  };
-
-  const handleDeleteComment = (commentId: string) => {
-    const confirmed = confirm("Apakah Anda yakin ingin menghapus komentar ini?");
-    if (!confirmed) return;
-    startTransition(async () => {
-      try {
-        await deleteCommentAction(commentId);
-      } catch (err) {
-        console.error("Failed to delete comment", err);
-      }
-    });
-  };
-
-  const topLevelComments = initialComments.filter(c => !c.parentId);
-  const repliesMap = initialComments.reduce((acc, c) => {
-    if (c.parentId) {
-      if (!acc[c.parentId]) acc[c.parentId] = [];
-      acc[c.parentId].unshift(c);
-    }
+  const topLevel = initialComments.filter((c) => !c.parentId);
+  const replies = initialComments.reduce<Record<string, Comment[]>>((acc, c) => {
+    if (c.parentId) (acc[c.parentId] ||= []).unshift(c);
     return acc;
-  }, {} as Record<string, typeof initialComments>);
+  }, {});
 
-  const renderCommentContent = (comment: Comment, isReply = false) => (
-    <div key={comment.id} className={`flex gap-4 p-5 ${isReply ? 'mt-3 ml-6 md:ml-12 bg-stone-50/80 dark:bg-stone-800/30' : 'bg-white dark:bg-stone-900 shadow-sm'} rounded-2xl border border-stone-100 dark:border-stone-800 relative group`}>
-       <div className="w-10 h-10 rounded-full bg-stone-200 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 flex items-center justify-center text-stone-600 dark:text-stone-300 font-bold uppercase shrink-0 overflow-hidden relative shadow-sm">
-          {comment.User.avatar ? (
-             <Image src={`/avatar/${comment.User.avatar}`} alt={comment.User.name} fill className="object-contain p-0.5 bg-white dark:bg-stone-800" sizes="40px" />
-          ) : (
-             comment.User.name.charAt(0)
-          )}
-       </div>
-       <div className="flex-1 space-y-1.5 min-w-0">
-          <div className="flex items-baseline justify-between gap-2">
-             <h4 className="font-medium text-stone-900 dark:text-stone-100 truncate">{comment.User.name}</h4>
-             <span className="text-xs text-stone-400 dark:text-stone-500 whitespace-nowrap">
-                {new Date(comment.createdAt).toLocaleDateString("id-ID", { day: 'numeric', month: 'long', year: 'numeric' })}
-             </span>
-          </div>
-          <p className="text-stone-600 dark:text-stone-300 whitespace-pre-wrap break-words leading-relaxed text-sm">
-             {comment.content}
-          </p>
-          
-          <div className="flex gap-4 pt-2">
-            {!isReply && (
-              <button
-                onClick={() => {
-                  setReplyingTo(replyingTo === comment.id ? null : comment.id);
-                  setReplyContent("");
-                }}
-                className="text-xs font-medium text-stone-500 hover:text-amber-600 dark:text-stone-400 dark:hover:text-amber-500 transition-colors"
-                title="Beri komentar balasan"
-              >
-                {replyingTo === comment.id ? "Batal Balas" : "Balas"}
-              </button>
-            )}
-          </div>
+  const duration = formatDuration(video.durationSeconds);
+  const inputCls =
+    "w-full rounded-2xl border border-stone-200 bg-white p-4 text-sm text-ink placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 resize-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:ring-amber-900/40";
 
-          {replyingTo === comment.id && !isReply && (
-            <form onSubmit={e => handleAddReply(e, comment.id)} className="mt-4 animate-in fade-in slide-in-from-top-2 duration-300">
-              <div className="flex flex-col gap-2">
-                <textarea
-                  className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-3 text-stone-800 dark:text-stone-200 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 resize-none min-h-[80px] shadow-sm text-sm"
-                  placeholder={`Membalas ${comment.User.name}...`}
-                  value={replyContent}
-                  onChange={e => setReplyContent(e.target.value)}
-                  disabled={isPending}
-                  autoFocus
-                />
-                <div className="flex justify-end gap-2">
-                  <button 
-                    type="button" 
-                    onClick={() => setReplyingTo(null)}
-                    className="py-2 px-4 bg-stone-100 hover:bg-stone-200 text-stone-600 dark:bg-stone-800 dark:hover:bg-stone-700 dark:text-stone-300 text-xs font-medium rounded-lg transition-colors"
-                  >
-                    Batal
-                  </button>
-                  <button 
-                    type="submit" 
-                    disabled={!replyContent.trim() || isPending}
-                    className="py-2 px-4 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg shadow shadow-amber-600/20 transition-all disabled:opacity-50"
-                  >
-                    {isPending ? 'Mengirim...' : 'Kirim Balasan'}
-                  </button>
-                </div>
-              </div>
-            </form>
-          )}
-       </div>
-       
-       {userId === comment.userId && (
-          <div className="absolute top-4 right-4 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
-             <button
-               onClick={() => handleDeleteComment(comment.id)}
-               disabled={isPending}
-               className="text-stone-400 hover:text-red-500 text-sm flex items-center gap-1 bg-white/90 dark:bg-stone-900/90 py-1 px-2 rounded-md border border-stone-100 dark:border-stone-800 backdrop-blur-sm"
-               title="Hapus Komentar"
-             >
-                Hapus
-             </button>
-          </div>
-       )}
+  /* ---------- Blok tampilan ---------- */
+
+  const player = (
+    <div
+      className={`relative overflow-hidden rounded-[1.5rem] bg-black shadow-xl shadow-plum/10 ${
+        vertical ? "mx-auto aspect-[9/16] w-full max-w-[400px] lg:h-[min(calc(100vh-150px),720px)] lg:w-auto lg:max-w-none" : "aspect-video w-full"
+      }`}
+    >
+      {isFile ? (
+        <video
+          ref={fileRef}
+          className="absolute inset-0 h-full w-full bg-black object-contain"
+          src={video.url}
+          poster={video.thumbnailUrl || undefined}
+          controls
+          playsInline
+          preload="metadata"
+          onLoadedMetadata={onFileLoaded}
+          onPlay={onFilePlay}
+          onPause={onFilePause}
+          onEnded={() => {
+            onFilePause();
+            markCompleted();
+          }}
+        />
+      ) : youtubeId ? (
+        <iframe
+          id="youtube-player"
+          className="absolute inset-0 h-full w-full"
+          src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1&enablejsapi=1`}
+          title={video.title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : (
+        <div className="absolute inset-0 grid place-items-center text-sm text-stone-400">Format video tidak didukung</div>
+      )}
     </div>
- );
+  );
 
-  return (
-    <div className="max-w-6xl mx-auto py-6 animate-in fade-in zoom-in-95 duration-500 ease-out px-4 xl:px-0">
-      
-      {/* Back Navigation */}
-      <Link 
-        href="/dashboard" 
-        className="inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-amber-600 dark:text-stone-400 dark:hover:text-amber-500 mb-8 mt-2 transition-colors group"
-      >
-        <div className="p-1.5 rounded-full bg-stone-100 dark:bg-stone-800/50 group-hover:bg-amber-100 dark:group-hover:bg-amber-900/30 transition-colors">
-           <svg className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-             <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-           </svg>
+  const header = (
+    <div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-lavender-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-plum dark:bg-stone-800 dark:text-lavender">
+          {video.Category?.name || "Video"}
+        </span>
+        {duration && <span className="text-xs font-medium text-stone-500 dark:text-stone-400">{duration}</span>}
+        {completed ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+            <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
+            Selesai ditonton
+          </span>
+        ) : initialWatchedSeconds > 0 ? (
+          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Sedang ditonton</span>
+        ) : null}
+      </div>
+      <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl dark:text-white">{video.title}</h1>
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={toggleLike}
+          aria-pressed={liked}
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+            liked ? "bg-rose-500 text-white hover:bg-rose-600" : "border border-stone-200 bg-white text-stone-700 hover:border-ink dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+          }`}
+        >
+          <svg className={`h-4 w-4 ${liked ? "fill-current" : "fill-none"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+          {likeCount > 0 ? likeCount : ""} Suka
+        </button>
+        <button
+          type="button"
+          onClick={toggleBookmark}
+          aria-pressed={bookmarked}
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+            bookmarked ? "bg-ink text-white dark:bg-white dark:text-ink" : "border border-stone-200 bg-white text-stone-700 hover:border-ink dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+          }`}
+        >
+          <svg className={`h-4 w-4 ${bookmarked ? "fill-current" : "fill-none"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0Z" />
+          </svg>
+          {bookmarked ? "Tersimpan" : "Simpan"}
+        </button>
+        <button
+          type="button"
+          onClick={share}
+          className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 hover:border-ink transition-colors dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+        >
+          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
+          </svg>
+          Bagikan
+        </button>
+        {youtubeId && (
+          <a href={video.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full px-3 py-2.5 text-sm font-medium text-stone-500 hover:text-rose-600">
+            Buka di YouTube ↗
+          </a>
+        )}
+      </div>
+    </div>
+  );
+
+  const details = (
+    <div className="space-y-6">
+      {video.description && <p className="whitespace-pre-wrap text-base leading-relaxed text-stone-600 dark:text-stone-300">{video.description}</p>}
+      {video.toolsNeeded.length > 0 && (
+        <div className="rounded-2xl border border-stone-200/80 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">Yang kamu butuhkan</h2>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {video.toolsNeeded.map((tool, i) => (
+              <li key={i} className="rounded-full bg-lavender-soft px-3 py-1.5 text-sm font-medium text-plum dark:bg-stone-800 dark:text-lavender">
+                {tool}
+              </li>
+            ))}
+          </ul>
         </div>
-        Kembali ke Dashboard
-      </Link>
+      )}
+    </div>
+  );
 
-      {/* Video Player Container */}
-      <div
-        className={`bg-black overflow-hidden shadow-2xl shadow-stone-200/50 dark:shadow-black/50 border border-stone-200 dark:border-stone-800 ${
-          isShorts
-            ? "aspect-[9/16] w-full max-w-sm mx-auto rounded-xl relative"
-            : "aspect-video w-full rounded-xl relative"
-        }`}
-      >
-         {youtubeId ? (
-           <iframe
-             id="youtube-player"
-             className="absolute inset-0 w-full h-full"
-             src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1&enablejsapi=1`}
-             title={video.title}
-             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-             allowFullScreen
-             referrerPolicy="strict-origin-when-cross-origin"
-           />
-         ) : (
-           <div className="absolute inset-0 flex flex-col items-center justify-center bg-stone-900 text-stone-400 gap-3">
-             <svg className="w-12 h-12 opacity-40" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-               <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
-             </svg>
-             <p className="text-sm">Format URL video tidak didukung</p>
-           </div>
-         )}
+  const notes = (
+    <section className="rounded-3xl border border-stone-200/80 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold tracking-tight">Catatan pribadi</h2>
+        <span className="text-xs text-stone-400">Hanya kamu yang bisa melihat</span>
       </div>
+      <form onSubmit={addNote} className="mt-4">
+        <textarea className={`${inputCls} min-h-[90px]`} placeholder="Tulis langkah penting atau takaran yang mau kamu ingat…" value={newNote} onChange={(e) => setNewNote(e.target.value)} />
+        <button
+          type="submit"
+          disabled={!newNote.trim() || isPending}
+          className="mt-2 w-full rounded-full bg-ink py-2.5 text-sm font-semibold text-white hover:bg-plum transition-colors disabled:opacity-40 dark:bg-white dark:text-ink"
+        >
+          Simpan catatan
+        </button>
+      </form>
+      <ul className="mt-4 max-h-80 space-y-2 overflow-y-auto">
+        {initialNotes.length === 0 ? (
+          <li className="py-4 text-center text-sm text-stone-400">Belum ada catatan.</li>
+        ) : (
+          initialNotes.map((n) => (
+            <li key={n.id} className="group relative rounded-2xl bg-mist p-4 pr-10 dark:bg-stone-950">
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-700 dark:text-stone-300">{n.content}</p>
+              <button
+                type="button"
+                onClick={() => deleteNote(n.id)}
+                aria-label="Hapus catatan"
+                className="absolute right-3 top-3 text-stone-400 opacity-100 hover:text-rose-500 md:opacity-0 md:group-hover:opacity-100"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+              </button>
+            </li>
+          ))
+        )}
+      </ul>
+    </section>
+  );
 
-      <div className="mt-4 mb-6 flex justify-end">
-        <a href={video.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-red-600 dark:text-stone-400 dark:hover:text-red-400 transition-colors group">
-          <svg className="w-5 h-5 text-red-500" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-          </svg>
-          Jika video tidak bisa diputar, tonton langsung di YouTube
-          <svg className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-          </svg>
-        </a>
-      </div>
-
-      <article className="grid grid-cols-1 lg:grid-cols-3 gap-10 lg:gap-14 pt-4 pb-12">
-         {/* Left Column */}
-         <div className="lg:col-span-2 space-y-8">
-            <div className="space-y-4 border-b border-stone-200 dark:border-stone-800 pb-6 flex flex-col md:flex-row justify-between items-start gap-4">
-               <div className="space-y-4 flex-1">
-                  <span className="inline-block text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-sm border bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800/40">
-                     {video.Category?.name || "Uncategorized"}
-                  </span>
-                  <h1 className="text-3xl md:text-4xl font-serif font-medium text-stone-900 dark:text-white leading-tight">
-                     {video.title}
-                  </h1>
-                  {optimisticProgress ? (
-                     <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400 text-xs font-bold uppercase tracking-widest rounded-full border border-emerald-200 dark:border-emerald-500/20 w-max mt-2">
-                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                       </svg>
-                       Selesai Ditonton
-                     </div>
-                  ) : initialWatchedSeconds > 0 ? (
-                     <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-sky-50 text-sky-600 dark:bg-sky-500/10 dark:text-sky-400 text-xs font-bold uppercase tracking-widest rounded-full border border-sky-200 dark:border-sky-500/20 w-max mt-2">
-                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                         <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z" />
-                       </svg>
-                       Sedang Ditonton
-                     </div>
-                  ) : null}
-               </div>
-               {/* Action Buttons: Like + Bookmark */}
-               <div className="flex items-center gap-3 flex-shrink-0">
-                 {/* Like Button */}
-                 <button
-                   type="button"
-                   onClick={() => {
-                     const next = !optimisticLike;
-                     setOptimisticLike(next);
-                     setOptimisticLikeCount(c => next ? c + 1 : c - 1);
-                     startTransition(async () => {
-                       try {
-                         await toggleLikeAction(video.id);
-                       } catch (err) {
-                         setOptimisticLike(!next);
-                         setOptimisticLikeCount(c => next ? c - 1 : c + 1);
-                         console.error("Failed to toggle like", err);
-                       }
-                     });
-                   }}
-                   disabled={isPending}
-                   className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium transition-all border ${
-                     optimisticLike
-                       ? 'bg-rose-500 border-rose-500 text-white hover:bg-rose-600'
-                       : 'bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800'
-                   }`}
-                 >
-                   <svg className={`w-5 h-5 transition-transform ${optimisticLike ? 'fill-current scale-110' : 'fill-none'}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                     <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                   </svg>
-                   <span>{optimisticLikeCount > 0 ? optimisticLikeCount : ''} Suka</span>
-                 </button>
-
-                 {/* Bookmark Toggle */}
-                 <button 
-                   type="button"
-                   onClick={handleToggleBookmark}
-                   disabled={isPending}
-                   className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium text-sm transition-all shadow-sm border ${
-                     optimisticBookmark 
-                       ? 'bg-amber-600 border-amber-600 text-white hover:bg-amber-700 hover:border-amber-700' 
-                       : 'bg-white dark:bg-stone-900 border-stone-200 dark:border-stone-700 text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800'
-                   }`}
-                 >
-                   <svg className={`w-5 h-5 ${optimisticBookmark ? 'text-white fill-current' : 'text-stone-400 dark:text-stone-500 fill-none'}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                   </svg>
-                   {optimisticBookmark ? 'Tersimpan' : 'Simpan Video'}
-                 </button>
-               </div>
-            </div>
-
-            <div className="space-y-4">
-               <h3 className="text-sm font-bold uppercase tracking-widest text-stone-400 dark:text-stone-500">Ringkasan Materi</h3>
-               <p className="text-stone-600 dark:text-stone-300 leading-relaxed text-lg font-light whitespace-pre-wrap">
-                  {video.description}
-               </p>
-            </div>
-
-            <div className="bg-stone-50 dark:bg-stone-900/50 rounded-2xl p-6 border border-stone-100 dark:border-stone-800 space-y-5">
-               <h3 className="text-sm font-bold uppercase tracking-widest text-amber-700 dark:text-amber-500 flex items-center gap-2">
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                     <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                     <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  Peralatan Dibutuhkan
-               </h3>
-               {video.toolsNeeded.length === 0 ? (
-                  <p className="text-stone-500 text-sm">Tidak memerlukan peralatan khusus.</p>
-               ) : (
-                  <ul className="space-y-3">
-                     {video.toolsNeeded.map((tool, idx) => (
-                        <li key={idx} className="flex items-start gap-3">
-                           <span className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0"></span>
-                           <span className="text-stone-700 dark:text-stone-300 font-medium">{tool}</span>
-                        </li>
-                     ))}
-                  </ul>
-               )}
-            </div>
-
-
-         </div>
-
-         {/* Right Column (Notes) */}
-         <div className="lg:col-span-1">
-            <div className="sticky top-6 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl p-6 shadow-xl shadow-stone-200/40 dark:shadow-none">
-               <div className="flex items-center gap-2 mb-6 text-stone-900 dark:text-white">
-                 <svg className="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                   <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                 </svg>
-                 <h2 className="text-xl font-serif font-medium">Catatan Pribadi</h2>
-               </div>
-
-               <form onSubmit={handleAddNote} className="mb-6">
-                 <textarea
-                   className="w-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-xl p-4 text-sm text-stone-800 dark:text-stone-200 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 resize-none min-h-[100px]"
-                   placeholder="Ketik catatan di sini..."
-                   value={newNote}
-                   onChange={e => setNewNote(e.target.value)}
-                   disabled={isPending}
-                 />
-                 <button 
-                   type="submit" 
-                   disabled={!newNote.trim() || isPending}
-                   className="mt-3 w-full py-2.5 px-4 bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-stone-200 text-stone-50 dark:text-stone-900 text-sm font-medium rounded-xl transition-colors disabled:opacity-50"
-                 >
-                   {isPending ? 'Menyimpan...' : 'Simpan Catatan'}
-                 </button>
-               </form>
-
-               <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-stone-200 dark:scrollbar-thumb-stone-800">
-                 {initialNotes.length === 0 ? (
-                   <div className="text-center py-6 text-stone-400 dark:text-stone-500 text-sm italic">
-                     Belum ada catatan.
-                   </div>
-                 ) : (
-                   initialNotes.map(note => (
-                     <div key={note.id} className="group relative bg-stone-50 dark:bg-stone-800/50 rounded-xl p-4 border border-stone-100 dark:border-stone-800">
-                       <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed break-words whitespace-pre-wrap pr-6">
-                         {note.content}
-                       </p>
-                       <button
-                         onClick={() => handleDeleteNote(note.id)}
-                         className="absolute top-3 right-3 text-stone-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                         title="Hapus Catatan"
-                         disabled={isPending}
-                       >
-                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                           <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                         </svg>
-                       </button>
-                     </div>
-                   ))
-                 )}
-               </div>
-            </div>
-         </div>
-      </article>
-
-      {/* Full Width Comments Section */}
-      <section className="mt-10 pt-10 border-t border-stone-200 dark:border-stone-800">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-3 mb-8">
-            <svg className="w-6 h-6 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 8.511c.884.284 1.5 1.128 1.5 2.097v4.286c0 1.136-.847 2.1-1.98 2.193-.34.027-.68.052-1.02.072v3.091l-3-3c-1.354 0-2.694-.055-4.02-.163a2.115 2.115 0 01-.825-.242m9.345-8.334a2.126 2.126 0 00-.476-.095 48.64 48.64 0 00-8.048 0c-1.131.094-1.976 1.057-1.976 2.192v4.286c0 .837.46 1.58 1.155 1.951m9.345-8.334V6.637c0-1.621-1.152-3.026-2.76-3.235A48.455 48.455 0 0011.25 3c-2.115 0-4.198.137-6.24.402-1.608.209-2.76 1.614-2.76 3.235v6.226c0 1.621 1.152 3.026 2.76 3.235.577.075 1.157.14 1.74.194V21l4.155-4.155" />
-            </svg>
-            <h2 className="text-2xl font-serif font-medium text-stone-900 dark:text-white">Diskusi Komunitas</h2>
-            <span className="bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-sm font-bold px-2.5 py-0.5 rounded-full">{initialComments.length}</span>
+  const renderComment = (c: Comment, isReply = false) => (
+    <div key={c.id} className={`group relative flex gap-3 ${isReply ? "ml-10 mt-3 sm:ml-12" : ""}`}>
+      <span className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft dark:bg-stone-800">
+        {c.User.avatar ? (
+          <Image src={`/avatar/${c.User.avatar}`} alt="" fill sizes="36px" className="object-contain p-0.5" />
+        ) : (
+          <span className="grid h-full w-full place-items-center text-sm font-semibold text-plum">{c.User.name.charAt(0)}</span>
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="rounded-2xl rounded-tl-md bg-white px-4 py-3 dark:bg-stone-900">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="truncate text-sm font-semibold">{c.User.name}</p>
+            <p className="whitespace-nowrap text-[11px] text-stone-400">
+              {new Date(c.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+            </p>
           </div>
-
-          <form onSubmit={handleAddComment} className="mb-10">
-             <div className="flex flex-col gap-3">
-               <textarea
-                 className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-4 text-stone-800 dark:text-stone-200 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 resize-none min-h-[120px] shadow-sm"
-                 placeholder="Tulis pendapat atau pertanyaan Anda di sini..."
-                 value={newComment}
-                 onChange={e => setNewComment(e.target.value)}
-                 disabled={isPending}
-               />
-               <div className="flex justify-end">
-                 <button 
-                   type="submit" 
-                   disabled={!newComment.trim() || isPending}
-                   className="py-2.5 px-6 bg-amber-600 hover:bg-amber-700 text-white font-medium rounded-xl shadow shadow-amber-600/20 transition-all disabled:opacity-50 disabled:shadow-none flex flex-row items-center gap-2"
-                 >
-                   {isPending && <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>}
-                   Kirim Komentar
-                 </button>
-               </div>
-             </div>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-600 dark:text-stone-300">{c.content}</p>
+        </div>
+        <div className="mt-1.5 flex gap-4 px-2 text-xs font-medium text-stone-500">
+          {!isReply && (
+            <button type="button" onClick={() => { setReplyingTo(replyingTo === c.id ? null : c.id); setReplyContent(""); }} className="hover:text-plum">
+              {replyingTo === c.id ? "Batal" : "Balas"}
+            </button>
+          )}
+          {userId === c.userId && (
+            <button type="button" onClick={() => deleteComment(c.id)} className="hover:text-rose-600">
+              Hapus
+            </button>
+          )}
+        </div>
+        {replyingTo === c.id && !isReply && (
+          <form onSubmit={(e) => { e.preventDefault(); submitComment(replyContent, c.id); }} className="mt-3">
+            <textarea autoFocus className={`${inputCls} min-h-[70px]`} placeholder={`Balas ${c.User.name}…`} value={replyContent} onChange={(e) => setReplyContent(e.target.value)} />
+            <div className="mt-2 flex justify-end">
+              <button type="submit" disabled={!replyContent.trim() || isPending} className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-white hover:bg-plum disabled:opacity-40 dark:bg-white dark:text-ink">
+                Kirim balasan
+              </button>
+            </div>
           </form>
+        )}
+      </div>
+    </div>
+  );
 
-          <div className="space-y-6">
-             {topLevelComments.length === 0 ? (
-                <div className="text-center py-10 border-2 border-dashed border-stone-200 dark:border-stone-800 rounded-2xl">
-                   <p className="text-stone-500 dark:text-stone-400">Jadilah yang pertama untuk berdiskusi!</p>
-                </div>
-             ) : (
-                topLevelComments.map((comment) => (
-                   <div key={`thread-${comment.id}`}>
-                      {renderCommentContent(comment, false)}
-                      
-                      {repliesMap[comment.id] && repliesMap[comment.id].length > 0 && (
-                        <div className="space-y-1">
-                          {repliesMap[comment.id].map(reply => renderCommentContent(reply, true))}
-                        </div>
-                      )}
-                   </div>
-                ))
-             )}
+  const comments = (
+    <section>
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+        Diskusi komunitas
+        <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-sm text-plum dark:bg-stone-800 dark:text-lavender">{initialComments.length}</span>
+      </h2>
+      <form onSubmit={(e) => { e.preventDefault(); submitComment(newComment); }} className="mt-4">
+        <textarea className={`${inputCls} min-h-[100px]`} placeholder="Punya pertanyaan atau tips? Tulis di sini…" value={newComment} onChange={(e) => setNewComment(e.target.value)} />
+        <div className="mt-2 flex justify-end">
+          <button type="submit" disabled={!newComment.trim() || isPending} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum transition-colors disabled:opacity-40 dark:bg-white dark:text-ink">
+            Kirim komentar
+          </button>
+        </div>
+      </form>
+      <div className="mt-6 space-y-5">
+        {topLevel.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-stone-300 py-8 text-center text-sm text-stone-500 dark:border-stone-700">Jadilah yang pertama berdiskusi.</p>
+        ) : (
+          topLevel.map((c) => (
+            <div key={`t-${c.id}`}>
+              {renderComment(c)}
+              {replies[c.id]?.map((r) => renderComment(r, true))}
+            </div>
+          ))
+        )}
+      </div>
+    </section>
+  );
+
+  const relatedBlock =
+    related.length > 0 ? (
+      <section>
+        <h2 className="mb-4 text-xl font-semibold tracking-tight">Video lainnya</h2>
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:-mx-10 md:px-10">
+          <div className="flex w-max snap-x gap-3 sm:gap-4">
+            {related.map((r) => (
+              <div key={r.id} className={`snap-start ${isVerticalVideo(r) ? "w-[44vw] max-w-[190px] sm:w-[180px]" : "w-[280px]"}`}>
+                <VideoCard video={r} />
+              </div>
+            ))}
           </div>
         </div>
       </section>
+    ) : null;
 
+  return (
+    <div className="mx-auto max-w-6xl">
+      <Link href="/dashboard/videos" className="group mb-6 inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-ink dark:text-stone-400 dark:hover:text-white">
+        <svg className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" /></svg>
+        Pustaka video
+      </Link>
+
+      {vertical ? (
+        <div className="grid gap-8 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-12">
+          <div className="lg:sticky lg:top-6 lg:self-start">{player}</div>
+          <div className="space-y-8">
+            {header}
+            {details}
+            {notes}
+            {comments}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {player}
+          <div className="grid gap-8 lg:grid-cols-3 lg:gap-12">
+            <div className="space-y-8 lg:col-span-2">
+              {header}
+              {details}
+              {comments}
+            </div>
+            <div className="lg:sticky lg:top-6 lg:self-start">{notes}</div>
+          </div>
+        </div>
+      )}
+
+      {relatedBlock && <div className="mt-14 border-t border-stone-200/80 pt-10 dark:border-stone-800">{relatedBlock}</div>}
     </div>
   );
 }

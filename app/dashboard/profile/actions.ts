@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
 import { revalidatePath } from "next/cache";
+import bcrypt from "bcryptjs";
 
 export async function updateProfileAction(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -19,15 +20,18 @@ export async function updateProfileAction(formData: FormData) {
     throw new Error("Nama tidak boleh kosong");
   }
 
-  const updateData: any = {
-    name,
+  const updateData: { name: string; password?: string; avatar?: string } = {
+    name: name.trim(),
   };
 
   if (password && password.trim() !== "") {
-    updateData.password = password;
+    if (password.length < 6) throw new Error("Password baru minimal 6 karakter");
+    // Simpan dalam bentuk hash bcrypt (login mendukung hash maupun data lama).
+    updateData.password = await bcrypt.hash(password, 10);
   }
 
-  if (avatar) {
+  // Hanya terima nama file avatar bawaan (1.png … 12.png).
+  if (avatar && /^(?:[1-9]|1[0-2])\.png$/.test(avatar)) {
     updateData.avatar = avatar;
   }
 

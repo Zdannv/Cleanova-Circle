@@ -20,8 +20,18 @@ export type VideoModel = runtime.Types.Result.DefaultSelection<Prisma.$VideoPayl
 
 export type AggregateVideo = {
   _count: VideoCountAggregateOutputType | null
+  _avg: VideoAvgAggregateOutputType | null
+  _sum: VideoSumAggregateOutputType | null
   _min: VideoMinAggregateOutputType | null
   _max: VideoMaxAggregateOutputType | null
+}
+
+export type VideoAvgAggregateOutputType = {
+  durationSeconds: number | null
+}
+
+export type VideoSumAggregateOutputType = {
+  durationSeconds: number | null
 }
 
 export type VideoMinAggregateOutputType = {
@@ -31,6 +41,9 @@ export type VideoMinAggregateOutputType = {
   url: string | null
   categoryId: string | null
   isFeatured: boolean | null
+  thumbnailUrl: string | null
+  durationSeconds: number | null
+  isVertical: boolean | null
   createdAt: Date | null
 }
 
@@ -41,6 +54,9 @@ export type VideoMaxAggregateOutputType = {
   url: string | null
   categoryId: string | null
   isFeatured: boolean | null
+  thumbnailUrl: string | null
+  durationSeconds: number | null
+  isVertical: boolean | null
   createdAt: Date | null
 }
 
@@ -52,10 +68,21 @@ export type VideoCountAggregateOutputType = {
   categoryId: number
   toolsNeeded: number
   isFeatured: number
+  thumbnailUrl: number
+  durationSeconds: number
+  isVertical: number
   createdAt: number
   _all: number
 }
 
+
+export type VideoAvgAggregateInputType = {
+  durationSeconds?: true
+}
+
+export type VideoSumAggregateInputType = {
+  durationSeconds?: true
+}
 
 export type VideoMinAggregateInputType = {
   id?: true
@@ -64,6 +91,9 @@ export type VideoMinAggregateInputType = {
   url?: true
   categoryId?: true
   isFeatured?: true
+  thumbnailUrl?: true
+  durationSeconds?: true
+  isVertical?: true
   createdAt?: true
 }
 
@@ -74,6 +104,9 @@ export type VideoMaxAggregateInputType = {
   url?: true
   categoryId?: true
   isFeatured?: true
+  thumbnailUrl?: true
+  durationSeconds?: true
+  isVertical?: true
   createdAt?: true
 }
 
@@ -85,6 +118,9 @@ export type VideoCountAggregateInputType = {
   categoryId?: true
   toolsNeeded?: true
   isFeatured?: true
+  thumbnailUrl?: true
+  durationSeconds?: true
+  isVertical?: true
   createdAt?: true
   _all?: true
 }
@@ -127,6 +163,18 @@ export type VideoAggregateArgs<ExtArgs extends runtime.Types.Extensions.Internal
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: VideoAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: VideoSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: VideoMinAggregateInputType
@@ -157,6 +205,8 @@ export type VideoGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   _count?: VideoCountAggregateInputType | true
+  _avg?: VideoAvgAggregateInputType
+  _sum?: VideoSumAggregateInputType
   _min?: VideoMinAggregateInputType
   _max?: VideoMaxAggregateInputType
 }
@@ -169,8 +219,13 @@ export type VideoGroupByOutputType = {
   categoryId: string | null
   toolsNeeded: string[]
   isFeatured: boolean
+  thumbnailUrl: string | null
+  durationSeconds: number | null
+  isVertical: boolean
   createdAt: Date
   _count: VideoCountAggregateOutputType | null
+  _avg: VideoAvgAggregateOutputType | null
+  _sum: VideoSumAggregateOutputType | null
   _min: VideoMinAggregateOutputType | null
   _max: VideoMaxAggregateOutputType | null
 }
@@ -201,6 +256,9 @@ export type VideoWhereInput = {
   categoryId?: Prisma.StringNullableFilter<"Video"> | string | null
   toolsNeeded?: Prisma.StringNullableListFilter<"Video">
   isFeatured?: Prisma.BoolFilter<"Video"> | boolean
+  thumbnailUrl?: Prisma.StringNullableFilter<"Video"> | string | null
+  durationSeconds?: Prisma.IntNullableFilter<"Video"> | number | null
+  isVertical?: Prisma.BoolFilter<"Video"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Video"> | Date | string
   Bookmark?: Prisma.BookmarkListRelationFilter
   Category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
@@ -218,6 +276,9 @@ export type VideoOrderByWithRelationInput = {
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   toolsNeeded?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
+  thumbnailUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVertical?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   Bookmark?: Prisma.BookmarkOrderByRelationAggregateInput
   Category?: Prisma.CategoryOrderByWithRelationInput
@@ -238,6 +299,9 @@ export type VideoWhereUniqueInput = Prisma.AtLeast<{
   categoryId?: Prisma.StringNullableFilter<"Video"> | string | null
   toolsNeeded?: Prisma.StringNullableListFilter<"Video">
   isFeatured?: Prisma.BoolFilter<"Video"> | boolean
+  thumbnailUrl?: Prisma.StringNullableFilter<"Video"> | string | null
+  durationSeconds?: Prisma.IntNullableFilter<"Video"> | number | null
+  isVertical?: Prisma.BoolFilter<"Video"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Video"> | Date | string
   Bookmark?: Prisma.BookmarkListRelationFilter
   Category?: Prisma.XOR<Prisma.CategoryNullableScalarRelationFilter, Prisma.CategoryWhereInput> | null
@@ -255,10 +319,15 @@ export type VideoOrderByWithAggregationInput = {
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
   toolsNeeded?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
+  thumbnailUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrderInput | Prisma.SortOrder
+  isVertical?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.VideoCountOrderByAggregateInput
+  _avg?: Prisma.VideoAvgOrderByAggregateInput
   _max?: Prisma.VideoMaxOrderByAggregateInput
   _min?: Prisma.VideoMinOrderByAggregateInput
+  _sum?: Prisma.VideoSumOrderByAggregateInput
 }
 
 export type VideoScalarWhereWithAggregatesInput = {
@@ -272,6 +341,9 @@ export type VideoScalarWhereWithAggregatesInput = {
   categoryId?: Prisma.StringNullableWithAggregatesFilter<"Video"> | string | null
   toolsNeeded?: Prisma.StringNullableListFilter<"Video">
   isFeatured?: Prisma.BoolWithAggregatesFilter<"Video"> | boolean
+  thumbnailUrl?: Prisma.StringNullableWithAggregatesFilter<"Video"> | string | null
+  durationSeconds?: Prisma.IntNullableWithAggregatesFilter<"Video"> | number | null
+  isVertical?: Prisma.BoolWithAggregatesFilter<"Video"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Video"> | Date | string
 }
 
@@ -282,6 +354,9 @@ export type VideoCreateInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutVideoInput
   Category?: Prisma.CategoryCreateNestedOneWithoutVideosInput
@@ -299,6 +374,9 @@ export type VideoUncheckedCreateInput = {
   categoryId?: string | null
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutVideoInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutVideoInput
@@ -314,6 +392,9 @@ export type VideoUpdateInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutVideoNestedInput
   Category?: Prisma.CategoryUpdateOneWithoutVideosNestedInput
@@ -331,6 +412,9 @@ export type VideoUncheckedUpdateInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutVideoNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutVideoNestedInput
@@ -347,6 +431,9 @@ export type VideoCreateManyInput = {
   categoryId?: string | null
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
 }
 
@@ -357,6 +444,9 @@ export type VideoUpdateManyMutationInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -368,6 +458,9 @@ export type VideoUncheckedUpdateManyInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -392,7 +485,14 @@ export type VideoCountOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   toolsNeeded?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
+  thumbnailUrl?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
+  isVertical?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type VideoAvgOrderByAggregateInput = {
+  durationSeconds?: Prisma.SortOrder
 }
 
 export type VideoMaxOrderByAggregateInput = {
@@ -402,6 +502,9 @@ export type VideoMaxOrderByAggregateInput = {
   url?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
+  thumbnailUrl?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
+  isVertical?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -412,7 +515,14 @@ export type VideoMinOrderByAggregateInput = {
   url?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   isFeatured?: Prisma.SortOrder
+  thumbnailUrl?: Prisma.SortOrder
+  durationSeconds?: Prisma.SortOrder
+  isVertical?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type VideoSumOrderByAggregateInput = {
+  durationSeconds?: Prisma.SortOrder
 }
 
 export type VideoListRelationFilter = {
@@ -504,6 +614,14 @@ export type VideoUpdatetoolsNeededInput = {
   push?: string | string[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type VideoCreateNestedManyWithoutCategoryInput = {
   create?: Prisma.XOR<Prisma.VideoCreateWithoutCategoryInput, Prisma.VideoUncheckedCreateWithoutCategoryInput> | Prisma.VideoCreateWithoutCategoryInput[] | Prisma.VideoUncheckedCreateWithoutCategoryInput[]
   connectOrCreate?: Prisma.VideoCreateOrConnectWithoutCategoryInput | Prisma.VideoCreateOrConnectWithoutCategoryInput[]
@@ -553,6 +671,9 @@ export type VideoCreateWithoutBookmarkInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Category?: Prisma.CategoryCreateNestedOneWithoutVideosInput
   Comment?: Prisma.CommentCreateNestedManyWithoutVideoInput
@@ -569,6 +690,9 @@ export type VideoUncheckedCreateWithoutBookmarkInput = {
   categoryId?: string | null
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutVideoInput
   Like?: Prisma.LikeUncheckedCreateNestedManyWithoutVideoInput
@@ -599,6 +723,9 @@ export type VideoUpdateWithoutBookmarkInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Category?: Prisma.CategoryUpdateOneWithoutVideosNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutVideoNestedInput
@@ -615,6 +742,9 @@ export type VideoUncheckedUpdateWithoutBookmarkInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutVideoNestedInput
   Like?: Prisma.LikeUncheckedUpdateManyWithoutVideoNestedInput
@@ -629,6 +759,9 @@ export type VideoCreateWithoutLikeInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutVideoInput
   Category?: Prisma.CategoryCreateNestedOneWithoutVideosInput
@@ -645,6 +778,9 @@ export type VideoUncheckedCreateWithoutLikeInput = {
   categoryId?: string | null
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutVideoInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutVideoInput
@@ -675,6 +811,9 @@ export type VideoUpdateWithoutLikeInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutVideoNestedInput
   Category?: Prisma.CategoryUpdateOneWithoutVideosNestedInput
@@ -691,6 +830,9 @@ export type VideoUncheckedUpdateWithoutLikeInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutVideoNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutVideoNestedInput
@@ -705,6 +847,9 @@ export type VideoCreateWithoutCommentInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutVideoInput
   Category?: Prisma.CategoryCreateNestedOneWithoutVideosInput
@@ -721,6 +866,9 @@ export type VideoUncheckedCreateWithoutCommentInput = {
   categoryId?: string | null
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutVideoInput
   Like?: Prisma.LikeUncheckedCreateNestedManyWithoutVideoInput
@@ -751,6 +899,9 @@ export type VideoUpdateWithoutCommentInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutVideoNestedInput
   Category?: Prisma.CategoryUpdateOneWithoutVideosNestedInput
@@ -767,6 +918,9 @@ export type VideoUncheckedUpdateWithoutCommentInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutVideoNestedInput
   Like?: Prisma.LikeUncheckedUpdateManyWithoutVideoNestedInput
@@ -781,6 +935,9 @@ export type VideoCreateWithoutNoteInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutVideoInput
   Category?: Prisma.CategoryCreateNestedOneWithoutVideosInput
@@ -797,6 +954,9 @@ export type VideoUncheckedCreateWithoutNoteInput = {
   categoryId?: string | null
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutVideoInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutVideoInput
@@ -827,6 +987,9 @@ export type VideoUpdateWithoutNoteInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutVideoNestedInput
   Category?: Prisma.CategoryUpdateOneWithoutVideosNestedInput
@@ -843,6 +1006,9 @@ export type VideoUncheckedUpdateWithoutNoteInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutVideoNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutVideoNestedInput
@@ -857,6 +1023,9 @@ export type VideoCreateWithoutProgressInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutVideoInput
   Category?: Prisma.CategoryCreateNestedOneWithoutVideosInput
@@ -873,6 +1042,9 @@ export type VideoUncheckedCreateWithoutProgressInput = {
   categoryId?: string | null
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutVideoInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutVideoInput
@@ -903,6 +1075,9 @@ export type VideoUpdateWithoutProgressInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutVideoNestedInput
   Category?: Prisma.CategoryUpdateOneWithoutVideosNestedInput
@@ -919,6 +1094,9 @@ export type VideoUncheckedUpdateWithoutProgressInput = {
   categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutVideoNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutVideoNestedInput
@@ -933,6 +1111,9 @@ export type VideoCreateWithoutCategoryInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutVideoInput
   Comment?: Prisma.CommentCreateNestedManyWithoutVideoInput
@@ -948,6 +1129,9 @@ export type VideoUncheckedCreateWithoutCategoryInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutVideoInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutVideoInput
@@ -993,6 +1177,9 @@ export type VideoScalarWhereInput = {
   categoryId?: Prisma.StringNullableFilter<"Video"> | string | null
   toolsNeeded?: Prisma.StringNullableListFilter<"Video">
   isFeatured?: Prisma.BoolFilter<"Video"> | boolean
+  thumbnailUrl?: Prisma.StringNullableFilter<"Video"> | string | null
+  durationSeconds?: Prisma.IntNullableFilter<"Video"> | number | null
+  isVertical?: Prisma.BoolFilter<"Video"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Video"> | Date | string
 }
 
@@ -1003,6 +1190,9 @@ export type VideoCreateManyCategoryInput = {
   url: string
   toolsNeeded?: Prisma.VideoCreatetoolsNeededInput | string[]
   isFeatured?: boolean
+  thumbnailUrl?: string | null
+  durationSeconds?: number | null
+  isVertical?: boolean
   createdAt?: Date | string
 }
 
@@ -1013,6 +1203,9 @@ export type VideoUpdateWithoutCategoryInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutVideoNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutVideoNestedInput
@@ -1028,6 +1221,9 @@ export type VideoUncheckedUpdateWithoutCategoryInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutVideoNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutVideoNestedInput
@@ -1043,6 +1239,9 @@ export type VideoUncheckedUpdateManyWithoutCategoryInput = {
   url?: Prisma.StringFieldUpdateOperationsInput | string
   toolsNeeded?: Prisma.VideoUpdatetoolsNeededInput | string[]
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  thumbnailUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  durationSeconds?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  isVertical?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1121,6 +1320,9 @@ export type VideoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   categoryId?: boolean
   toolsNeeded?: boolean
   isFeatured?: boolean
+  thumbnailUrl?: boolean
+  durationSeconds?: boolean
+  isVertical?: boolean
   createdAt?: boolean
   Bookmark?: boolean | Prisma.Video$BookmarkArgs<ExtArgs>
   Category?: boolean | Prisma.Video$CategoryArgs<ExtArgs>
@@ -1139,6 +1341,9 @@ export type VideoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   categoryId?: boolean
   toolsNeeded?: boolean
   isFeatured?: boolean
+  thumbnailUrl?: boolean
+  durationSeconds?: boolean
+  isVertical?: boolean
   createdAt?: boolean
   Category?: boolean | Prisma.Video$CategoryArgs<ExtArgs>
 }, ExtArgs["result"]["video"]>
@@ -1151,6 +1356,9 @@ export type VideoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   categoryId?: boolean
   toolsNeeded?: boolean
   isFeatured?: boolean
+  thumbnailUrl?: boolean
+  durationSeconds?: boolean
+  isVertical?: boolean
   createdAt?: boolean
   Category?: boolean | Prisma.Video$CategoryArgs<ExtArgs>
 }, ExtArgs["result"]["video"]>
@@ -1163,10 +1371,13 @@ export type VideoSelectScalar = {
   categoryId?: boolean
   toolsNeeded?: boolean
   isFeatured?: boolean
+  thumbnailUrl?: boolean
+  durationSeconds?: boolean
+  isVertical?: boolean
   createdAt?: boolean
 }
 
-export type VideoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "url" | "categoryId" | "toolsNeeded" | "isFeatured" | "createdAt", ExtArgs["result"]["video"]>
+export type VideoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "url" | "categoryId" | "toolsNeeded" | "isFeatured" | "thumbnailUrl" | "durationSeconds" | "isVertical" | "createdAt", ExtArgs["result"]["video"]>
 export type VideoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Bookmark?: boolean | Prisma.Video$BookmarkArgs<ExtArgs>
   Category?: boolean | Prisma.Video$CategoryArgs<ExtArgs>
@@ -1201,6 +1412,9 @@ export type $VideoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     categoryId: string | null
     toolsNeeded: string[]
     isFeatured: boolean
+    thumbnailUrl: string | null
+    durationSeconds: number | null
+    isVertical: boolean
     createdAt: Date
   }, ExtArgs["result"]["video"]>
   composites: {}
@@ -1638,6 +1852,9 @@ export interface VideoFieldRefs {
   readonly categoryId: Prisma.FieldRef<"Video", 'String'>
   readonly toolsNeeded: Prisma.FieldRef<"Video", 'String[]'>
   readonly isFeatured: Prisma.FieldRef<"Video", 'Boolean'>
+  readonly thumbnailUrl: Prisma.FieldRef<"Video", 'String'>
+  readonly durationSeconds: Prisma.FieldRef<"Video", 'Int'>
+  readonly isVertical: Prisma.FieldRef<"Video", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"Video", 'DateTime'>
 }
     

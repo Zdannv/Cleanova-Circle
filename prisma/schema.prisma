@@ -87,6 +87,11 @@ model Video {
   categoryId  String?
   toolsNeeded String[]      @default([])
   isFeatured  Boolean       @default(false)
+  // Poster/thumbnail untuk video file (MP4). Video YouTube memakai thumbnail YouTube.
+  thumbnailUrl    String?
+  durationSeconds Int?
+  // true untuk video vertikal 9:16 (Reels/Shorts/TikTok)
+  isVertical      Boolean   @default(false)
   createdAt   DateTime      @default(now())
   Bookmark    Bookmark[]
   Category    Category?     @relation(fields: [categoryId], references: [id])
@@ -167,6 +172,11 @@ model LandingPage {
   shopCardTitle     String   @default("Beli Produk")
   eduCardLabel      String   @default("Tips & Trik")
   eduCardTitle      String   @default("Komunitas Edukasi")
+
+  // Konten section landing versi baru (hero video, lookbook, cara pakai,
+  // reels, Cleanova Cares, tersedia di, link sosial). Struktur & default
+  // ada di lib/landing.ts.
+  sections          Json?
 
   updatedAt         DateTime @updatedAt @default(now())
 }
