@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
+import Wordmark from "../../components/Wordmark";
 
 export default function DashboardLayout({
   children,
@@ -27,7 +28,7 @@ export default function DashboardLayout({
   const adminIconPath = "M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043 3.745 3.745 0 01-1.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043 3.746 3.746 0 011.043 3.296A3.745 3.745 0 0121 12z";
 
   return (
-    <div className="flex h-screen bg-[#fafaf9] text-stone-900 font-sans dark:bg-stone-950 dark:text-stone-50 overflow-hidden">
+    <div className="flex h-screen bg-mist text-ink font-sans dark:bg-stone-950 dark:text-stone-50 overflow-hidden">
       {/* Desktop Sidebar */}
       <aside className={`hidden md:flex flex-col border-r border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 relative z-20 shadow-sm transition-all duration-300 ease-in-out ${isSidebarOpen ? "w-64" : "w-20"}`}>
         {/* Toggle Button */}
@@ -41,13 +42,14 @@ export default function DashboardLayout({
         </button>
 
         <div className={`p-6 border-b border-stone-200 dark:border-stone-800 flex ${isSidebarOpen ? "items-center" : "justify-center"}`}>
-          <Link href="/" className="flex items-center gap-3">
-             <div className="w-8 h-8 rounded-full shadow-sm relative overflow-hidden bg-white flex-shrink-0">
-               <Image src="/landing-page/logo.jpg" alt="Logo" fill className="object-contain" />
-             </div>
-             <span className={`font-serif font-medium text-lg tracking-wide text-stone-800 dark:text-stone-200 whitespace-nowrap transition-all duration-300 ${isSidebarOpen ? "opacity-100" : "opacity-0 hidden"}`}>
-                Cleanova
-             </span>
+          <Link href="/" aria-label="Cleanova, ke beranda" className="flex items-center text-plum dark:text-lavender">
+            {isSidebarOpen ? (
+              <Wordmark className="text-[15px]" suffix="Circle" />
+            ) : (
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-lavender-soft text-sm font-semibold dark:bg-stone-800" aria-hidden="true">
+                C
+              </span>
+            )}
           </Link>
         </div>
         
@@ -105,13 +107,8 @@ export default function DashboardLayout({
       <div className="flex-1 flex flex-col min-w-0 h-full relative z-10">
         {/* Mobile Header */}
         <header className="md:hidden flex items-center justify-between p-4 border-b border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 backdrop-blur-md sticky top-0 z-30">
-          <Link href="/" className="flex items-center gap-2 flex-1">
-            <div className="w-8 h-8 rounded-full shadow-sm relative overflow-hidden bg-white flex-shrink-0">
-               <Image src="/landing-page/logo.jpg" alt="Logo" fill className="object-contain" />
-            </div>
-            <span className="font-serif font-medium text-lg text-stone-800 dark:text-stone-200">
-                Cleanova
-            </span>
+          <Link href="/" aria-label="Cleanova, ke beranda" className="flex-1 text-[15px] text-plum dark:text-lavender">
+            <Wordmark />
           </Link>
           <div className="flex items-center gap-2">
             {isAdmin && (

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import AuthShell from "../../components/AuthShell";
 import { registerUserAction } from "./actions";
 import PasswordInput from "../components/PasswordInput";
 import { toast } from "sonner";
@@ -53,29 +53,11 @@ export default function RegisterClient() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#fafaf9] dark:bg-stone-950 px-4 sm:px-6 py-10 relative overflow-hidden font-sans">
-      {/* Background Accent */}
-      <div className="absolute top-0 right-0 -mr-40 -mt-40 w-[600px] h-[600px] bg-gradient-to-bl from-amber-200/40 to-transparent rounded-full blur-3xl pointer-events-none dark:from-amber-900/20"></div>
-
-      <div className="max-w-md w-full bg-white dark:bg-stone-900 rounded-3xl shadow-xl border border-stone-200 dark:border-stone-800 p-8 sm:p-10 relative z-10 transition-colors">
-        <div className="text-center mb-8 flex flex-col items-center">
-          <Image
-            src="/landing-page/logo.jpg"
-            alt="Cleanova Circle Logo"
-            width={60}
-            height={60}
-            className="w-16 h-16 rounded-full object-contain shadow-lg shadow-amber-500/20 mb-5"
-          />
-          <h1 className="text-3xl font-serif font-light text-stone-900 dark:text-white tracking-tight mb-2">
-            Buat <span className="text-amber-600 dark:text-amber-500 italic font-medium">Akun</span>
-          </h1>
-          <p className="text-stone-500 dark:text-stone-400 font-light text-sm">
-            Gabung Cleanova Circle dan dapatkan akses tips, promo, dan penawaran menarik.
-          </p>
-        </div>
-
-
-
+    <AuthShell
+      title="Buat akun"
+      accent="gratis."
+      subtitle="Gabung Cleanova Circle dan dapatkan akses tips, promo, dan penawaran menarik."
+    >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-1.5">
             <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Nama Lengkap</label>
@@ -83,7 +65,7 @@ export default function RegisterClient() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
               placeholder="Nama Anda"
               required
             />
@@ -95,7 +77,7 @@ export default function RegisterClient() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
               placeholder="email@anda.com"
               required
             />
@@ -139,11 +121,11 @@ export default function RegisterClient() {
           <button
             type="submit"
             disabled={!acceptsMarketing || loading}
-            className="w-full py-4 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 focus:ring-4 focus:ring-amber-500/50 text-white font-medium transition-all active:scale-[0.98] transition-transform duration-150 shadow-lg shadow-amber-600/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center dark:bg-white dark:text-ink dark:hover:bg-lavender"
           >
             {loading ? (
               <span className="flex items-center gap-3">
-                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
@@ -155,13 +137,12 @@ export default function RegisterClient() {
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-stone-500 dark:text-stone-400 font-light">
+        <p className="mt-8 text-center text-sm text-stone-500 dark:text-stone-400">
           Sudah punya akun?{" "}
-          <Link href="/login" className="text-amber-600 dark:text-amber-500 font-medium hover:underline">
+          <Link href="/login" className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink dark:text-white">
             Masuk di sini
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

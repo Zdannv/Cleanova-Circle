@@ -86,11 +86,11 @@ export default function CatalogClient({ products }: { products: Product[] }) {
         <span className="inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-amber-700 dark:text-amber-400 font-semibold bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/40 px-3.5 py-1.5 rounded-full">
           Catalog Premium
         </span>
-        <h1 className="text-3xl md:text-5xl font-serif font-light tracking-tight text-stone-900 dark:text-white leading-tight">
+        <h1 className="display text-4xl md:text-6xl text-ink dark:text-white">
           Produk Perawatan <br />
-          <span className="italic text-amber-600 dark:text-amber-500 font-semibold">Koleksi Berharga Anda.</span>
+          <span className="block mt-1 font-serif italic font-normal tracking-tight text-plum dark:text-lavender">Koleksi Berharga Anda.</span>
         </h1>
-        <p className="text-stone-500 dark:text-stone-400 max-w-2xl font-light text-sm sm:text-base leading-relaxed mx-auto sm:mx-0">
+        <p className="text-stone-600 dark:text-stone-400 max-w-2xl text-sm sm:text-base leading-relaxed mx-auto sm:mx-0">
           Pilihan formula orisinal, ultrasonic cleaner, dan lap pembersih mikrofiber yang dikurasi khusus untuk memulihkan keindahan perhiasan serta logam mulia secara instan.
         </p>
       </header>
@@ -206,17 +206,17 @@ export default function CatalogClient({ products }: { products: Product[] }) {
             return (
               <article
                 key={p.id}
-                className="group relative bg-white dark:bg-stone-950 rounded-2xl border border-stone-250/50 dark:border-stone-850 overflow-hidden flex flex-col transition-all duration-300 hover:shadow-xl hover:shadow-stone-900/5 hover:-translate-y-1"
+                className="group relative flex flex-col"
               >
                 {/* Image Container with Hover Scaling */}
-                <div className="relative aspect-square bg-stone-50/60 dark:bg-stone-900/40 overflow-hidden border-b border-stone-100 dark:border-stone-900">
+                <div className="relative aspect-[4/5] rounded-2xl bg-lavender-soft dark:bg-stone-900 overflow-hidden">
                   {p.imageUrl ? (
                     <Image
                       src={p.imageUrl}
                       alt={p.name}
                       fill
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className={`object-contain p-6 transition-transform duration-700 ${isOut ? "opacity-40 grayscale" : "group-hover:scale-105"}`}
+                      className={`object-cover transition-transform duration-700 ease-out ${isOut ? "opacity-40 grayscale" : "group-hover:scale-[1.04]"}`}
                       unoptimized
                     />
                   ) : (
@@ -239,27 +239,27 @@ export default function CatalogClient({ products }: { products: Product[] }) {
                   )}
                   
                   {p.weight && (
-                    <span className="absolute bottom-3 right-3 text-[9px] text-stone-400 dark:text-stone-500 font-medium">
+                    <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-2 py-0.5 text-[10px] text-stone-600 font-medium">
                       {p.weight} g
                     </span>
                   )}
                 </div>
 
                 {/* Content Block */}
-                <div className="p-5 flex flex-col flex-1 gap-4">
+                <div className="pt-4 flex flex-col flex-1 gap-4">
                   <div className="space-y-1.5 flex-1">
-                    <h3 className="font-serif text-base leading-snug text-stone-900 dark:text-white line-clamp-2 group-hover:text-amber-600 dark:group-hover:text-amber-500 transition-colors">
+                    <h3 className="font-semibold text-base sm:text-lg leading-snug text-ink dark:text-white line-clamp-2">
                       {p.name}
                     </h3>
                     {p.description && (
-                      <p className="text-xs text-stone-500 dark:text-stone-400 font-light line-clamp-2 leading-relaxed">
+                      <p className="text-sm text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed">
                         {p.description}
                       </p>
                     )}
                   </div>
 
                   {/* Pricing and Action Button */}
-                  <div className="pt-3.5 border-t border-stone-100 dark:border-stone-900 flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-3">
                     <div>
                       <p className="text-[8px] uppercase tracking-widest text-stone-400 dark:text-stone-500">Harga</p>
                       <p className="font-semibold text-stone-900 dark:text-white text-sm sm:text-base">{formatRupiah(p.price)}</p>
@@ -270,12 +270,12 @@ export default function CatalogClient({ products }: { products: Product[] }) {
                       onClick={() => handleAdd(p)}
                       disabled={isOut}
                       aria-label={`Tambah ${p.name} ke keranjang`}
-                      className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider rounded-xl transition-all active:scale-95 duration-150 ${
+                      className={`shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-semibold rounded-full transition-all active:scale-95 duration-150 ${
                         isOut
                           ? "bg-stone-100 text-stone-400 cursor-not-allowed dark:bg-stone-850 dark:text-stone-600"
                           : wasJustAdded
-                            ? "bg-emerald-600 text-white shadow-lg shadow-emerald-600/30"
-                            : "bg-stone-900 text-white hover:bg-amber-500 hover:text-stone-950 dark:bg-white dark:text-stone-950 dark:hover:bg-amber-400 shadow-md hover:shadow-lg"
+                            ? "bg-emerald-600 text-white"
+                            : "bg-ink text-white hover:bg-plum dark:bg-white dark:text-ink dark:hover:bg-lavender"
                       }`}
                     >
                       {wasJustAdded ? (
@@ -305,21 +305,21 @@ export default function CatalogClient({ products }: { products: Product[] }) {
       )}
 
       {/* Cart Navigation Helper */}
-      <div className="bg-stone-900 dark:bg-stone-950 text-white rounded-3xl p-8 md:p-14 text-center relative overflow-hidden border border-stone-800">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+      <div className="bg-plum-deep text-white rounded-[2rem] p-8 md:p-14 text-center relative overflow-hidden">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-500/35 blur-3xl"></div>
         <div className="relative z-10 space-y-6">
           <div className="space-y-2">
-            <p className="text-[10px] uppercase tracking-widest text-amber-500 font-bold">
+            <p className="eyebrow text-lavender">
               {totalQty > 0 ? `Terdapat ${totalQty} Produk Di Keranjang Anda` : "Keranjang Belanja"}
             </p>
-            <h2 className="text-2xl md:text-3xl font-serif">
-              Siap untuk melakukan <span className="italic text-amber-500">Checkout?</span>
+            <h2 className="display text-3xl md:text-5xl">
+              Siap untuk <span className="font-serif italic font-normal tracking-tight text-lavender">checkout?</span>
             </h2>
           </div>
           
           <Link
             href="/shop/cart"
-            className="inline-flex items-center gap-2.5 px-10 py-4.5 bg-amber-400 hover:bg-amber-500 active:scale-95 duration-150 text-stone-950 font-bold uppercase tracking-widest text-xs rounded-xl shadow-lg shadow-amber-500/20 hover:shadow-amber-500/35 transition-all"
+            className="inline-flex items-center gap-2.5 px-8 py-4 bg-white hover:bg-lavender active:scale-95 duration-150 text-ink font-semibold text-sm rounded-full transition-colors"
           >
             Buka Keranjang Belanja
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>

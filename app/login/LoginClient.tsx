@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import AuthShell from "../../components/AuthShell";
 import PasswordInput from "../components/PasswordInput";
 import { toast } from "sonner";
 
@@ -52,30 +52,11 @@ export default function LoginClient() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#fafaf9] dark:bg-stone-950 px-4 sm:px-6 relative overflow-hidden font-sans">
-      
-      {/* Background Accent */}
-      <div className="absolute top-0 right-0 -mr-40 -mt-40 w-[600px] h-[600px] bg-gradient-to-bl from-amber-200/40 to-transparent rounded-full blur-3xl pointer-events-none dark:from-amber-900/20"></div>
-
-      <div className="max-w-md w-full bg-white dark:bg-stone-900 rounded-3xl shadow-xl border border-stone-200 dark:border-stone-800 p-8 sm:p-10 relative z-10 transition-colors">
-        
-        <div className="text-center mb-10 flex flex-col items-center">
-          <Image 
-            src="/landing-page/logo.jpg" 
-            alt="Cleanova Circle Logo" 
-            width={60} height={60}
-            className="w-16 h-16 rounded-full object-contain shadow-lg shadow-amber-500/20 mb-5"
-          />
-          <h1 className="text-3xl font-serif font-light text-stone-900 dark:text-white tracking-tight mb-2">
-            Masuk <span className="text-amber-600 dark:text-amber-500 italic font-medium">Akun</span>
-          </h1>
-          <p className="text-stone-500 dark:text-stone-400 font-light text-sm">
-            Silakan masuk untuk mengakses Pustaka Video Cleanova Circle Anda.
-          </p>
-        </div>
-
-
-
+    <AuthShell
+      title="Selamat datang"
+      accent="kembali."
+      subtitle="Masuk untuk mengakses video, artikel, dan tips perawatan di Cleanova Circle."
+    >
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-1.5">
             <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Nomor Telepon / Email</label>
@@ -83,7 +64,7 @@ export default function LoginClient() {
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
               placeholder="08123456789 atau email@anda.com"
               required
             />
@@ -103,11 +84,11 @@ export default function LoginClient() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 focus:ring-4 focus:ring-amber-500/50 text-white font-medium transition-all active:scale-[0.98] transition-transform duration-150 shadow-lg shadow-amber-600/30 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center mt-4"
+            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center dark:bg-white dark:text-ink dark:hover:bg-lavender"
           >
             {loading ? (
               <span className="flex items-center gap-3">
-                <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
@@ -119,13 +100,12 @@ export default function LoginClient() {
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-stone-600 dark:text-stone-300 font-light">
+        <p className="mt-8 text-center text-sm text-stone-500 dark:text-stone-400">
           Belum punya akun?{" "}
-          <Link href="/register" className="text-amber-600 dark:text-amber-500 font-semibold hover:underline">
+          <Link href="/register" className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink dark:text-white">
             Daftar di sini
           </Link>
         </p>
-      </div>
-    </div>
+    </AuthShell>
   );
 }

@@ -1,27 +1,137 @@
 @import "tailwindcss";
 
+/* ============================================================
+   CLEANOVA — design system
+   Palet diambil dari brand asli: botol lavender/periwinkle +
+   logo ungu plum. Skala `amber` & `stone` bawaan Tailwind
+   dipetakan ulang ke palet brand, sehingga seluruh halaman
+   (dashboard, toko, admin) ikut berganti warna secara konsisten.
+   ============================================================ */
+
+@theme {
+  /* Aksen brand: periwinkle → violet → plum */
+  --color-amber-50: #f5f4fc;
+  --color-amber-100: #ebe9f8;
+  --color-amber-150: #e2dff5;
+  --color-amber-200: #d9d6f1;
+  --color-amber-300: #bdb8e6;
+  --color-amber-400: #a29cd9;
+  --color-amber-500: #8b7fd0;
+  --color-amber-600: #6e58b0;
+  --color-amber-700: #5a3f94;
+  --color-amber-800: #482f77;
+  --color-amber-900: #3a2660;
+  --color-amber-950: #241640;
+
+  /* Netral sejuk dengan sedikit rona ungu */
+  --color-stone-50: #faf9fc;
+  --color-stone-100: #f3f2f7;
+  --color-stone-200: #e6e4ee;
+  --color-stone-250: #dbd9e5;
+  --color-stone-300: #d0cddb;
+  --color-stone-400: #a19db1;
+  --color-stone-500: #76728a;
+  --color-stone-550: #67637b;
+  --color-stone-600: #5a566d;
+  --color-stone-650: #4f4b63;
+  --color-stone-700: #45415a;
+  --color-stone-800: #2e2b3f;
+  --color-stone-850: #252234;
+  --color-stone-900: #1c1a29;
+  --color-stone-950: #110f1b;
+
+  /* Token brand untuk komponen baru */
+  --color-plum: #4a2a7a;
+  --color-plum-deep: #2a1748;
+  --color-lavender: #c9c6ee;
+  --color-lavender-soft: #e9e7f8;
+  --color-mist: #f6f5fb;
+  --color-ink: #16131f;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: var(--color-mist);
+  --foreground: var(--color-ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--color-stone-950);
+    --foreground: #ecebf3;
   }
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
+::selection {
+  background: var(--color-amber-300);
+  color: var(--color-ink);
+}
+
+/* Wordmark CLEANOVA — tracking lebar seperti logo asli */
+.wordmark {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+}
+
+/* Judul display ala editorial: sans tebal, rapat */
+.display {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
