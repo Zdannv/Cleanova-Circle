@@ -38,7 +38,9 @@ const TikTokIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 const SHOPEE_URL =
   "https://shopee.co.id/cleanova_id?categoryId=100636&entryPoint=ShopByPDP&itemId=43856905949&upstream=search";
 const INSTAGRAM_URL = "https://www.instagram.com/cleanovaofficial/";
-const TIKTOK_URL = "https://tiktok.com";
+const TIKTOK_URL = "https://www.tiktok.com/@cleanovaofficial";
+const TIKTOK_SHOP_URL = "https://tr.ee/cHnKMuwuPt";
+const WA_COLLAB_URL = "https://api.whatsapp.com/send/?phone=6281330343543&text&type=phone_number&app_absent=0";
 
 const MARQUEE = ["Skincare untuk Perhiasan", "Plant-Based", "0% Alkohol", "0% Amonia", "Emas", "Berlian", "Perak", "Jam Tangan"];
 
@@ -115,19 +117,6 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen bg-mist text-ink font-sans dark:bg-stone-950 dark:text-stone-50">
-      {/* Announcement bar */}
-      <div className="bg-plum-deep text-lavender-soft">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-4 py-2.5 text-center text-[11px] sm:text-xs tracking-wide">
-          <Sparkle className="hidden sm:block w-2.5 h-2.5 text-lavender flex-shrink-0" />
-          <span>
-            Gabung{" "}<span className="font-semibold text-white">Cleanova Circle</span>{" "}gratis: tips &amp; video perawatan perhiasan.
-          </span>
-          <Link href="/register" className="font-semibold text-white underline underline-offset-4 decoration-lavender/60 hover:decoration-white whitespace-nowrap">
-            Daftar
-          </Link>
-        </div>
-      </div>
-
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-mist/85 backdrop-blur-xl dark:border-stone-800 dark:bg-stone-950/85">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px] lg:px-10">
@@ -168,7 +157,7 @@ export default async function Home() {
 
       <main>
         {/* Hero: triptych video */}
-        <section className="relative h-[calc(100svh-104px)] min-h-[560px] max-h-[940px] overflow-hidden bg-plum-deep">
+        <section className="relative h-[calc(100svh-64px)] lg:h-[calc(100svh-72px)] min-h-[560px] max-h-[940px] overflow-hidden bg-plum-deep">
           <div className="absolute inset-0 grid gap-[3px] md:grid-cols-3">
             <div className="relative hidden md:block">
               <LazyVideo eager src="/media/hero-silk.mp4" poster="/media/hero-silk.jpg" className="absolute inset-0 h-full w-full object-cover" />
@@ -400,13 +389,19 @@ export default async function Home() {
                 <p className="eyebrow text-lavender">{content.eduSubtitle}</p>
                 <h2 className="display mt-4 text-4xl sm:text-5xl text-balance">{content.eduTitle}</h2>
               </div>
-              <Link
-                href="/register"
-                className="group inline-flex items-center gap-2.5 rounded-full bg-lavender px-6 py-3.5 text-sm font-semibold text-plum-deep hover:bg-white transition-colors"
-              >
-                Daftar gratis
-                <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              <div className="flex flex-col items-start gap-3">
+                <p className="flex items-center gap-2 text-sm text-lavender-soft/85">
+                  <Sparkle className="w-3 h-3 text-lavender" />
+                  Gratis: tips &amp; video perawatan perhiasan.
+                </p>
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-lavender px-6 py-3.5 text-sm font-semibold text-plum-deep hover:bg-white transition-colors"
+                >
+                  Gabung Cleanova Circle
+                  <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </Link>
+              </div>
             </div>
 
             <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
@@ -459,7 +454,7 @@ export default async function Home() {
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 lg:p-12 text-white">
               <p className="eyebrow text-lavender">Online</p>
               <h2 className="display mt-3 text-4xl sm:text-5xl">Belanja dari genggaman.</h2>
-              <div className="mt-6 flex flex-col sm:flex-row gap-3">
+              <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
                 <Link href="/shop" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink hover:bg-lavender transition-colors">
                   Toko Cleanova <ArrowIcon className="w-4 h-4" />
                 </Link>
@@ -470,7 +465,16 @@ export default async function Home() {
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:border-white hover:bg-white/10 transition-colors"
                 >
                   <span className="h-2 w-2 rounded-full bg-[#ee4d2d]" aria-hidden="true" />
-                  Official Shopee Store
+                  Shopee
+                </a>
+                <a
+                  href={TIKTOK_SHOP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/40 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm hover:border-white hover:bg-white/10 transition-colors"
+                >
+                  <TikTokIcon className="w-3.5 h-3.5" />
+                  TikTok Shop
                 </a>
               </div>
             </div>
@@ -555,6 +559,7 @@ export default async function Home() {
                 <li><Link href="/shop" className="hover:text-white transition-colors">Katalog</Link></li>
                 <li><Link href="/shop/cart" className="hover:text-white transition-colors">Keranjang</Link></li>
                 <li><a href={SHOPEE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Shopee</a></li>
+                <li><a href={TIKTOK_SHOP_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">TikTok Shop</a></li>
               </ul>
             </nav>
             <nav aria-label="Cleanova Circle" className="md:col-span-3">
@@ -570,6 +575,7 @@ export default async function Home() {
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white">Bantuan</p>
               <ul className="mt-5 space-y-3 text-sm">
                 <li><a href={content.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">WhatsApp admin</a></li>
+                <li><a href={WA_COLLAB_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Kolaborasi &amp; kerja sama</a></li>
                 <li><a href="#cara-pakai" className="hover:text-white transition-colors">Cara pakai</a></li>
                 <li><a href="#tersedia" className="hover:text-white transition-colors">Lokasi toko</a></li>
               </ul>
