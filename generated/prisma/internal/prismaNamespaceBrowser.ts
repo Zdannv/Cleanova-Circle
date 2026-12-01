@@ -67,7 +67,11 @@ export const ModelName = {
   JewelryItem: 'JewelryItem',
   CareLog: 'CareLog',
   GlowPost: 'GlowPost',
-  GlowReaction: 'GlowReaction'
+  GlowReaction: 'GlowReaction',
+  Voucher: 'Voucher',
+  RateLimit: 'RateLimit',
+  ProductReview: 'ProductReview',
+  Notification: 'Notification'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -276,6 +280,11 @@ export const OrderScalarFieldEnum = {
   destinationAreaId: 'destinationAreaId',
   trackingNumber: 'trackingNumber',
   notes: 'notes',
+  voucherCode: 'voucherCode',
+  discountAmount: 'discountAmount',
+  paymentUrl: 'paymentUrl',
+  paidAt: 'paidAt',
+  shippedAt: 'shippedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -348,6 +357,67 @@ export const GlowReactionScalarFieldEnum = {
 } as const
 
 export type GlowReactionScalarFieldEnum = (typeof GlowReactionScalarFieldEnum)[keyof typeof GlowReactionScalarFieldEnum]
+
+
+export const VoucherScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  description: 'description',
+  type: 'type',
+  value: 'value',
+  minSpend: 'minSpend',
+  maxDiscount: 'maxDiscount',
+  quota: 'quota',
+  usedCount: 'usedCount',
+  membersOnly: 'membersOnly',
+  autoApply: 'autoApply',
+  startsAt: 'startsAt',
+  endsAt: 'endsAt',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VoucherScalarFieldEnum = (typeof VoucherScalarFieldEnum)[keyof typeof VoucherScalarFieldEnum]
+
+
+export const RateLimitScalarFieldEnum = {
+  key: 'key',
+  count: 'count',
+  resetAt: 'resetAt'
+} as const
+
+export type RateLimitScalarFieldEnum = (typeof RateLimitScalarFieldEnum)[keyof typeof RateLimitScalarFieldEnum]
+
+
+export const ProductReviewScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  userId: 'userId',
+  orderId: 'orderId',
+  rating: 'rating',
+  text: 'text',
+  photoUrl: 'photoUrl',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductReviewScalarFieldEnum = (typeof ProductReviewScalarFieldEnum)[keyof typeof ProductReviewScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  body: 'body',
+  href: 'href',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const SortOrder = {

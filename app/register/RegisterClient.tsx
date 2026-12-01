@@ -1,22 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import AuthShell from "../../components/AuthShell";
 import { registerUserAction } from "./actions";
 import PasswordInput from "../components/PasswordInput";
 import { toast } from "sonner";
 
-export default function RegisterClient() {
-  const router = useRouter();
+export default function RegisterClient({ next = "/dashboard" }: { next?: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [acceptsMarketing, setAcceptsMarketing] = useState(true);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
+  const [acceptsMarketing, setAcceptsMarketing] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -26,7 +23,6 @@ export default function RegisterClient() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return toast.error("Format email tidak valid.");
     if (password.length < 6) return toast.error("Password minimal 6 karakter.");
     if (password !== confirmPassword) return toast.error("Konfirmasi password tidak cocok.");
-    if (!acceptsMarketing) return toast.error("Anda harus menyetujui penerimaan informasi promo untuk mendaftar.");
 
     setLoading(true);
     try {
@@ -43,9 +39,14 @@ export default function RegisterClient() {
         return;
       }
 
-      // Sukses → arahkan ke login.
-      toast.success("Pendaftaran berhasil! Silakan masuk.");
-      router.push("/login?registered=1");
+      // Sukses → langsung masuk, tidak perlu login ulang.
+      const login = await signIn("credentials", { redirect: false, phone: email.trim().toLowerCase(), password });
+      if (login?.ok) {
+        toast.success("Akun dibuat. Selamat datang di Cleanova Circle!");
+        window.location.href = next;
+        return;
+      }
+      window.location.href = "/login?registered=1";
     } catch {
       toast.error("Terjadi kesalahan. Coba lagi nanti.");
       setLoading(false);
@@ -65,7 +66,7 @@ export default function RegisterClient() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
               placeholder="Nama Anda"
               required
             />
@@ -77,7 +78,7 @@ export default function RegisterClient() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
               placeholder="email@anda.com"
               required
             />
@@ -105,23 +106,28 @@ export default function RegisterClient() {
             />
           </div>
 
-          <label className="flex items-start gap-3 cursor-pointer select-none rounded-xl bg-amber-50/60 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-900/30 px-4 py-3">
+          <label className="flex items-start gap-3 cursor-pointer select-none rounded-xl bg-lavender-soft/60 dark:bg-stone-900 border border-lavender/40 dark:border-stone-800 px-4 py-3">
             <input
               type="checkbox"
               checked={acceptsMarketing}
               onChange={(e) => setAcceptsMarketing(e.target.checked)}
-              required
-              className="mt-0.5 w-4 h-4 rounded border-stone-300 text-amber-600 focus:ring-amber-500 flex-shrink-0"
+              className="mt-0.5 w-4 h-4 rounded border-stone-300 accent-plum flex-shrink-0"
             />
             <span className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-              Saya setuju menerima informasi promo, tips kebersihan, dan penawaran menarik dari Cleanova.
+              Kirimi saya promo, tips perawatan, dan penawaran dari Cleanova (opsional — bisa berhenti kapan saja).
             </span>
           </label>
 
+          <p className="text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+            Dengan mendaftar, kamu menyetujui{" "}
+            <Link href="/kebijakan/syarat" className="font-medium text-ink underline underline-offset-2 dark:text-white">Syarat &amp; Ketentuan</Link> dan{" "}
+            <Link href="/kebijakan/privasi" className="font-medium text-ink underline underline-offset-2 dark:text-white">Kebijakan Privasi</Link> Cleanova.
+          </p>
+
           <button
             type="submit"
-            disabled={!acceptsMarketing || loading}
-            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center dark:bg-white dark:text-ink dark:hover:bg-lavender"
+            disabled={loading}
+            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center dark:bg-white dark:text-ink dark:hover:bg-lavender"
           >
             {loading ? (
               <span className="flex items-center gap-3">
@@ -139,7 +145,7 @@ export default function RegisterClient() {
 
         <p className="mt-8 text-center text-sm text-stone-500 dark:text-stone-400">
           Sudah punya akun?{" "}
-          <Link href="/login" className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink dark:text-white">
+          <Link href={next !== "/dashboard" ? `/login?callbackUrl=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink dark:text-white">
             Masuk di sini
           </Link>
         </p>

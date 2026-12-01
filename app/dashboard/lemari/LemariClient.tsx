@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import PhotoUpload from "../../../components/PhotoUpload";
 import { Swatch, SWATCH, typePhoto } from "../components/Swatch";
@@ -29,6 +30,8 @@ import {
   updateJewelryAction,
   type ItemDTO,
 } from "./actions";
+import type { Badge } from "../../../lib/badges";
+import { BadgeMedal } from "../components/BadgeMedal";
 
 type Refill = { name: string; slug: string; imageUrl: string; price: number } | null;
 type Filter = "semua" | "perlu" | "terawat";
@@ -43,6 +46,7 @@ export default function LemariClient({
   now: initialNow,
   ownerName,
   openNew = false,
+  badges = [],
 }: {
   initialItems: ItemDTO[];
   email: string | null;
@@ -50,7 +54,9 @@ export default function LemariClient({
   now: number;
   ownerName: string;
   openNew?: boolean;
+  badges?: Badge[];
 }) {
+  const router = useRouter();
   const [items, setItems] = useState(initialItems);
   const [now, setNow] = useState(initialNow);
   const [editing, setEditing] = useState<ItemDTO | "new" | null>(openNew ? "new" : null);
@@ -75,6 +81,8 @@ export default function LemariClient({
     const cleanedAt = new Date(res.data.lastCleanedAt ?? 0).getTime();
     setNow((n) => Math.max(n, cleanedAt));
     replace(res.data);
+    res.data.newBadges.forEach((t) => toast(`🏅 Lencana baru: ${t}`, { description: "Lihat koleksi lencanamu di Profil.", duration: 7000 }));
+    if (res.data.newBadges.length) router.refresh();
     toast.success(`${item.name} kinclong lagi ✨`, {
       duration: 8000,
       description: `Jadwal berikutnya ${formatDateID(cleanedAt + res.data.intervalDays * DAY, { day: "numeric", month: "long" })}.`,
@@ -180,8 +188,32 @@ export default function LemariClient({
 
       {items.length > 0 && <p className="text-center text-xs text-stone-500 dark:text-stone-400">Ketuk sekat untuk melihat tips, riwayat, dan menandai sudah dibersihkan.</p>}
 
+      {badges.length > 0 && (() => {
+        const earned = badges.filter((b) => b.earned);
+        // Lencana berikutnya = yang paling sedikit sisa langkahnya.
+        const next = badges.filter((b) => !b.earned).sort((a, b) => a.target - a.current - (b.target - b.current) || b.current / b.target - a.current / a.target)[0];
+        return (
+          <Link href="/dashboard/profile#lencana" className="group flex flex-wrap items-center gap-4 rounded-3xl border border-stone-200/80 bg-white p-4 transition-shadow hover:shadow-lg hover:shadow-plum/5 sm:p-5 dark:border-stone-800 dark:bg-stone-900">
+            <span className="flex -space-x-2">
+              {(earned.length ? earned.slice(-4) : next ? [next] : []).map((b) => (
+                <span key={b.key} className="rounded-full ring-2 ring-white dark:ring-stone-900"><BadgeMedal badge={b} size={44} /></span>
+              ))}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">{earned.length ? `${earned.length} lencana didapat` : "Kumpulkan lencana perawatan"}</span>
+              {next && (
+                <span className="mt-0.5 block text-sm text-stone-500 dark:text-stone-400">
+                  Berikutnya: <b className="font-semibold text-ink dark:text-white">{next.title}</b> · {next.current}/{next.target}
+                </span>
+              )}
+            </span>
+            <span className="text-sm font-semibold text-plum transition-transform group-hover:translate-x-0.5 dark:text-lavender">Lihat semua →</span>
+          </Link>
+        );
+      })()}
+
       {refill && items.length > 0 && (
-        <Link href={`/shop/${refill.slug}`} className="group flex items-center gap-4 rounded-3xl border border-stone-200/80 bg-white p-4 transition-shadow hover:shadow-lg hover:shadow-plum/5 dark:border-stone-800 dark:bg-stone-900 sm:p-5">
+        <Link href={`/shop/tambah/${refill.slug}`} className="group flex items-center gap-4 rounded-3xl border border-stone-200/80 bg-white p-4 transition-shadow hover:shadow-lg hover:shadow-plum/5 dark:border-stone-800 dark:bg-stone-900 sm:p-5">
           <span className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-2xl bg-lavender-soft">
             <Image src={refill.imageUrl} alt="" fill unoptimized={refill.imageUrl.startsWith("http")} sizes="64px" className="object-cover" />
           </span>
@@ -189,7 +221,7 @@ export default function LemariClient({
             <span className="block text-sm font-semibold">Cairan pembersihmu mulai menipis?</span>
             <span className="mt-0.5 block truncate text-sm text-stone-500 dark:text-stone-400">{refill.name} · {formatRupiah(refill.price)}</span>
           </span>
-          <span className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-plum dark:bg-white dark:text-ink">Beli lagi</span>
+          <span className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition-colors group-hover:bg-plum dark:bg-white dark:text-ink">+ Keranjang</span>
         </Link>
       )}
 
@@ -433,6 +465,8 @@ function ItemDialog({
         return;
       }
       toast.success(item ? "Perubahan disimpan" : "Koleksi ditambahkan ke lemari");
+      const fresh = (res.data as { newBadges?: string[] }).newBadges ?? [];
+      fresh.forEach((t) => toast(`🏅 Lencana baru: ${t}`, { description: "Lihat koleksi lencanamu di Profil." }));
       onSaved(res.data, !item);
     });
 

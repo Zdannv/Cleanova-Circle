@@ -5,7 +5,7 @@ import Wordmark from "../../components/Wordmark";
 import { usePathname } from "next/navigation";
 import { useCart } from "./CartContext";
 
-export default function ShopShell({ children }: { children: React.ReactNode }) {
+export default function ShopShell({ children, footer }: { children: React.ReactNode; footer: React.ReactNode }) {
   const { totalQty } = useCart();
   const pathname = usePathname();
 
@@ -28,25 +28,34 @@ export default function ShopShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/shop"
               className={`text-sm font-medium px-3 py-2 rounded-full transition-colors ${
-                pathname === "/shop" || (pathname.startsWith("/shop/") && pathname !== "/shop/cart")
+                pathname === "/shop" || (pathname.startsWith("/shop/") && pathname !== "/shop/cart" && !pathname.startsWith("/shop/pesanan"))
                   ? "text-ink bg-stone-200/70 dark:text-white dark:bg-stone-800"
                   : "text-stone-600 hover:text-stone-900 dark:text-stone-400"
               }`}
             >
               Produk
             </Link>
+            <Link
+              href="/shop/pesanan"
+              className={`text-sm font-medium px-3 py-2 rounded-full transition-colors ${
+                pathname.startsWith("/shop/pesanan") ? "text-ink bg-stone-200/70 dark:text-white dark:bg-stone-800" : "text-stone-600 hover:text-stone-900 dark:text-stone-400"
+              }`}
+            >
+              Pesanan
+            </Link>
             <Link href="/dashboard" className="hidden sm:inline-flex text-sm font-medium px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 dark:text-stone-400 transition-colors">
-              Komunitas
+              Circle
             </Link>
             <Link
               href="/shop/cart"
+              aria-label={totalQty > 0 ? `Keranjang, ${totalQty} barang` : "Keranjang"}
               className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                 pathname === "/shop/cart"
                   ? "bg-plum text-white dark:bg-lavender dark:text-ink"
                   : "bg-ink hover:bg-plum text-white dark:bg-white dark:text-ink dark:hover:bg-lavender"
               }`}
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
               </svg>
               <span className="hidden sm:inline">Keranjang</span>
@@ -62,15 +71,7 @@ export default function ShopShell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1">{children}</main>
 
-      <footer className="bg-ink text-stone-400 dark:bg-black">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
-          <div className="flex items-center gap-4">
-            <Wordmark className="text-sm text-white" />
-            <span>&copy; {new Date().getFullYear()} Cleanova Circle. Semua hak dilindungi.</span>
-          </div>
-          <span className="font-serif italic text-sm text-stone-300">Restore your sparkle, gently.</span>
-        </div>
-      </footer>
+      {footer}
     </div>
   );
 }

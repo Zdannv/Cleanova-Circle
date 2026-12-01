@@ -3,6 +3,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../api/auth/[...nextauth]/route";
 import prisma from "../../../../lib/prisma";
+import { notify } from "../../../../lib/notify";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
 
@@ -146,6 +147,18 @@ export async function addCommentAction(videoId: string, content: string, parentI
     }
   });
 
+  if (parentId) {
+    const parent = await prisma.comment.findUnique({ where: { id: parentId }, select: { userId: true, Video: { select: { title: true } } } });
+    if (parent && parent.userId !== session.user.id) {
+      await notify(parent.userId, {
+        type: "comment-reply",
+        title: `${(session.user.name ?? "Seseorang").split(" ")[0]} membalas komentarmu`,
+        body: `${content.trim().slice(0, 120)}${parent.Video ? ` — di “${parent.Video.title}”` : ""}`,
+        href: `/dashboard/videos/${videoId}`,
+      });
+    }
+  }
+
   revalidatePath(`/dashboard/videos/${videoId}`);
 }
 
@@ -154,13 +167,16 @@ export async function deleteCommentAction(commentId: string) {
   if (!session?.user?.id) throw new Error("Unauthorized");
 
   const comment = await prisma.comment.findUnique({ where: { id: commentId } });
-  if (!comment || comment.userId !== session.user.id) {
+  // Pemilik komentar atau admin (moderasi) boleh menghapus.
+  if (!comment || (comment.userId !== session.user.id && session.user.role !== "ADMIN")) {
     throw new Error("Unauthorized or not found");
   }
 
-  await prisma.comment.delete({
-    where: { id: commentId }
-  });
+  // Balasan tidak ter-cascade di schema — hapus dulu agar tidak gagal FK.
+  await prisma.$transaction([
+    prisma.comment.deleteMany({ where: { parentId: commentId } }),
+    prisma.comment.delete({ where: { id: commentId } }),
+  ]);
 
   revalidatePath(`/dashboard/videos/${comment.videoId}`);
 }

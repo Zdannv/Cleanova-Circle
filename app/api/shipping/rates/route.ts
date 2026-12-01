@@ -44,9 +44,9 @@ export async function POST(req: NextRequest) {
       pricing: result.pricing,
       fallback: "fallback" in result ? result.fallback === true : false,
     });
-  } catch (err: any) {
-    // eslint-disable-next-line no-console
-    console.error("[api/shipping/rates] error:", err?.message || err);
+  } catch (err) {
+     
+    console.error("[api/shipping/rates] error:", err instanceof Error ? err.message : err);
     return NextResponse.json({ success: false, pricing: [], error: "Internal error" });
   }
 }

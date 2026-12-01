@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../api/auth/[...nextauth]/route";
 import prisma from "../../../../lib/prisma";
 import { redirect } from "next/navigation";
 import VideoPlayerClient from "./VideoPlayerClient";
 import { EmptyState } from "../../components/ui";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const row = await prisma.video.findUnique({ where: { id }, select: { title: true } });
+  return { title: `${row?.title ?? "Video"} · Cleanova Circle`, robots: { index: false } };
+}
 
 export default async function VideoPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions);
@@ -70,6 +77,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
       initialComments={comments}
       initialLikeCount={likeCount}
       isLiked={!!userLike}
+      isAdmin={session.user.role === "ADMIN"}
     />
   );
 }

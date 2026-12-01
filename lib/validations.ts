@@ -9,13 +9,14 @@ export const RegisterSchema = z.object({
     .string({ error: "Email wajib diisi." })
     .trim()
     .min(1, "Email wajib diisi.")
-    .email("Format email tidak valid."),
+    .email("Format email tidak valid.")
+    .toLowerCase(),
   password: z
     .string({ error: "Password wajib diisi." })
     .min(6, "Password minimal 6 karakter."),
   acceptsMarketing: z
     .boolean()
-    .default(true),
+    .default(false),
 });
 
 export const BroadcastSchema = z.object({

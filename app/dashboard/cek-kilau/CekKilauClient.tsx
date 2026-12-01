@@ -250,6 +250,7 @@ function Result({
       if (res.ok) {
         setSaved(true);
         toast.success("Tersimpan di Lemari Perhiasan", { description: `Kami ingatkan setiap ${result.intervalDays} hari.` });
+        res.data.newBadges.forEach((t) => toast(`🏅 Lencana baru: ${t}`));
       } else toast.error(res.error);
     });
 
@@ -392,18 +393,26 @@ function Result({
             {recProducts.map((p) => {
               const off = discountPercent(p.price, p.compareAtPrice);
               return (
-                <Link key={p.id} href={`/shop/${p.slug}`} className="group flex items-center gap-4 rounded-2xl border border-stone-200/80 bg-white p-3 transition-shadow hover:shadow-lg hover:shadow-plum/5 dark:border-stone-800 dark:bg-stone-900">
-                  <span className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft">
-                    <Image src={p.imageUrl} alt="" fill unoptimized={p.imageUrl.startsWith("http")} sizes="80px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="line-clamp-2 text-sm font-semibold leading-snug">{p.name}</span>
-                    <span className="mt-1 flex items-baseline gap-2">
-                      <span className="font-bold">{formatRupiah(p.price)}</span>
-                      {off && <span className="text-xs font-semibold text-rose-600">-{off}%</span>}
+                <div key={p.id} className="group flex flex-col rounded-2xl border border-stone-200/80 bg-white p-3 transition-shadow hover:shadow-lg hover:shadow-plum/5 dark:border-stone-800 dark:bg-stone-900">
+                  <Link href={`/shop/${p.slug}`} className="flex items-center gap-4">
+                    <span className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft">
+                      <Image src={p.imageUrl} alt="" fill unoptimized={p.imageUrl.startsWith("http")} sizes="80px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                     </span>
-                  </span>
-                </Link>
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-sm font-semibold leading-snug">{p.name}</span>
+                      <span className="mt-1 flex items-baseline gap-2">
+                        <span className="font-bold">{formatRupiah(p.price)}</span>
+                        {off && <span className="text-xs font-semibold text-rose-600">-{off}%</span>}
+                      </span>
+                    </span>
+                  </Link>
+                  <Link
+                    href={`/shop/tambah/${p.slug}`}
+                    className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-plum dark:bg-white dark:text-ink dark:hover:bg-lavender"
+                  >
+                    + Keranjang
+                  </Link>
+                </div>
               );
             })}
           </div>

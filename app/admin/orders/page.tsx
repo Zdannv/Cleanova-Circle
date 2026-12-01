@@ -1,31 +1,23 @@
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
-import { redirect } from "next/navigation";
-import OrdersClient from "./OrdersClient";
+import { orderToken } from "../../../lib/sign";
+import OrdersClient, { type AdminOrder } from "./OrdersClient";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOrdersPage() {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user || session.user.role !== "ADMIN") {
-    redirect("/dashboard");
-  }
-
   const orders = await prisma.order.findMany({
     orderBy: { createdAt: "desc" },
-    include: {
-      OrderItem: true,
-    },
+    take: 500,
+    include: { OrderItem: true },
   });
 
-  // Serialisasi agar aman dikirim ke client component.
-  const serial = orders.map((o) => ({
+  const serial: AdminOrder[] = orders.map((o) => ({
     id: o.id,
     status: o.status,
     totalAmount: o.totalAmount,
     shippingCost: o.shippingCost,
+    discountAmount: o.discountAmount,
+    voucherCode: o.voucherCode,
     shippingName: o.shippingName,
     shippingPhone: o.shippingPhone,
     shippingEmail: o.shippingEmail,
@@ -34,15 +26,13 @@ export default async function AdminOrdersPage() {
     courierService: o.courierService,
     trackingNumber: o.trackingNumber,
     notes: o.notes,
+    isMember: !!o.userId,
     createdAt: o.createdAt.toISOString(),
-    items: o.OrderItem.map((it) => ({
-      id: it.id,
-      name: it.name,
-      price: it.price,
-      quantity: it.quantity,
-      imageUrl: it.imageUrl,
-    })),
+    paidAt: o.paidAt?.toISOString() ?? null,
+    shippedAt: o.shippedAt?.toISOString() ?? null,
+    customerUrl: `/shop/pesanan/${o.id}?t=${orderToken(o.id)}`,
+    items: o.OrderItem.map((it) => ({ id: it.id, name: it.name, price: it.price, quantity: it.quantity, imageUrl: it.imageUrl })),
   }));
 
-  return <OrdersClient orders={serial} adminName={session.user.name || "Admin"} />;
+  return <OrdersClient orders={serial} />;
 }

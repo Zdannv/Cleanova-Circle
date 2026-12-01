@@ -6,7 +6,9 @@ import prisma from "../../../lib/prisma";
 import { revalidatePath } from "next/cache";
 import { sendOrderStatusEmail } from "../../../lib/mail";
 import { createBiteshipOrder } from "../../../lib/biteship";
-import type { OrderStatus } from "../../../generated/prisma/client";
+import { notify } from "../../../lib/notify";
+import { orderNumber } from "../../../lib/order-status";
+import type { OrderStatus } from "../../../generated/prisma/enums";
 
 async function verifyAdmin() {
   const session = await getServerSession(authOptions);
@@ -29,7 +31,7 @@ const ALL_STATUSES: OrderStatus[] = [
 // mulai dari PACKED. Tidak ada lagi PENDING/PAID manual.
 const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
   PENDING: ["CANCELLED"],
-  PAID: ["PACKED", "CANCELLED"],
+  PAID: ["PACKED", "SHIPPED", "CANCELLED"],
   PACKED: ["SHIPPED", "CANCELLED"],
   SHIPPED: ["COMPLETED"],
   COMPLETED: [],
@@ -50,7 +52,7 @@ export async function updateOrderStatusAction(
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },
-    select: { id: true, status: true, shippingEmail: true, shippingName: true, trackingNumber: true },
+    select: { id: true, userId: true, status: true, shippingEmail: true, shippingName: true, trackingNumber: true, courier: true, shippedAt: true },
   });
   if (!order) {
     throw new Error("Pesanan tidak ditemukan.");
@@ -74,13 +76,35 @@ export async function updateOrderStatusAction(
     }
   }
 
+  // Membatalkan pesanan yang sudah lunas: kembalikan stok & kuota voucher (refund dana dilakukan manual di dashboard Midtrans).
+  if (target === "CANCELLED" && (order.status === "PAID" || order.status === "PACKED")) {
+    const full = await prisma.order.findUnique({ where: { id: orderId }, select: { voucherCode: true, OrderItem: { select: { productId: true, quantity: true } } } });
+    await prisma.$transaction([
+      ...(full?.OrderItem ?? []).map((it) => prisma.product.update({ where: { id: it.productId }, data: { stock: { increment: it.quantity } } })),
+      ...(full?.voucherCode ? [prisma.voucher.updateMany({ where: { code: full.voucherCode, usedCount: { gt: 0 } }, data: { usedCount: { decrement: 1 } } })] : []),
+    ]);
+  }
+
   await prisma.order.update({
     where: { id: orderId },
     data: {
       status: target,
       ...(trimmedTracking ? { trackingNumber: trimmedTracking } : {}),
+      ...(target === "SHIPPED" && !order.shippedAt ? { shippedAt: new Date() } : {}),
     },
   });
+
+  // Notifikasi di dalam web untuk pembeli yang punya akun.
+  if (order.status !== target) {
+    const no = orderNumber(order.id);
+    if (target === "SHIPPED") {
+      await notify(order.userId, { type: "order", title: `Pesanan #${no} sudah dikirim`, body: `Resi: ${trimmedTracking || order.trackingNumber || "-"}`, href: `/shop/pesanan/${order.id}` });
+    } else if (target === "COMPLETED") {
+      await notify(order.userId, { type: "review-request", title: `Pesanan #${no} sudah sampai. Bagaimana produknya?`, body: "Tulis ulasan singkat — bantu member lain memilih.", href: `/shop/pesanan/${order.id}` });
+    } else if (target === "CANCELLED") {
+      await notify(order.userId, { type: "order", title: `Pesanan #${no} dibatalkan`, body: "Hubungi admin bila ada pertanyaan soal pengembalian dana.", href: `/shop/pesanan/${order.id}` });
+    }
+  }
 
   // Kirim email notifikasi untuk tahap fulfillment (best-effort).
   if (
@@ -92,14 +116,16 @@ export async function updateOrderStatusAction(
         orderId: order.id,
         customerName: order.shippingName,
         trackingNumber: trimmedTracking || order.trackingNumber,
+        courier: order.courier,
       });
     } catch (err) {
-      // eslint-disable-next-line no-console
+       
       console.error("[orders] gagal kirim email status:", err);
     }
   }
 
   revalidatePath("/admin/orders");
+  revalidatePath(`/shop/pesanan/${orderId}`);
 }
 
 /**

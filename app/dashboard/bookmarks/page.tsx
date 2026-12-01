@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
@@ -5,6 +6,8 @@ import { redirect } from "next/navigation";
 import VideoCard from "../components/VideoCard";
 import { EmptyState, PageHeader } from "../components/ui";
 import { isVerticalVideo } from "../../../lib/video";
+
+export const metadata: Metadata = { title: "Tersimpan · Cleanova Circle", robots: { index: false } };
 
 export default async function BookmarksPage() {
   const session = await getServerSession(authOptions);

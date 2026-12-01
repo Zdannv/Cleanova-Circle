@@ -14,9 +14,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const session = await getServerSession(authOptions);
   if (!session?.user || session.user.role !== "ADMIN") redirect("/dashboard");
 
-  const pendingGlow = await prisma.glowPost.count({ where: { status: "PENDING" } });
+  const [pendingGlow, toProcess] = await Promise.all([
+    prisma.glowPost.count({ where: { status: "PENDING" } }),
+    prisma.order.count({ where: { status: { in: ["PAID", "PACKED"] } } }),
+  ]);
   return (
-    <AdminShell adminName={session.user.name || "Admin"} pendingGlow={pendingGlow}>
+    <AdminShell adminName={session.user.name || "Admin"} pendingGlow={pendingGlow} toProcess={toProcess}>
       {children}
     </AdminShell>
   );

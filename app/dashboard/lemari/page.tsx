@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
+import { userBadges } from "../../../lib/badges";
 import LemariClient from "./LemariClient";
 import type { ItemDTO } from "./actions";
 
@@ -45,5 +46,6 @@ export default async function LemariPage({ searchParams }: { searchParams: Promi
   // eslint-disable-next-line react-hooks/purity -- dihitung sekali per request di server
   const now = Date.now();
   const firstName = (session.user.name || "kamu").split(" ")[0];
-  return <LemariClient initialItems={dto} email={user?.email ?? null} refill={refill} now={now} ownerName={firstName} openNew={baru === "1"} />;
+  const badges = await userBadges(userId);
+  return <LemariClient initialItems={dto} email={user?.email ?? null} refill={refill} now={now} ownerName={firstName} openNew={baru === "1"} badges={badges} />;
 }

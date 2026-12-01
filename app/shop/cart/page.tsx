@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
 import CartClient from "./CartClient";
+import { autoVoucherInfo } from "../../../lib/voucher";
 
 export const metadata = {
   title: "Keranjang — Cleanova Shop",
@@ -23,9 +24,13 @@ export default async function CartPage() {
     defaultEmail = user?.email || "";
   }
 
+  const promo = await autoVoucherInfo(session?.user?.id ?? null);
+
   return (
     <CartClient
       isAuthenticated={!!session?.user?.id}
+      hasAutoVoucher={promo.hasAuto}
+      memberPerk={promo.memberPerk}
       defaultName={defaultName}
       defaultPhone={defaultPhone}
       defaultEmail={defaultEmail}

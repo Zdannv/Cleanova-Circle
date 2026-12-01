@@ -123,6 +123,69 @@ body {
   text-transform: uppercase;
 }
 
+/* Isi halaman kebijakan & kontak */
+.info-prose {
+  color: var(--color-stone-600);
+  line-height: 1.75;
+}
+.info-prose h2 {
+  margin-top: 2.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.info-prose h2:first-child {
+  margin-top: 0;
+}
+.info-prose p,
+.info-prose ul,
+.info-prose ol {
+  margin-top: 0.9rem;
+}
+.info-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.info-prose ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.info-prose li + li {
+  margin-top: 0.4rem;
+}
+.info-prose strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.info-prose :where(p, li) a {
+  color: var(--color-plum);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (prefers-color-scheme: dark) {
+  .info-prose {
+    color: var(--color-stone-300);
+  }
+  .info-prose h2,
+  .info-prose strong {
+    color: #fff;
+  }
+  .info-prose :where(p, li) a {
+    color: var(--color-lavender);
+  }
+}
+
+/* Zoom tidak lagi dikunci; input 16px di HP mencegah iOS auto-zoom saat fokus. */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

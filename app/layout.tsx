@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Newsreader, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "../components/AuthProvider";
@@ -23,20 +23,32 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Skincare untuk perhiasan: pembersih perhiasan plant-based, 0% alkohol & 0% amonia, plus komunitas edukasi perawatan Cleanova Circle.";
+
 export const metadata: Metadata = {
-  title: "Cleanova Circle",
-  description:
-    "Skincare untuk perhiasan: pembersih perhiasan plant-based, 0% alkohol & 0% amonia, plus komunitas edukasi perawatan Cleanova Circle.",
-  icons: {
-    icon: "/landing-page/logo.jpg",
+  metadataBase: new URL(process.env.NEXTAUTH_URL || "http://localhost:3000"),
+  title: "Cleanova — Skincare untuk Perhiasan",
+  description,
+  applicationName: "Cleanova",
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "Cleanova",
+    title: "Cleanova — Skincare untuk Perhiasan",
+    description,
   },
+  twitter: { card: "summary_large_image", title: "Cleanova — Skincare untuk Perhiasan", description },
 };
 
-export const viewport = {
+// Zoom tidak dikunci (aksesibilitas). Input 16px di HP mencegah auto-zoom iOS — lihat globals.css.
+export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f5fb" },
+    { media: "(prefers-color-scheme: dark)", color: "#110f1b" },
+  ],
 };
 
 export default function RootLayout({

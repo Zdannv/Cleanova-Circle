@@ -4,6 +4,8 @@ import { authOptions } from "../auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
 import { snap } from "../../../lib/midtrans";
 import { getRates } from "../../../lib/biteship";
+import { evaluateVoucher } from "../../../lib/voucher";
+import { orderToken } from "../../../lib/sign";
 
 type CartItem = {
   productId: string;
@@ -12,6 +14,7 @@ type CartItem = {
 
 type CheckoutBody = {
   items: CartItem[];
+  voucherCode?: string;
   shipping: {
     name: string;
     phone: string;
@@ -125,8 +128,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Gagal menghitung ongkir." }, { status: 502 });
   }
 
+  // 2c. Voucher (opsional) — dihitung ulang di server dari subtotal produk.
+  const itemsSubtotal = products.reduce((a, p) => a + p.price * (normalized.get(p.id) || 0), 0);
+  let voucher: { code: string; discount: number } | null = null;
+  if (body.voucherCode?.trim()) {
+    const v = await evaluateVoucher(body.voucherCode, itemsSubtotal, userId);
+    if (!v.ok) return NextResponse.json({ error: v.error }, { status: 400 });
+    voucher = { code: v.code, discount: v.discount };
+  }
+
   // 3. Buat Order + OrderItem dalam transaksi DB. Status default PENDING.
-  //    userId boleh null (guest). totalAmount = produk + ongkir.
+  //    userId boleh null (guest). totalAmount = produk − voucher + ongkir.
   const order = await prisma.$transaction(async (tx) => {
     let itemsTotal = 0;
     const itemSnapshots = products.map((p) => {
@@ -141,7 +153,8 @@ export async function POST(req: NextRequest) {
       };
     });
 
-    const grandTotal = itemsTotal + shippingCost;
+    const discountAmount = voucher?.discount ?? 0;
+    const grandTotal = itemsTotal - discountAmount + shippingCost;
 
     const created = await tx.order.create({
       data: {
@@ -157,6 +170,8 @@ export async function POST(req: NextRequest) {
         courierService,
         destinationAreaId,
         notes: shipping.notes?.trim() || null,
+        voucherCode: voucher?.code ?? null,
+        discountAmount,
         OrderItem: {
           create: itemSnapshots,
         },
@@ -183,6 +198,10 @@ export async function POST(req: NextRequest) {
       quantity: it.quantity,
       name: it.name.slice(0, 50), // Midtrans max 50 chars
     }));
+    if (order.discountAmount > 0) {
+      // Midtrans menerima harga negatif untuk baris diskon.
+      itemDetails.push({ id: "VOUCHER", price: -order.discountAmount, quantity: 1, name: `Voucher ${order.voucherCode ?? ""}`.slice(0, 50) });
+    }
     if (order.shippingCost > 0) {
       itemDetails.push({
         id: "SHIPPING",
@@ -192,12 +211,14 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const parameter: any = {
+    const parameter = {
       transaction_details: {
         order_id: order.id,
         gross_amount: order.totalAmount,
       },
       item_details: itemDetails,
+      // Kedaluwarsa sebelum cron pembatalan (24 jam) berjalan, jadi tidak ada pembayaran untuk pesanan yang sudah batal.
+      expiry: { unit: "hours", duration: 23 },
       // Customer details diambil langsung dari shipping (guest-friendly).
       customer_details: {
         first_name: firstName,
@@ -214,19 +235,22 @@ export async function POST(req: NextRequest) {
     };
 
     const transaction = await snap.createTransaction(parameter);
+    await prisma.order.update({ where: { id: order.id }, data: { paymentUrl: transaction.redirect_url } });
 
     return NextResponse.json({
       orderId: order.id,
+      orderToken: orderToken(order.id),
       token: transaction.token,
       redirectUrl: transaction.redirect_url,
     });
-  } catch (err: any) {
+  } catch (e) {
+    const err = e as { ApiResponse?: { error_messages?: string[] }; message?: string };
     // Kalau Snap gagal, batalkan order supaya tidak menggantung.
     await prisma.order.update({
       where: { id: order.id },
       data: { status: "CANCELLED" },
     });
-    // eslint-disable-next-line no-console
+     
     console.error("[checkout] Midtrans Snap error:", err);
     return NextResponse.json(
       { error: err?.ApiResponse?.error_messages?.[0] || err?.message || "Gagal membuat transaksi pembayaran." },

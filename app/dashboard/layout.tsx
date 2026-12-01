@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import Wordmark from "../../components/Wordmark";
+import NotificationBell from "./components/NotificationBell";
 
 const ICONS = {
   home: "m2.25 12 8.954-8.955a1.126 1.126 0 0 1 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25",
@@ -204,19 +205,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </form>
 
             <div className="ml-auto flex items-center gap-1.5">
-              <Link href="/dashboard/videos" aria-label="Cari video" className="grid h-10 w-10 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
+              <Link href="/dashboard/videos" aria-label="Cari video" className="grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                 </svg>
               </Link>
-              <Link href="/dashboard/bookmarks" aria-label="Video tersimpan" className="grid h-10 w-10 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
+              <Link href="/dashboard/bookmarks" aria-label="Video tersimpan" className="grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
                 <Icon d={ICONS.bookmark} />
               </Link>
               {isAdmin && (
-                <Link href="/admin" aria-label="Admin Panel" className="grid h-10 w-10 place-items-center rounded-full text-plum hover:bg-lavender-soft dark:text-lavender md:hidden">
+                <Link href="/admin" aria-label="Admin Panel" className="grid h-9 w-9 place-items-center rounded-full text-plum hover:bg-lavender-soft dark:text-lavender md:hidden">
                   <Icon d={ADMIN_ICON} />
                 </Link>
               )}
+              <NotificationBell />
               <Link href="/shop" className="hidden items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink lg:inline-flex">
                 <Icon d={SHOP_ICON} className="h-4 w-4" />
                 Toko

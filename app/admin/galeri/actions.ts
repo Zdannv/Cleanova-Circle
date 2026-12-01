@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
+import { notify } from "../../../lib/notify";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -20,7 +21,14 @@ function revalidate() {
 
 export async function approveGlowAction(id: string): Promise<ActionResult> {
   await verifyAdmin();
-  await prisma.glowPost.update({ where: { id }, data: { status: "APPROVED", rejectReason: null, reviewedAt: new Date() } });
+  const post = await prisma.glowPost.update({
+    where: { id },
+    data: { status: "APPROVED", rejectReason: null, reviewedAt: new Date() },
+    select: { userId: true, User: { select: { role: true } } },
+  });
+  if (post.User.role !== "ADMIN") {
+    await notify(post.userId, { type: "glow-approved", title: "Postinganmu tampil di Galeri Kilau ✨", body: "Member lain sekarang bisa melihat dan memberi Kinclong pada hasil before–after-mu.", href: "/dashboard/galeri" });
+  }
   revalidate();
   return { ok: true };
 }
@@ -30,6 +38,14 @@ export async function rejectGlowAction(id: string, reason: string): Promise<Acti
   await prisma.glowPost.update({
     where: { id },
     data: { status: "REJECTED", isFeatured: false, rejectReason: reason.trim().slice(0, 160) || null, reviewedAt: new Date() },
+    select: { userId: true },
+  }).then(async (post) => {
+    await notify(post.userId, {
+      type: "glow-rejected",
+      title: "Postingan Galeri belum bisa ditampilkan",
+      body: reason.trim() ? `Catatan tim: ${reason.trim().slice(0, 160)}` : "Coba unggah ulang dengan foto yang lebih jelas.",
+      href: "/dashboard/galeri",
+    });
   });
   revalidate();
   return { ok: true };

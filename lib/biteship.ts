@@ -99,9 +99,9 @@ export async function searchArea(input: string): Promise<SearchAreaResult> {
     }
 
     return { success: true, areas: Array.isArray(data.areas) ? data.areas : [] };
-  } catch (err: any) {
-    // eslint-disable-next-line no-console
-    console.error("[biteship] searchArea error:", err?.message || err);
+  } catch (err) {
+     
+    console.error("[biteship] searchArea error:", err instanceof Error ? err.message : err);
     return { success: false, error: "Gagal menghubungi Biteship.", areas: [] };
   }
 }
@@ -129,7 +129,7 @@ export async function getRates(
 
   // Kalau konfigurasi dasar belum ada, langsung pakai fallback (jangan blokir checkout).
   if (!apiKey || (!originPostalCode && !originAreaId)) {
-    // eslint-disable-next-line no-console
+     
     console.warn("[biteship] konfigurasi belum lengkap — pakai ongkir fallback.");
     return { success: true, pricing: [getFallbackRate()], fallback: true };
   }
@@ -174,7 +174,7 @@ export async function getRates(
 
     // Gagal (saldo habis, error server, dll) -> jatuh ke fallback, JANGAN macetkan checkout.
     if (!res.ok || !data?.success || !Array.isArray(data.pricing) || data.pricing.length === 0) {
-      // eslint-disable-next-line no-console
+       
       console.warn(
         "[biteship] rates gagal/kosong — pakai ongkir fallback:",
         data?.error || data?.message || `status ${res.status}`
@@ -182,7 +182,7 @@ export async function getRates(
       return { success: true, pricing: [getFallbackRate()], fallback: true };
     }
 
-    const pricing: CourierRate[] = data.pricing.map((p: any) => ({
+    const pricing: CourierRate[] = data.pricing.map((p: CourierRate) => ({
       courier_code: p.courier_code,
       courier_name: p.courier_name,
       courier_service_code: p.courier_service_code,
@@ -194,10 +194,10 @@ export async function getRates(
     }));
 
     return { success: true, pricing };
-  } catch (err: any) {
+  } catch (err) {
     // Error jaringan / lainnya -> fallback.
-    // eslint-disable-next-line no-console
-    console.error("[biteship] getRates error — pakai ongkir fallback:", err?.message || err);
+     
+    console.error("[biteship] getRates error — pakai ongkir fallback:", err instanceof Error ? err.message : err);
     return { success: true, pricing: [getFallbackRate()], fallback: true };
   }
 }
@@ -228,7 +228,7 @@ export type CreateOrderItemInput = {
 };
 
 type CreateOrderResult =
-  | { success: true; waybill: string | null; trackingId: string | null; biteshipOrderId: string | null; raw: any }
+  | { success: true; waybill: string | null; trackingId: string | null; biteshipOrderId: string | null; raw: unknown }
   | { success: false; error: string };
 
 /**
@@ -341,9 +341,9 @@ export async function createBiteshipOrder(
     const biteshipOrderId: string | null = data?.id ?? null;
 
     return { success: true, waybill, trackingId, biteshipOrderId, raw: data };
-  } catch (err: any) {
-    // eslint-disable-next-line no-console
-    console.error("[biteship] createBiteshipOrder error:", err?.message || err);
+  } catch (err) {
+     
+    console.error("[biteship] createBiteshipOrder error:", err instanceof Error ? err.message : err);
     return { success: false, error: "Gagal menghubungi Biteship saat membuat order." };
   }
 }

@@ -5,10 +5,10 @@ import { authOptions } from "../api/auth/[...nextauth]/route";
 import prisma from "../../lib/prisma";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
-import { sendConfirmationEmail } from "../../lib/mailer";
-import { sendMail } from "../../lib/mail";
+import { promoEmail, sendMail, sendPasswordLinkEmail } from "../../lib/mail";
+import { passwordResetToken, passwordResetUrl, promoUnsubscribeUrl } from "../../lib/sign";
 import { BroadcastSchema } from "../../lib/validations";
-import { LANDING_TEXT_KEYS, resolveSections, type LandingSections, type LandingTextKey } from "../../lib/landing";
+import { LANDING_TEXT_KEYS, resolveSections, resolveWhatsappUrl, type LandingSections, type LandingTextKey } from "../../lib/landing";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
@@ -148,35 +148,48 @@ export async function createUserAction(formData: FormData): Promise<ActionResult
   if (!name) return { ok: false, error: "Nama wajib diisi." };
   if (!email && !phone) return { ok: false, error: "Isi email atau nomor telepon untuk login." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Format email tidak valid." };
-  if (password.length < 6) return { ok: false, error: "Password minimal 6 karakter." };
+  if (password && password.length < 6) return { ok: false, error: "Password minimal 6 karakter." };
+  if (!password && !email) return { ok: false, error: "Tanpa email, isi password awal untuk member." };
 
+  let user: { id: string; password: string | null };
   try {
-    await prisma.user.create({
+    user = await prisma.user.create({
       data: {
         id: `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         name,
         email,
         phone,
-        password: await bcrypt.hash(password, 10),
+        password: password ? await bcrypt.hash(password, 10) : null,
         role,
       },
+      select: { id: true, password: true },
     });
   } catch (e) {
     if (isUniqueError(e)) return { ok: false, error: "Email atau nomor telepon sudah terdaftar." };
     throw e;
   }
 
-  // Kirim email berisi detail login (opsional, jika email diisi).
+  // Email sambutan berisi link atur password (password tidak pernah dikirim lewat email).
   if (email) {
-    try {
-      await sendConfirmationEmail({ name, email, phone: phone ?? "", password });
-    } catch {
-      /* email gagal tidak membatalkan pembuatan akun */
-    }
+    const token = passwordResetToken(user, 72 * 60 * 60 * 1000);
+    await sendPasswordLinkEmail(email, { name, url: passwordResetUrl(token), welcome: true, validFor: "3 hari" });
   }
 
   revalidatePath("/admin", "layout");
   return { ok: true };
+}
+
+/** Buat link atur password untuk member (berlaku 3 hari). Dikirim lewat email bila ada; link selalu dikembalikan agar bisa dibagikan via WA. */
+export async function createPasswordLinkAction(id: string, sendEmail: boolean): Promise<{ ok: true; url: string; emailed: boolean } | { ok: false; error: string }> {
+  await verifyAdmin();
+  const user = await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, password: true } });
+  if (!user) return { ok: false, error: "Member tidak ditemukan." };
+  const url = passwordResetUrl(passwordResetToken(user, 72 * 60 * 60 * 1000));
+  let emailed = false;
+  if (sendEmail && user.email) {
+    emailed = (await sendPasswordLinkEmail(user.email, { name: user.name, url, validFor: "3 hari" })).success;
+  }
+  return { ok: true, url, emailed };
 }
 
 export async function setUserRoleAction(id: string, role: "USER" | "ADMIN"): Promise<ActionResult> {
@@ -192,6 +205,20 @@ export async function deleteUserAction(id: string): Promise<ActionResult> {
   if (session.user.id === id) return { ok: false, error: "Tidak bisa menghapus akun sendiri." };
   await prisma.user.delete({ where: { id } });
   revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+/* ------------------------------ KOMENTAR ----------------------------- */
+
+export async function deleteCommentAdminAction(id: string): Promise<ActionResult> {
+  await verifyAdmin();
+  const comment = await prisma.comment.findUnique({ where: { id }, select: { videoId: true } });
+  if (!comment) return { ok: false, error: "Komentar sudah dihapus." };
+  // Balasan ikut terhapus (cascade parentId) — hapus anak dulu bila relasi tidak cascade.
+  await prisma.comment.deleteMany({ where: { parentId: id } });
+  await prisma.comment.delete({ where: { id } });
+  revalidatePath("/admin/komentar");
+  revalidatePath(`/dashboard/videos/${comment.videoId}`);
   return { ok: true };
 }
 
@@ -267,8 +294,8 @@ export async function saveLandingAction(payload: {
     const v = payload.texts?.[key];
     if (typeof v === "string") texts[key] = v.trim();
   }
-  if (texts.whatsappUrl && !/^https?:\/\//i.test(texts.whatsappUrl)) {
-    return { ok: false, error: "Link WhatsApp harus diawali https://" };
+  if (texts.whatsappUrl && resolveWhatsappUrl(texts.whatsappUrl) !== texts.whatsappUrl) {
+    return { ok: false, error: "Link WhatsApp harus berisi nomor, mis. https://wa.me/6281234567890" };
   }
 
   // Normalisasi bentuk data agar selalu sesuai struktur yang dipakai landing page.
@@ -280,16 +307,16 @@ export async function saveLandingAction(payload: {
     create: { id: "default", ...texts, sections },
   });
 
-  revalidatePath("/");
-  revalidatePath("/admin/landing");
+  // Kontak & link sosial juga tampil di footer, toko, halaman kontak & kebijakan.
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
 export async function resetLandingSectionsAction(): Promise<ActionResult> {
   await verifyAdmin();
   await prisma.$executeRaw`UPDATE "LandingPage" SET "sections" = NULL WHERE id = 'default'`;
-  revalidatePath("/");
-  revalidatePath("/admin/landing");
+  // Kontak & link sosial juga tampil di footer, toko, halaman kontak & kebijakan.
+  revalidatePath("/", "layout");
   return { ok: true };
 }
 
@@ -307,17 +334,30 @@ export async function sendBroadcastAction(subject: string, htmlBody: string) {
 
   const users = await prisma.user.findMany({
     where: { acceptsMarketing: true, email: { not: null } },
-    select: { email: true },
+    select: { id: true, email: true },
   });
 
-  const emails = users.map((u) => u.email).filter(Boolean) as string[];
-
-  if (emails.length === 0) {
+  if (users.length === 0) {
     return { success: true, count: 0, succeeded: 0, failed: 0, message: "Tidak ada penerima yang terdaftar untuk menerima promosi." };
   }
 
-  const results = await Promise.allSettled(emails.map((email) => sendMail(email, cleanSubject, cleanHtmlBody)));
-  const succeeded = results.filter((r) => r.status === "fulfilled" && (r.value as { success?: boolean }).success).length;
+  // Kirim bertahap (5 email sekaligus, jeda singkat) supaya tidak kena batas Gmail SMTP.
+  // Tiap email punya link berhenti langganan pribadi + header List-Unsubscribe.
+  let succeeded = 0;
+  for (let i = 0; i < users.length; i += 5) {
+    const batch = users.slice(i, i + 5);
+    const results = await Promise.allSettled(
+      batch.map((u) => {
+        const unsub = promoUnsubscribeUrl(u.id);
+        return sendMail(u.email!, cleanSubject, promoEmail(cleanSubject, cleanHtmlBody, unsub), {
+          fromName: "Cleanova",
+          headers: { "List-Unsubscribe": `<${unsub}>` },
+        });
+      })
+    );
+    succeeded += results.filter((r) => r.status === "fulfilled" && r.value.success).length;
+    if (i + 5 < users.length) await new Promise((r) => setTimeout(r, 1200));
+  }
 
-  return { success: true, count: emails.length, succeeded, failed: emails.length - succeeded };
+  return { success: true, count: users.length, succeeded, failed: users.length - succeeded };
 }

@@ -4,10 +4,12 @@ import prisma from "../lib/prisma";
 import Wordmark from "../components/Wordmark";
 import LazyVideo from "../components/LazyVideo";
 import ReelsStrip from "../components/ReelsStrip";
-import { DEFAULT_TEXTS, isVideoSrc, resolveSections, type LandingTextKey, type MediaRef } from "../lib/landing";
+import { DEFAULT_TEXTS, isVideoSrc, resolveSections, resolveWhatsappUrl, type LandingTextKey, type MediaRef } from "../lib/landing";
 import { getServerSession } from "next-auth";
 import { authOptions } from "./api/auth/[...nextauth]/route";
 import { Swatch } from "./dashboard/components/Swatch";
+import SiteFooter from "../components/SiteFooter";
+import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "../components/SocialIcons";
 
 const ArrowIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
   <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -18,24 +20,6 @@ const ArrowIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
 const Sparkle = ({ className = "w-3 h-3" }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" />
-  </svg>
-);
-
-const WhatsAppIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
-  </svg>
-);
-
-const InstagramIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z" />
-  </svg>
-);
-
-const TikTokIcon = ({ className = "w-4 h-4" }: { className?: string }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.17-2.89-.74-3.94-1.78-.22-.22-.41-.47-.59-.73v7.02c0 3.32-2.23 6.47-5.59 7.15-3.36.68-6.94-1.25-7.98-4.54-1.04-3.29.62-7.14 3.91-8.15.86-.27 1.77-.32 2.66-.2v4.07c-1.12-.34-2.39-.07-3.23.75-.84.82-1.08 2.14-.59 3.2.49 1.06 1.71 1.73 2.88 1.51 1.17-.22 2.01-1.34 2-2.53V.02z" />
   </svg>
 );
 
@@ -100,7 +84,7 @@ export default async function Home() {
 
   const t = (key: LandingTextKey) => (landingPage?.[key] as string | undefined)?.trim() || DEFAULT_TEXTS[key];
   const content = {
-    whatsappUrl: t("whatsappUrl"),
+    whatsappUrl: resolveWhatsappUrl(landingPage?.whatsappUrl),
     heroTitle: t("heroTitle"),
     heroSubtitle: t("heroSubtitle"),
     eduSubtitle: t("featureSubtitle"),
@@ -173,7 +157,8 @@ export default async function Home() {
               // Di HP hanya panel tengah yang tampil.
               return (
                 <div key={i} className={`relative ${i === 1 ? "" : "hidden md:block"}`}>
-                  <MediaFill media={media} alt="Produk Cleanova" sizes="(max-width: 768px) 100vw, 33vw" eager />
+                  {/* Hanya panel tengah yang dimuat langsung; panel samping (tersembunyi di HP) baru diunduh saat terlihat. */}
+                  <MediaFill media={media} alt="Produk Cleanova" sizes="(max-width: 768px) 100vw, 33vw" eager={i === 1} />
                 </div>
               );
             })}
@@ -316,10 +301,10 @@ export default async function Home() {
                           <ArrowIcon className="w-4 h-4" />
                         </span>
                       </div>
-                      <div className="mt-4 flex items-start justify-between gap-4">
-                        <h3 className="font-semibold text-base sm:text-lg text-ink dark:text-white leading-snug">{product.name}</h3>
-                        <div className="text-right">
-                          <p className="font-semibold text-base sm:text-lg text-ink dark:text-white whitespace-nowrap">{formatRupiah(product.price)}</p>
+                      <div className={`mt-3 flex flex-col gap-1 sm:mt-4 ${fewProducts ? "sm:flex-row sm:items-start sm:justify-between sm:gap-4" : "xl:flex-row xl:items-start xl:justify-between xl:gap-4"}`}>
+                        <h3 className="font-semibold text-[15px] sm:text-lg text-ink dark:text-white leading-snug">{product.name}</h3>
+                        <div className={`flex items-baseline gap-2 ${fewProducts ? "sm:block sm:text-right" : "xl:block xl:text-right"}`}>
+                          <p className="font-semibold text-[15px] sm:text-lg text-plum dark:text-lavender whitespace-nowrap">{formatRupiah(product.price)}</p>
                           {product.compareAtPrice && product.compareAtPrice > product.price && (
                             <p className="text-xs text-stone-400 line-through">{formatRupiah(product.compareAtPrice)}</p>
                           )}
@@ -402,13 +387,13 @@ export default async function Home() {
               <div className="flex flex-col items-start gap-3">
                 <p className="flex items-center gap-2 text-sm text-lavender-soft/85">
                   <Sparkle className="w-3 h-3 text-lavender" />
-                  Gratis: Cek Kilau, Lemari Perhiasan &amp; Galeri Kilau.
+                  {isMember ? "Cek Kilau, Lemari Perhiasan & Galeri Kilau sudah menunggumu." : "Gratis: Cek Kilau, Lemari Perhiasan & Galeri Kilau."}
                 </p>
                 <Link
-                  href="/register"
+                  href={isMember ? "/dashboard" : "/register"}
                   className="group inline-flex items-center gap-2.5 rounded-full bg-lavender px-6 py-3.5 text-sm font-semibold text-plum-deep hover:bg-white transition-colors"
                 >
-                  Gabung Cleanova Circle
+                  {isMember ? "Buka Cleanova Circle" : "Gabung Cleanova Circle"}
                   <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                 </Link>
               </div>
@@ -602,10 +587,10 @@ export default async function Home() {
               </h2>
               <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <Link
-                  href="/register"
+                  href={isMember ? "/dashboard" : "/register"}
                   className="inline-flex w-full sm:w-auto items-center justify-center gap-2.5 rounded-full bg-white px-8 py-4 text-sm font-semibold text-ink hover:bg-lavender transition-colors"
                 >
-                  Daftar gratis sekarang
+                  {isMember ? "Lanjut ke Circle" : "Daftar gratis sekarang"}
                 </Link>
                 <a
                   href={content.whatsappUrl}
@@ -622,63 +607,20 @@ export default async function Home() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-ink text-stone-400 dark:bg-black">
-        <div className="mx-auto max-w-7xl px-4 pt-16 pb-10 sm:px-6 lg:px-10">
-          <div className="grid gap-12 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <Wordmark className="text-lg text-white" suffix="Circle" />
-              <p className="mt-6 max-w-sm text-sm leading-relaxed">
-                Skincare untuk perhiasan. Pembersih plant-based yang lembut untuk emas, berlian, dan perak.
-              </p>
-              <div className="mt-6 flex gap-2">
-                <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
-                  <InstagramIcon />
-                </a>
-                <a href={s.links.tiktok} target="_blank" rel="noopener noreferrer" aria-label="TikTok Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
-                  <TikTokIcon />
-                </a>
-                <a href={content.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp admin Cleanova" className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors">
-                  <WhatsAppIcon />
-                </a>
-              </div>
-            </div>
-
-            <nav aria-label="Belanja" className="md:col-span-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white">Belanja</p>
-              <ul className="mt-5 space-y-3 text-sm">
-                <li><Link href="/shop" className="hover:text-white transition-colors">Katalog</Link></li>
-                <li><Link href="/shop/cart" className="hover:text-white transition-colors">Keranjang</Link></li>
-                <li><a href={s.links.shopee} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Shopee</a></li>
-                <li><a href={s.links.tiktokShop} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">TikTok Shop</a></li>
-              </ul>
-            </nav>
-            <nav aria-label="Cleanova Circle" className="md:col-span-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white">Cleanova Circle</p>
-              <ul className="mt-5 space-y-3 text-sm">
-                <li><Link href="/register" className="hover:text-white transition-colors">Daftar gratis</Link></li>
-                <li><Link href="/login" className="hover:text-white transition-colors">Masuk</Link></li>
-                <li><Link href="/dashboard/videos" className="hover:text-white transition-colors">Video panduan</Link></li>
-                <li><Link href="/dashboard/articles" className="hover:text-white transition-colors">Artikel</Link></li>
-              </ul>
-            </nav>
-            <nav aria-label="Bantuan" className="md:col-span-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white">Bantuan</p>
-              <ul className="mt-5 space-y-3 text-sm">
-                <li><a href={content.whatsappUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">WhatsApp admin</a></li>
-                <li><a href={s.links.waCollab} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">Kolaborasi &amp; kerja sama</a></li>
-                <li><a href="#cara-pakai" className="hover:text-white transition-colors">Cara pakai</a></li>
-                <li><a href="#tersedia" className="hover:text-white transition-colors">Lokasi toko</a></li>
-              </ul>
-            </nav>
-          </div>
-
-          <div className="mt-16 flex flex-col gap-3 border-t border-white/10 pt-8 text-xs sm:flex-row sm:items-center sm:justify-between">
-            <p>&copy; {new Date().getFullYear()} Cleanova Circle. Semua hak dilindungi.</p>
-            <p className="font-serif italic text-sm text-stone-300">Restore your sparkle, gently.</p>
-          </div>
-        </div>
-      </footer>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "Cleanova",
+            url: process.env.NEXTAUTH_URL || undefined,
+            logo: `${(process.env.NEXTAUTH_URL || "").replace(/\/$/, "")}/landing-page/logo.jpg`,
+            sameAs: [s.links.instagram, s.links.tiktok, s.links.shopee, s.links.tiktokShop].filter(Boolean),
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
+      <SiteFooter />
     </div>
   );
 }

@@ -5,6 +5,18 @@ import { revalidatePath } from "next/cache";
 import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
 import { INTERVAL_OPTIONS, isJewelryType, isMemberPhotoUrl } from "../../../lib/care";
+import { earnedKeys, userBadges } from "../../../lib/badges";
+import { notify } from "../../../lib/notify";
+
+/** Bandingkan lencana sebelum/sesudah aksi; simpan notifikasi untuk yang baru didapat. */
+async function awardNewBadges(userId: string, before: Set<string>): Promise<string[]> {
+  const after = await userBadges(userId);
+  const fresh = after.filter((b) => b.earned && !before.has(b.key));
+  for (const b of fresh) {
+    await notify(userId, { type: "badge", title: `Lencana baru: ${b.title} 🏅`, body: b.description, href: "/dashboard/profile#lencana" });
+  }
+  return fresh.map((b) => b.title);
+}
 
 export type ItemInput = {
   name: string;
@@ -89,8 +101,9 @@ function revalidate() {
   revalidatePath("/dashboard");
 }
 
-export async function addJewelryAction(input: ItemInput): Promise<Result<ItemDTO>> {
+export async function addJewelryAction(input: ItemInput): Promise<Result<ItemDTO & { newBadges: string[] }>> {
   const userId = await requireUser();
+  const before = earnedKeys(await userBadges(userId));
   const parsed = parseInput(input);
   if ("error" in parsed) return { ok: false, error: parsed.error };
   const count = await prisma.jewelryItem.count({ where: { userId } });
@@ -100,8 +113,9 @@ export async function addJewelryAction(input: ItemInput): Promise<Result<ItemDTO
   const item = await prisma.jewelryItem.create({
     data: { ...parsed.data, userId, lastCleanedAt, ...(lastCleanedAt ? { CareLog: { create: { cleanedAt: lastCleanedAt } } } : {}) },
   });
+  const newBadges = await awardNewBadges(userId, before);
   revalidate();
-  return { ok: true, data: await toDTO(item.id) };
+  return { ok: true, data: { ...(await toDTO(item.id)), newBadges } };
 }
 
 async function ownItem(userId: string, id: string) {
@@ -127,16 +141,18 @@ export async function deleteJewelryAction(id: string): Promise<Result> {
   return { ok: true, data: undefined };
 }
 
-export async function markCleanedAction(id: string): Promise<Result<ItemDTO>> {
+export async function markCleanedAction(id: string): Promise<Result<ItemDTO & { newBadges: string[] }>> {
   const userId = await requireUser();
   await ownItem(userId, id);
+  const before = earnedKeys(await userBadges(userId));
   const now = new Date();
   await prisma.$transaction([
     prisma.careLog.create({ data: { itemId: id, cleanedAt: now } }),
     prisma.jewelryItem.update({ where: { id }, data: { lastCleanedAt: now, lastRemindedAt: null } }),
   ]);
+  const newBadges = await awardNewBadges(userId, before);
   revalidate();
-  return { ok: true, data: await toDTO(id) };
+  return { ok: true, data: { ...(await toDTO(id)), newBadges } };
 }
 
 /** Batalkan catatan bersih terakhir (mis. salah ketuk). */

@@ -1,25 +1,21 @@
 "use client";
 
-import { AdminPageHeader } from "../ui";
-import { useMemo, useState, useTransition, Fragment } from "react";
+import { useMemo, useState, useTransition } from "react";
 import Image from "next/image";
+import { toast } from "sonner";
+import { AdminPageHeader, EmptyRow, btn, inputCls } from "../ui";
 import { updateOrderStatusAction, pickupBiteshipAction } from "./actions";
+import { ORDER_STATUS, TONE_BADGE, orderNumber } from "../../../lib/order-status";
 
 type OrderStatus = "PENDING" | "PAID" | "PACKED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
 
-type OrderItem = {
-  id: string;
-  name: string;
-  price: number;
-  quantity: number;
-  imageUrl: string;
-};
-
-type Order = {
+export type AdminOrder = {
   id: string;
   status: OrderStatus;
   totalAmount: number;
   shippingCost: number;
+  discountAmount: number;
+  voucherCode: string | null;
   shippingName: string;
   shippingPhone: string;
   shippingEmail: string | null;
@@ -28,374 +24,346 @@ type Order = {
   courierService: string | null;
   trackingNumber: string | null;
   notes: string | null;
+  isMember: boolean;
   createdAt: string;
-  items: OrderItem[];
+  paidAt: string | null;
+  shippedAt: string | null;
+  customerUrl: string;
+  items: { id: string; name: string; price: number; quantity: number; imageUrl: string }[];
 };
 
-const formatRupiah = (n: number) =>
-  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+const rupiah = (n: number) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+const dateTime = (iso: string) =>
+  new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso));
+const waNumber = (phone: string) => phone.replace(/\D/g, "").replace(/^0/, "62");
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleString("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-const STATUS_META: Record<OrderStatus, { label: string; badge: string }> = {
-  PENDING: { label: "Belum Dibayar", badge: "bg-stone-100 text-stone-600" },
-  PAID: { label: "Dibayar", badge: "bg-amber-100 text-amber-800" },
-  PACKED: { label: "Dikemas", badge: "bg-amber-100 text-amber-800" },
-  SHIPPED: { label: "Dikirim", badge: "bg-purple-100 text-purple-800" },
-  COMPLETED: { label: "Selesai", badge: "bg-emerald-100 text-emerald-800" },
-  CANCELLED: { label: "Dibatalkan", badge: "bg-rose-100 text-rose-700" },
-};
-
-// Transisi yang diizinkan — mirror dari server action.
-const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
-  PENDING: ["CANCELLED"],
-  PAID: ["PACKED", "CANCELLED"],
-  PACKED: ["SHIPPED", "CANCELLED"],
-  SHIPPED: ["COMPLETED"],
-  COMPLETED: [],
-  CANCELLED: [],
-};
-
-const FILTERS: { key: "ALL" | OrderStatus; label: string }[] = [
-  { key: "ALL", label: "Semua" },
-  { key: "PACKED", label: "Dikemas" },
+const FILTERS: { key: "TODO" | "ALL" | OrderStatus; label: string }[] = [
+  { key: "TODO", label: "Perlu dikirim" },
   { key: "SHIPPED", label: "Dikirim" },
   { key: "COMPLETED", label: "Selesai" },
-  { key: "PENDING", label: "Belum Dibayar" },
+  { key: "PENDING", label: "Belum dibayar" },
   { key: "CANCELLED", label: "Batal" },
+  { key: "ALL", label: "Semua" },
 ];
+const isTodo = (s: OrderStatus) => s === "PAID" || s === "PACKED";
 
-export default function OrdersClient({
-  orders,
-}: {
-  orders: Order[];
-  adminName: string;
-}) {
-  const [isPending, startTransition] = useTransition();
-  const [filter, setFilter] = useState<"ALL" | OrderStatus>("ALL");
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [pendingId, setPendingId] = useState<string | null>(null);
-
-  const filtered = useMemo(
-    () => (filter === "ALL" ? orders : orders.filter((o) => o.status === filter)),
-    [orders, filter]
-  );
+export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>(() => (orders.some((o) => isTodo(o.status)) ? "TODO" : "ALL"));
+  const [query, setQuery] = useState("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const counts = useMemo(() => {
-    const c: Record<string, number> = { ALL: orders.length };
-    for (const o of orders) c[o.status] = (c[o.status] || 0) + 1;
+    const c: Record<string, number> = { ALL: orders.length, TODO: 0 };
+    for (const o of orders) {
+      c[o.status] = (c[o.status] || 0) + 1;
+      if (isTodo(o.status)) c.TODO++;
+    }
     return c;
   }, [orders]);
 
-  const handleChange = (orderId: string, newStatus: OrderStatus) => {
-    setErrorMsg(null);
-    setPendingId(orderId);
-    startTransition(async () => {
-      try {
-        await updateOrderStatusAction(orderId, newStatus);
-      } catch (err: any) {
-        setErrorMsg(err?.message || "Gagal mengubah status.");
-      } finally {
-        setPendingId(null);
-      }
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase().replace(/^#/, "");
+    return orders.filter((o) => {
+      if (filter === "TODO" ? !isTodo(o.status) : filter !== "ALL" && o.status !== filter) return false;
+      if (!q) return true;
+      return [o.id, orderNumber(o.id), o.shippingName, o.shippingPhone, o.shippingEmail ?? "", o.trackingNumber ?? "", o.voucherCode ?? ""].some((f) =>
+        f.toLowerCase().includes(q)
+      );
     });
-  };
+  }, [orders, filter, query]);
 
-  const handlePickup = (orderId: string) => {
-    if (!confirm("Panggil kurir untuk pesanan ini? Resi akan dibuat otomatis via Biteship dan status menjadi Dikirim.")) {
-      return;
-    }
-    setErrorMsg(null);
-    setPendingId(orderId);
-    startTransition(async () => {
-      try {
-        const result = await pickupBiteshipAction(orderId);
-        if (!result.success) {
-          setErrorMsg(result.error || "Gagal memanggil kurir.");
-        } else {
-          alert(`Kurir berhasil dipanggil. Nomor resi: ${result.waybill}`);
-        }
-      } catch (err: any) {
-        setErrorMsg(err?.message || "Gagal memanggil kurir.");
-      } finally {
-        setPendingId(null);
-      }
+  const open = orders.find((o) => o.id === openId) ?? null;
+  const visibleSelected = filtered.filter((o) => selected.has(o.id));
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
     });
-  };
-
-  const handleManualShip = (orderId: string) => {
-    const input = window.prompt(
-      "Masukkan nomor resi pengiriman.\nStatus pesanan akan menjadi 'Dikirim' dan email berisi nomor resi akan otomatis dikirim ke pelanggan."
-    );
-    if (input === null) return; // batal
-    const tracking = input.trim();
-    if (!tracking) {
-      setErrorMsg("Nomor resi tidak boleh kosong.");
-      return;
-    }
-    setErrorMsg(null);
-    setPendingId(orderId);
-    startTransition(async () => {
-      try {
-        await updateOrderStatusAction(orderId, "SHIPPED", tracking);
-        alert(`Pesanan ditandai Dikirim dengan resi: ${tracking}. Email pelacakan telah dikirim ke pelanggan.`);
-      } catch (err: any) {
-        setErrorMsg(err?.message || "Gagal menyimpan resi.");
-      } finally {
-        setPendingId(null);
-      }
-    });
-  };
+  const allVisibleSelected = filtered.length > 0 && visibleSelected.length === filtered.length;
 
   return (
-    <div className="relative">
-      <AdminPageHeader title="Pesanan" description="Pantau pembayaran, kemas, kirim, dan input nomor resi." />
+    <div>
+      <AdminPageHeader
+        title="Pesanan"
+        description="Kemas, kirim, dan pantau pembayaran. Klik pesanan untuk detail & aksi."
+        actions={
+          <>
+            {visibleSelected.length > 0 && (
+              <a href={`/cetak-label?ids=${visibleSelected.map((o) => o.id).join(",")}`} target="_blank" className={btn.primary}>
+                Cetak {visibleSelected.length} label
+              </a>
+            )}
+            <a href={`/admin/orders/export${filter !== "ALL" && filter !== "TODO" ? `?status=${filter}` : ""}`} className={btn.secondary}>
+              Ekspor CSV
+            </a>
+          </>
+        }
+      />
 
-      <div className="space-y-8">
-        {isPending && (
-          <div className="fixed inset-0 bg-white/40 backdrop-blur-sm z-50 flex items-start justify-center pt-32">
-            <div className="w-10 h-10 rounded-full border-4 border-stone-200 border-t-stone-900 animate-spin" />
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
+          <div role="tablist" aria-label="Status pesanan" className="flex w-max gap-1 rounded-full bg-white p-1 shadow-sm dark:bg-stone-900">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                role="tab"
+                aria-selected={filter === f.key}
+                onClick={() => setFilter(f.key)}
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  filter === f.key ? "bg-ink text-white dark:bg-white dark:text-ink" : "text-stone-500 hover:text-ink dark:hover:text-white"
+                }`}
+              >
+                {f.label}
+                <span className={`text-xs ${filter === f.key ? "opacity-60" : "text-stone-400"}`}>{counts[f.key] || 0}</span>
+              </button>
+            ))}
           </div>
-        )}
-
-        {errorMsg && (
-          <div className="p-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-sm">
-            ⚠ {errorMsg}
-          </div>
-        )}
-
-        {/* Filter tabs */}
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {FILTERS.map((f) => (
-            <button
-              key={f.key}
-              type="button"
-              onClick={() => setFilter(f.key)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
-                filter === f.key
-                  ? "bg-stone-900 text-white"
-                  : "bg-white text-stone-600 hover:bg-stone-100 border border-stone-200"
-              }`}
-            >
-              {f.label}
-              <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${filter === f.key ? "bg-white/20" : "bg-stone-100"}`}>
-                {counts[f.key] || 0}
-              </span>
-            </button>
-          ))}
         </div>
-
-        {/* Table */}
-        <section className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
-          <div className="px-6 py-4 border-b border-stone-200 bg-stone-50/50 flex justify-between items-center">
-            <h2 className="text-base font-semibold">Daftar Pesanan</h2>
-            <span className="text-xs font-medium text-stone-500 bg-stone-200 px-2 py-1 rounded">
-              {filtered.length} pesanan
-            </span>
-          </div>
-
-          {filtered.length === 0 ? (
-            <div className="p-12 text-center text-sm text-stone-500">Tidak ada pesanan pada filter ini.</div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-stone-50 border-b border-stone-200 text-stone-600 text-xs uppercase tracking-wider font-semibold">
-                    <th className="px-5 py-4">Order</th>
-                    <th className="px-5 py-4">Tanggal</th>
-                    <th className="px-5 py-4">Pembeli</th>
-                    <th className="px-5 py-4">Email</th>
-                    <th className="px-5 py-4 text-right">Total</th>
-                    <th className="px-5 py-4 text-center">Status</th>
-                    <th className="px-5 py-4 w-56">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-stone-200">
-                  {filtered.map((o) => {
-                    const meta = STATUS_META[o.status];
-                    const nextOptions = ALLOWED_TRANSITIONS[o.status];
-                    // SHIPPED tidak boleh dipilih langsung dari dropdown — harus lewat
-                    // tombol "Panggil Kurir" / "Kirim Manual" yang mewajibkan nomor resi.
-                    const dropdownOptions = nextOptions.filter((s) => s !== "SHIPPED");
-                    const isRowPending = pendingId === o.id;
-                    const isExpanded = expanded === o.id;
-                    return (
-                      <Fragment key={o.id}>
-                        <tr className="hover:bg-stone-50 align-top">
-                          <td className="px-5 py-4">
-                            <button
-                              type="button"
-                              onClick={() => setExpanded(isExpanded ? null : o.id)}
-                              className="text-left group"
-                            >
-                              <div className="text-sm font-mono font-semibold text-stone-900 flex items-center gap-1.5">
-                                <svg className={`w-3.5 h-3.5 text-stone-400 transition-transform ${isExpanded ? "rotate-90" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                                #{o.id.slice(0, 8)}
-                              </div>
-                              <div className="text-[11px] text-stone-400 mt-0.5 ml-5">{o.items.length} item</div>
-                            </button>
-                          </td>
-                          <td className="px-5 py-4 text-sm text-stone-600 whitespace-nowrap">{formatDate(o.createdAt)}</td>
-                          <td className="px-5 py-4">
-                            <div className="text-sm font-medium text-stone-900">{o.shippingName}</div>
-                            <div className="text-xs text-stone-500 mt-0.5">{o.shippingPhone}</div>
-                          </td>
-                          <td className="px-5 py-4 text-sm text-stone-600">
-                            {o.shippingEmail || <span className="text-stone-400 italic">—</span>}
-                          </td>
-                          <td className="px-5 py-4 text-right text-sm font-semibold text-stone-900 whitespace-nowrap">
-                            {formatRupiah(o.totalAmount)}
-                          </td>
-                          <td className="px-5 py-4 text-center">
-                            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${meta.badge}`}>
-                              {meta.label}
-                            </span>
-                          </td>
-                          <td className="px-5 py-4">
-                            {nextOptions.length === 0 ? (
-                              <span className="text-xs text-stone-400 italic">Status final</span>
-                            ) : (
-                              <div className="space-y-2">
-                                {dropdownOptions.length > 0 && (
-                                  <select
-                                    value={o.status}
-                                    disabled={isRowPending}
-                                    onChange={(e) => {
-                                      const v = e.target.value as OrderStatus;
-                                      if (v !== o.status) handleChange(o.id, v);
-                                    }}
-                                    className="w-full px-3 py-2 text-xs font-medium rounded-xl border border-stone-300 bg-white focus:ring-2 focus:ring-stone-900 focus:border-stone-900 disabled:opacity-50 cursor-pointer"
-                                  >
-                                    <option value={o.status} disabled>
-                                      {STATUS_META[o.status].label} (saat ini)
-                                    </option>
-                                    {dropdownOptions.map((s) => (
-                                      <option key={s} value={s}>
-                                        Ubah ke: {STATUS_META[s].label}
-                                      </option>
-                                    ))}
-                                  </select>
-                                )}
-
-                                {o.status === "PACKED" && o.courier && o.courier !== "flat" && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handlePickup(o.id)}
-                                    disabled={isRowPending}
-                                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700 rounded-xl transition-colors disabled:opacity-50"
-                                  >
-                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                      <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
-                                    </svg>
-                                    Panggil Kurir
-                                  </button>
-                                )}
-
-                                {o.status === "PACKED" && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleManualShip(o.id)}
-                                    disabled={isRowPending}
-                                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-white text-amber-700 border border-amber-300 hover:bg-amber-50 rounded-xl transition-colors disabled:opacity-50"
-                                  >
-                                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                                    </svg>
-                                    {o.courier === "flat" || !o.courier ? "Kirim + Input Resi" : "Kirim Manual (input resi)"}
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                        {isExpanded && (
-                          <tr key={`${o.id}-detail`} className="bg-stone-50/60">
-                            <td colSpan={7} className="px-5 py-5">
-                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                {/* Items */}
-                                <div className="lg:col-span-2 space-y-3">
-                                  <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Item Pesanan</h4>
-                                  <ul className="space-y-2">
-                                    {o.items.map((it) => (
-                                      <li key={it.id} className="flex items-center gap-3 bg-white rounded-lg border border-stone-200 p-2.5">
-                                        <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0">
-                                          {it.imageUrl ? (
-                                            <Image src={it.imageUrl} alt={it.name} fill sizes="48px" className="object-cover" unoptimized />
-                                          ) : null}
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                          <div className="text-sm font-medium text-stone-900 line-clamp-1">{it.name}</div>
-                                          <div className="text-xs text-stone-500">{formatRupiah(it.price)} × {it.quantity}</div>
-                                        </div>
-                                        <div className="text-sm font-semibold text-stone-900 whitespace-nowrap">
-                                          {formatRupiah(it.price * it.quantity)}
-                                        </div>
-                                      </li>
-                                    ))}
-                                  </ul>
-                                </div>
-
-                                {/* Shipping info */}
-                                <div className="space-y-3">
-                                  <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Detail Pengiriman</h4>
-                                  <dl className="bg-white rounded-lg border border-stone-200 p-3 text-sm space-y-2">
-                                    <div>
-                                      <dt className="text-[11px] text-stone-400 uppercase tracking-wider">Order ID</dt>
-                                      <dd className="font-mono text-xs text-stone-900 break-all">{o.id}</dd>
-                                    </div>
-                                    <div>
-                                      <dt className="text-[11px] text-stone-400 uppercase tracking-wider">Penerima</dt>
-                                      <dd className="text-stone-900">{o.shippingName} · {o.shippingPhone}</dd>
-                                    </div>
-                                    <div>
-                                      <dt className="text-[11px] text-stone-400 uppercase tracking-wider">Alamat</dt>
-                                      <dd className="text-stone-700 leading-relaxed">{o.shippingAddress}</dd>
-                                    </div>
-                                    <div>
-                                      <dt className="text-[11px] text-stone-400 uppercase tracking-wider">Kurir</dt>
-                                      <dd className="text-stone-700">
-                                        {o.courier
-                                          ? `${o.courier.toUpperCase()} ${(o.courierService || "").toUpperCase()} · ${formatRupiah(o.shippingCost)}`
-                                          : "—"}
-                                      </dd>
-                                    </div>
-                                    {o.trackingNumber && (
-                                      <div>
-                                        <dt className="text-[11px] text-stone-400 uppercase tracking-wider">No. Resi</dt>
-                                        <dd className="font-mono text-sm font-semibold text-amber-700 break-all">{o.trackingNumber}</dd>
-                                      </div>
-                                    )}
-                                    {o.notes && (
-                                      <div>
-                                        <dt className="text-[11px] text-stone-400 uppercase tracking-wider">Catatan</dt>
-                                        <dd className="text-stone-700">{o.notes}</dd>
-                                      </div>
-                                    )}
-                                  </dl>
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari no. pesanan, nama, HP, email, resi…"
+          aria-label="Cari pesanan"
+          className={`${inputCls} lg:ml-auto lg:max-w-sm`}
+        />
       </div>
+
+      {filtered.length === 0 ? (
+        <EmptyRow>{orders.length === 0 ? "Belum ada pesanan." : "Tidak ada pesanan yang cocok."}</EmptyRow>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+          <div className="hidden items-center gap-4 border-b border-stone-100 bg-mist/60 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500 md:flex dark:border-stone-800 dark:bg-stone-950/40">
+            <input
+              type="checkbox"
+              aria-label="Pilih semua untuk cetak label"
+              checked={allVisibleSelected}
+              onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(filtered.map((o) => o.id)))}
+              className="h-4 w-4 accent-plum"
+            />
+            <span className="w-32">Pesanan</span>
+            <span className="flex-1">Pembeli & isi</span>
+            <span className="w-28 text-right">Total</span>
+            <span className="w-32 text-center">Status</span>
+          </div>
+          <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+            {filtered.map((o) => {
+              const meta = ORDER_STATUS[o.status];
+              const qty = o.items.reduce((a, it) => a + it.quantity, 0);
+              return (
+                <li key={o.id} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-mist/60 dark:hover:bg-stone-800/40">
+                  <input type="checkbox" aria-label={`Pilih pesanan ${orderNumber(o.id)}`} checked={selected.has(o.id)} onChange={() => toggle(o.id)} className="h-4 w-4 flex-shrink-0 accent-plum" />
+                  <button type="button" onClick={() => setOpenId(o.id)} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-left md:flex-nowrap">
+                    <span className="w-32 flex-shrink-0">
+                      <span className="block font-mono text-sm font-semibold">#{orderNumber(o.id)}</span>
+                      <span className="block text-xs text-stone-400">{dateTime(o.createdAt)}</span>
+                    </span>
+                    <span className="min-w-0 flex-1 basis-48">
+                      <span className="flex items-center gap-1.5 text-sm font-medium">
+                        <span className="truncate">{o.shippingName}</span>
+                        {o.isMember && <span className="rounded-full bg-lavender-soft px-1.5 text-[10px] font-bold text-plum dark:bg-stone-800 dark:text-lavender">Member</span>}
+                      </span>
+                      <span className="block truncate text-xs text-stone-500">
+                        {qty} barang · {o.items.map((it) => it.name).join(", ")}
+                      </span>
+                    </span>
+                    <span className="w-28 text-sm font-semibold tabular-nums md:text-right">{rupiah(o.totalAmount)}</span>
+                    <span className="md:w-32 md:text-center">
+                      <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${TONE_BADGE[meta.tone]}`}>{meta.label}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {open && <OrderDrawer key={open.id} order={open} onClose={() => setOpenId(null)} />}
+    </div>
+  );
+}
+
+function OrderDrawer({ order: o, onClose }: { order: AdminOrder; onClose: () => void }) {
+  const [pending, start] = useTransition();
+  const [confirm, setConfirm] = useState<"cancel" | "pickup" | "complete" | null>(null);
+  const [shipOpen, setShipOpen] = useState(false);
+  const [resi, setResi] = useState(o.trackingNumber ?? "");
+  const meta = ORDER_STATUS[o.status];
+  const subtotal = o.items.reduce((a, it) => a + it.price * it.quantity, 0);
+  const canShip = o.status === "PACKED" || o.status === "PAID";
+  const canPickup = canShip && !!o.courier && o.courier !== "flat";
+  const canCancel = o.status === "PENDING" || o.status === "PAID" || o.status === "PACKED";
+
+  const act = (fn: () => Promise<unknown>, success: string) =>
+    start(async () => {
+      try {
+        await fn();
+        toast.success(success);
+        setConfirm(null);
+        setShipOpen(false);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Gagal memproses.");
+      }
+    });
+
+  return (
+    <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Pesanan ${orderNumber(o.id)}`}>
+      <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={onClose} />
+      <aside className="absolute inset-y-0 right-0 flex w-full max-w-lg flex-col bg-mist shadow-2xl dark:bg-stone-950">
+        <header className="flex items-start justify-between gap-3 border-b border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+          <div>
+            <p className="font-mono text-lg font-bold">#{orderNumber(o.id)}</p>
+            <p className="text-xs text-stone-500">Dibuat {dateTime(o.createdAt)}{o.paidAt ? ` · dibayar ${dateTime(o.paidAt)}` : ""}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${TONE_BADGE[meta.tone]}`}>{meta.label}</span>
+            <button type="button" onClick={onClose} className={btn.icon} aria-label="Tutup panel">
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          {/* Aksi utama */}
+          {(canShip || o.status === "SHIPPED") && (
+            <section className="rounded-2xl bg-plum-deep p-4 text-white">
+              {canShip ? (
+                shipOpen ? (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!resi.trim()) return void toast.error("Nomor resi wajib diisi.");
+                      act(() => updateOrderStatusAction(o.id, "SHIPPED", resi), o.shippingEmail ? "Ditandai dikirim. Email resi terkirim ke pembeli." : "Ditandai dikirim.");
+                    }}
+                    className="space-y-3"
+                  >
+                    <label htmlFor="resi" className="block text-sm font-semibold">Nomor resi</label>
+                    <input id="resi" autoFocus value={resi} onChange={(e) => setResi(e.target.value.toUpperCase())} className="w-full rounded-xl bg-white px-3.5 py-2.5 font-mono text-sm font-semibold tracking-wider text-ink" placeholder="JNE1234567890" />
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={pending} className="rounded-full bg-lavender px-5 py-2 text-sm font-semibold text-plum-deep hover:bg-white disabled:opacity-50">
+                        {pending ? "Menyimpan…" : "Simpan & tandai dikirim"}
+                      </button>
+                      <button type="button" onClick={() => setShipOpen(false)} className="rounded-full px-4 py-2 text-sm font-semibold text-white/80 hover:text-white">Batal</button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold">Siap dikirim</p>
+                    <p className="mt-0.5 text-xs text-white/70">
+                      {o.courier ? `${o.courier.toUpperCase()} ${o.courierService?.toUpperCase() ?? ""}` : "Kurir belum dipilih"} · ongkir {rupiah(o.shippingCost)}
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {canPickup &&
+                        (confirm === "pickup" ? (
+                          <button type="button" disabled={pending} onClick={() => act(async () => {
+                            const r = await pickupBiteshipAction(o.id);
+                            if (!r.success) throw new Error(r.error || "Gagal memanggil kurir.");
+                          }, o.shippingEmail ? "Kurir dipanggil, resi dibuat & dikirim ke pembeli." : "Kurir dipanggil, resi dibuat.")} className="rounded-full bg-lavender px-4 py-2 text-sm font-semibold text-plum-deep disabled:opacity-50">
+                            {pending ? "Memanggil…" : "Ya, panggil kurir"}
+                          </button>
+                        ) : (
+                          <button type="button" onClick={() => setConfirm("pickup")} className="rounded-full bg-lavender px-4 py-2 text-sm font-semibold text-plum-deep hover:bg-white">
+                            Panggil kurir (Biteship)
+                          </button>
+                        ))}
+                      <button type="button" onClick={() => setShipOpen(true)} className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold hover:border-white">
+                        Input resi manual
+                      </button>
+                      <a href={`/cetak-label?ids=${o.id}`} target="_blank" className="rounded-full border border-white/40 px-4 py-2 text-sm font-semibold hover:border-white">
+                        Cetak label
+                      </a>
+                    </div>
+                  </>
+                )
+              ) : (
+                <>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-lavender">Resi</p>
+                  <p className="mt-1 font-mono text-lg font-bold tracking-wider">{o.trackingNumber}</p>
+                  <p className="text-xs text-white/70">{o.courier?.toUpperCase()} {o.courierService?.toUpperCase()}{o.shippedAt ? ` · dikirim ${dateTime(o.shippedAt)}` : ""}</p>
+                  <div className="mt-3">
+                    {confirm === "complete" ? (
+                      <button type="button" disabled={pending} onClick={() => act(() => updateOrderStatusAction(o.id, "COMPLETED"), "Pesanan selesai.")} className="rounded-full bg-lavender px-4 py-2 text-sm font-semibold text-plum-deep disabled:opacity-50">
+                        {pending ? "…" : "Ya, paket sudah sampai"}
+                      </button>
+                    ) : (
+                      <button type="button" onClick={() => setConfirm("complete")} className="rounded-full bg-lavender px-4 py-2 text-sm font-semibold text-plum-deep hover:bg-white">
+                        Tandai selesai
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          <section className="rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+            <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+              {o.items.map((it) => (
+                <li key={it.id} className="flex items-center gap-3 p-3">
+                  <span className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft dark:bg-stone-800">
+                    {it.imageUrl && <Image src={it.imageUrl} alt="" fill sizes="48px" className="object-cover" unoptimized />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{it.name}</span>
+                    <span className="text-xs text-stone-500">{rupiah(it.price)} × {it.quantity}</span>
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums">{rupiah(it.price * it.quantity)}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="space-y-1.5 border-t border-stone-100 p-3 text-sm dark:border-stone-800">
+              <div className="flex justify-between"><dt className="text-stone-500">Subtotal</dt><dd className="tabular-nums">{rupiah(subtotal)}</dd></div>
+              {o.discountAmount > 0 && <div className="flex justify-between"><dt className="text-stone-500">Voucher {o.voucherCode}</dt><dd className="tabular-nums">−{rupiah(o.discountAmount)}</dd></div>}
+              <div className="flex justify-between"><dt className="text-stone-500">Ongkir</dt><dd className="tabular-nums">{rupiah(o.shippingCost)}</dd></div>
+              <div className="flex justify-between font-semibold"><dt>Total</dt><dd className="tabular-nums">{rupiah(o.totalAmount)}</dd></div>
+            </dl>
+          </section>
+
+          <section className="space-y-2 rounded-2xl border border-stone-200/80 bg-white p-4 text-sm dark:border-stone-800 dark:bg-stone-900">
+            <p className="font-semibold">{o.shippingName}</p>
+            <p className="text-stone-500">{o.shippingPhone}{o.shippingEmail ? ` · ${o.shippingEmail}` : ""}</p>
+            <p className="leading-relaxed text-stone-600 dark:text-stone-300">{o.shippingAddress}</p>
+            {o.notes && <p className="rounded-xl bg-mist px-3 py-2 text-stone-600 dark:bg-stone-800 dark:text-stone-300">Catatan: {o.notes}</p>}
+            <div className="flex flex-wrap gap-2 pt-2">
+              <a href={`https://wa.me/${waNumber(o.shippingPhone)}?text=${encodeURIComponent(`Halo ${o.shippingName.split(" ")[0]}, ini admin Cleanova soal pesanan #${orderNumber(o.id)}.`)}`} target="_blank" rel="noopener noreferrer" className={btn.secondary}>
+                WhatsApp pembeli
+              </a>
+              <a href={o.customerUrl} target="_blank" className={btn.ghost}>Halaman pembeli ↗</a>
+            </div>
+          </section>
+
+          {canCancel && (
+            <section className="rounded-2xl border border-rose-200/70 p-4 text-sm dark:border-rose-900/40">
+              {confirm === "cancel" ? (
+                <div className="space-y-3">
+                  <p className="text-rose-700 dark:text-rose-300">
+                    {o.status === "PENDING"
+                      ? "Batalkan pesanan yang belum dibayar ini?"
+                      : "Pesanan ini sudah dibayar. Stok akan dikembalikan, tapi refund dana harus dilakukan manual di dashboard Midtrans."}
+                  </p>
+                  <div className="flex gap-2">
+                    <button type="button" disabled={pending} onClick={() => act(() => updateOrderStatusAction(o.id, "CANCELLED"), "Pesanan dibatalkan.")} className={btn.danger}>
+                      {pending ? "…" : "Ya, batalkan"}
+                    </button>
+                    <button type="button" onClick={() => setConfirm(null)} className={btn.ghost}>Tidak</button>
+                  </div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setConfirm("cancel")} className="font-semibold text-rose-600 hover:underline">
+                  Batalkan pesanan
+                </button>
+              )}
+            </section>
+          )}
+
+          <p className="break-all text-center font-mono text-[11px] text-stone-400">ID: {o.id}</p>
+        </div>
+      </aside>
     </div>
   );
 }

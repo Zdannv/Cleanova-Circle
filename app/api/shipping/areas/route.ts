@@ -22,9 +22,9 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({ success: true, areas: result.areas });
-  } catch (err: any) {
-    // eslint-disable-next-line no-console
-    console.error("[api/shipping/areas] error:", err?.message || err);
+  } catch (err) {
+     
+    console.error("[api/shipping/areas] error:", err instanceof Error ? err.message : err);
     return NextResponse.json({ success: false, areas: [], error: "Internal error" });
   }
 }

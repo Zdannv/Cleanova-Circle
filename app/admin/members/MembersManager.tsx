@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { createUserAction, deleteUserAction, setUserRoleAction, type ActionResult } from "../actions";
+import { createPasswordLinkAction, createUserAction, deleteUserAction, setUserRoleAction, type ActionResult } from "../actions";
 import { AdminPageHeader, Badge, EmptyRow, Field, StatCard, btn, inputCls } from "../ui";
 
 type Member = {
@@ -32,6 +32,16 @@ export default function MembersManager({ users, currentUserId }: { users: Member
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<"" | "USER" | "ADMIN">("");
   const [open, setOpen] = useState(false);
+  const [resetFor, setResetFor] = useState<Member | null>(null);
+  const [resetLink, setResetLink] = useState<{ url: string; emailed: boolean } | null>(null);
+
+  const makeLink = (u: Member, sendEmail: boolean) =>
+    startTransition(async () => {
+      const res = await createPasswordLinkAction(u.id, sendEmail).catch(() => ({ ok: false as const, error: "Gagal membuat link." }));
+      if (!res.ok) return void toast.error(res.error);
+      setResetLink({ url: res.url, emailed: res.emailed });
+      if (sendEmail) toast[res.emailed ? "success" : "error"](res.emailed ? `Link dikirim ke ${u.email}.` : "Email gagal terkirim — salin link dan kirim lewat WA.");
+    });
 
   const q = query.trim().toLowerCase();
   const filtered = users.filter(
@@ -128,6 +138,17 @@ export default function MembersManager({ users, currentUserId }: { users: Member
                         <div className="flex justify-end gap-1">
                           <button
                             type="button"
+                            disabled={isPending}
+                            className={btn.ghost}
+                            onClick={() => {
+                              setResetLink(null);
+                              setResetFor(u);
+                            }}
+                          >
+                            Reset password
+                          </button>
+                          <button
+                            type="button"
                             disabled={isSelf || isPending}
                             className={btn.ghost}
                             title={isSelf ? "Tidak bisa mengubah role sendiri" : undefined}
@@ -175,8 +196,8 @@ export default function MembersManager({ users, currentUserId }: { users: Member
               <Field label="Nama" htmlFor="m-name"><input id="m-name" name="name" required className={inputCls} /></Field>
               <Field label="Email" htmlFor="m-email"><input id="m-email" name="email" type="email" className={inputCls} placeholder="nama@email.com" /></Field>
               <Field label="Nomor telepon" htmlFor="m-phone" hint="Isi email atau nomor telepon (keduanya bisa dipakai untuk login)."><input id="m-phone" name="phone" inputMode="tel" className={inputCls} placeholder="08…" /></Field>
-              <Field label="Password" htmlFor="m-pass" hint="Minimal 6 karakter. Disimpan terenkripsi; dikirim ke email member jika email diisi.">
-                <input id="m-pass" name="password" type="text" minLength={6} required className={inputCls} autoComplete="new-password" />
+              <Field label="Password awal (opsional)" htmlFor="m-pass" hint="Kosongkan bila email diisi — member akan menerima link untuk membuat password sendiri. Password tidak pernah dikirim lewat email.">
+                <input id="m-pass" name="password" type="text" minLength={6} className={inputCls} autoComplete="new-password" />
               </Field>
               <Field label="Role" htmlFor="m-role">
                 <select id="m-role" name="role" defaultValue="USER" className={inputCls}>
@@ -190,6 +211,57 @@ export default function MembersManager({ users, currentUserId }: { users: Member
               <button type="submit" disabled={isPending} className={btn.primary}>{isPending ? "Membuat…" : "Buat akun"}</button>
             </div>
           </form>
+        </div>
+      )}
+      {resetFor && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Reset password member">
+          <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={() => setResetFor(null)} />
+          <div className="relative w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl animate-rise [animation-duration:300ms] sm:rounded-3xl dark:bg-stone-900">
+            <h2 className="text-lg font-semibold">Reset password {resetFor.name}</h2>
+            <p className="mt-1 text-sm text-stone-500">
+              Buat link sekali pakai (berlaku 3 hari) supaya member membuat password baru sendiri. Password lama tetap berlaku sampai link dipakai.
+            </p>
+            {resetLink ? (
+              <div className="mt-5 space-y-3">
+                <input readOnly value={resetLink.url} onFocus={(e) => e.currentTarget.select()} className={`${inputCls} font-mono text-xs`} aria-label="Link reset password" />
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className={btn.primary}
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(resetLink.url).catch(() => {});
+                      toast.success("Link disalin.");
+                    }}
+                  >
+                    Salin link
+                  </button>
+                  {resetFor.phone && (
+                    <a
+                      className={btn.secondary}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      href={`https://wa.me/${resetFor.phone.replace(/\D/g, "").replace(/^0/, "62")}?text=${encodeURIComponent(`Halo ${resetFor.name.split(" ")[0]}, ini link untuk membuat password baru akun Cleanova Circle (berlaku 3 hari): ${resetLink.url}`)}`}
+                    >
+                      Kirim via WhatsApp
+                    </a>
+                  )}
+                </div>
+                {resetLink.emailed && <p className="text-xs text-emerald-600">Link juga sudah dikirim ke {resetFor.email}.</p>}
+              </div>
+            ) : (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {resetFor.email && (
+                  <button type="button" className={btn.primary} disabled={isPending} onClick={() => makeLink(resetFor, true)}>
+                    Kirim link ke email
+                  </button>
+                )}
+                <button type="button" className={resetFor.email ? btn.secondary : btn.primary} disabled={isPending} onClick={() => makeLink(resetFor, false)}>
+                  Buat link saja
+                </button>
+              </div>
+            )}
+            <button type="button" onClick={() => setResetFor(null)} className={`${btn.ghost} mt-4`}>Tutup</button>
+          </div>
         </div>
       )}
     </>

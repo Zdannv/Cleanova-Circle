@@ -123,9 +123,9 @@ export type CardArticle = {
   createdAt: Date;
 };
 
-export function ArticleCard({ article, large = false }: { article: CardArticle; large?: boolean }) {
+export function ArticleCard({ article, large = false, href }: { article: CardArticle; large?: boolean; href?: string }) {
   return (
-    <Link href={`/dashboard/articles/${article.slug}`} className="group block">
+    <Link href={href ?? `/dashboard/articles/${article.slug}`} className="group block">
       <div className={`relative overflow-hidden rounded-2xl bg-lavender-soft dark:bg-stone-800 ${large ? "aspect-[4/3] sm:aspect-[16/10]" : "aspect-[4/3]"}`}>
         {article.coverImage && (
           <Image

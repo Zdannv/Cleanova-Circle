@@ -1,8 +1,9 @@
 import nodemailer from "nodemailer";
+import { orderUrl, siteUrl } from "./sign";
 
 /**
- * Utility email terpusat untuk Cleanova Shop (Nodemailer + Gmail SMTP).
- * Reusable di webhook Midtrans maupun server action admin.
+ * Utility email terpusat (Nodemailer + Gmail SMTP): transaksi shop, akun, dan broadcast.
+ * Semua template memakai satu tata letak bergaya brand (plum/lavender).
  */
 
 let cachedTransporter: nodemailer.Transporter | null = null;
@@ -22,6 +23,9 @@ function getTransporter(): nodemailer.Transporter {
 const formatRupiah = (n: number) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 
+export const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
 type SendResult = { success: boolean; messageId?: string; error?: unknown };
 
 /**
@@ -35,12 +39,10 @@ export async function sendMail(
   opts: { fromName?: string; headers?: Record<string, string> } = {}
 ): Promise<SendResult> {
   if (!to) {
-    // eslint-disable-next-line no-console
     console.warn("[mail] dilewati: alamat email kosong.");
     return { success: false, error: "no recipient" };
   }
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    // eslint-disable-next-line no-console
     console.warn("[mail] dilewati: SMTP_USER/SMTP_PASS belum diset.");
     return { success: false, error: "smtp not configured" };
   }
@@ -55,156 +57,190 @@ export async function sendMail(
     });
     return { success: true, messageId: info.messageId };
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error("[mail] gagal mengirim:", error);
     return { success: false, error };
   }
 }
 
-/* ----------------------- Templates ----------------------- */
+/* ----------------------- Tata letak ----------------------- */
 
-function baseLayout(title: string, bodyHtml: string): string {
+const button = (href: string, label: string) =>
+  `<a href="${href}" style="display:inline-block;background:#16131f;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:14px 26px;border-radius:999px;">${label}</a>`;
+
+/** Kerangka email brand. `bodyHtml` sudah harus aman (input pengguna di-escape oleh pemanggil). */
+export function brandEmail(opts: {
+  brand?: "Shop" | "Circle";
+  eyebrow: string;
+  title: string;
+  bodyHtml: string;
+  cta?: { href: string; label: string };
+  footerHtml?: string;
+}): string {
   return `
-  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333; background-color: #fafaf9; border-radius: 12px; overflow: hidden; border: 1px solid #e5e5e5;">
-    <div style="background-color: #0c0a09; padding: 28px; text-align: center; border-bottom: 4px solid #d97706;">
-      <h1 style="color: #fff; margin: 0; font-size: 22px; font-weight: 300;">Cleanova <i style="color: #f59e0b; font-weight: 500;">Shop</i></h1>
-    </div>
-    <div style="padding: 30px; background-color: #ffffff;">
-      <h2 style="font-size: 18px; color: #1c1917; margin-top: 0;">${title}</h2>
-      ${bodyHtml}
-    </div>
-    <div style="background-color: #f5f5f4; padding: 18px; text-align: center; border-top: 1px solid #e7e5e4;">
-      <p style="font-size: 12px; color: #78716c; margin: 0;">&copy; ${new Date().getFullYear()} Cleanova Circle. Hak Cipta Dilindungi.</p>
+  <div style="background:#f6f5fb;padding:24px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
+    <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e9e7f8;">
+      <div style="background:#2a1748;padding:28px 32px;">
+        <div style="color:#ffffff;font-size:15px;font-weight:700;letter-spacing:0.28em;">CLEANOVA <span style="font-family:Georgia,serif;font-style:italic;font-weight:400;letter-spacing:0;color:#c9c6ee;">${opts.brand ?? "Shop"}</span></div>
+      </div>
+      <div style="padding:32px;color:#4b4860;font-size:15px;line-height:1.6;">
+        <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:#6e58b0;">${opts.eyebrow}</p>
+        <h1 style="margin:10px 0 0;font-size:24px;line-height:1.3;color:#16131f;">${opts.title}</h1>
+        ${opts.bodyHtml}
+        ${opts.cta ? `<div style="margin-top:28px;">${button(opts.cta.href, opts.cta.label)}</div>` : ""}
+      </div>
+      <div style="padding:20px 32px;background:#f6f5fb;font-size:12px;line-height:1.6;color:#8a879c;">
+        ${opts.footerHtml ?? `Butuh bantuan? Balas email ini atau hubungi kami lewat <a href="${siteUrl()}/kontak" style="color:#6e58b0;">halaman kontak</a>.`}
+        <br />&copy; ${new Date().getFullYear()} Cleanova
+      </div>
     </div>
   </div>`;
 }
 
-export type InvoiceItem = {
-  name: string;
-  price: number;
-  quantity: number;
-};
+const panel = (label: string, valueHtml: string) => `
+  <div style="background:#f6f5fb;border-radius:14px;padding:14px 16px;margin-top:16px;">
+    <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#6e58b0;">${label}</div>
+    <div style="margin-top:6px;font-size:14px;color:#16131f;line-height:1.5;">${valueHtml}</div>
+  </div>`;
+
+/* ----------------------- Shop ----------------------- */
+
+export type InvoiceItem = { name: string; price: number; quantity: number };
 
 export type InvoiceData = {
   orderId: string;
   customerName: string;
   items: InvoiceItem[];
   totalAmount: number;
+  shippingCost?: number;
+  discountAmount?: number;
+  voucherCode?: string | null;
   shippingAddress?: string;
 };
 
-/**
- * Email invoice — dikirim saat pembayaran lunas (PAID).
- */
+const shortId = (id: string) => id.slice(-8).toUpperCase();
+
+/** Email invoice — dikirim saat pembayaran lunas. */
 export async function sendInvoiceEmail(to: string, data: InvoiceData): Promise<SendResult> {
-  const rows = data.items
+  const row = (label: string, value: string, strong = false) => `
+    <tr>
+      <td style="padding:8px 0;font-size:14px;color:${strong ? "#16131f" : "#6b6880"};${strong ? "font-weight:700;" : ""}">${label}</td>
+      <td style="padding:8px 0;font-size:14px;text-align:right;color:#16131f;${strong ? "font-weight:700;font-size:16px;" : ""}">${value}</td>
+    </tr>`;
+
+  const items = data.items
     .map(
       (it) => `
       <tr>
-        <td style="padding: 10px 8px; border-bottom: 1px solid #f0efed; font-size: 14px;">${it.name}</td>
-        <td style="padding: 10px 8px; border-bottom: 1px solid #f0efed; font-size: 14px; text-align: center;">${it.quantity}</td>
-        <td style="padding: 10px 8px; border-bottom: 1px solid #f0efed; font-size: 14px; text-align: right;">${formatRupiah(it.price)}</td>
-        <td style="padding: 10px 8px; border-bottom: 1px solid #f0efed; font-size: 14px; text-align: right; font-weight: 600;">${formatRupiah(it.price * it.quantity)}</td>
+        <td style="padding:12px 0;border-bottom:1px solid #ecebf5;font-size:14px;color:#16131f;">${esc(it.name)} <span style="color:#8a879c;">× ${it.quantity}</span></td>
+        <td style="padding:12px 0;border-bottom:1px solid #ecebf5;font-size:14px;text-align:right;color:#16131f;white-space:nowrap;">${formatRupiah(it.price * it.quantity)}</td>
       </tr>`
     )
     .join("");
+  const subtotal = data.items.reduce((a, it) => a + it.price * it.quantity, 0);
 
-  const body = `
-    <p style="font-size: 15px;">Halo <strong>${data.customerName}</strong>,</p>
-    <p style="font-size: 15px; line-height: 1.6; color: #444;">
-      Pembayaran Anda telah <strong style="color:#16a34a;">berhasil kami terima</strong>. Berikut rincian pesanan Anda:
-    </p>
-    <p style="font-size: 12px; color: #78716c; margin: 4px 0 16px;">Order ID: <span style="font-family: monospace;">${data.orderId}</span></p>
-
-    <table style="width: 100%; border-collapse: collapse; margin: 12px 0;">
-      <thead>
-        <tr style="background-color: #fafaf9;">
-          <th style="padding: 10px 8px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #78716c; border-bottom: 2px solid #e7e5e4;">Produk</th>
-          <th style="padding: 10px 8px; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #78716c; border-bottom: 2px solid #e7e5e4;">Qty</th>
-          <th style="padding: 10px 8px; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #78716c; border-bottom: 2px solid #e7e5e4;">Harga</th>
-          <th style="padding: 10px 8px; text-align: right; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #78716c; border-bottom: 2px solid #e7e5e4;">Subtotal</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-      <tfoot>
-        <tr>
-          <td colspan="3" style="padding: 14px 8px; text-align: right; font-size: 15px; font-weight: 700;">Total Belanja</td>
-          <td style="padding: 14px 8px; text-align: right; font-size: 16px; font-weight: 700; color: #d97706;">${formatRupiah(data.totalAmount)}</td>
-        </tr>
-      </tfoot>
+  const bodyHtml = `
+    <p style="margin:12px 0 0;">Halo <strong>${esc(data.customerName)}</strong>, pembayaranmu sudah kami terima. Pesanan langsung masuk tahap <strong>dikemas</strong>.</p>
+    <table role="presentation" style="width:100%;border-collapse:collapse;margin-top:20px;">${items}</table>
+    <table role="presentation" style="width:100%;border-collapse:collapse;margin-top:8px;">
+      ${row("Subtotal", formatRupiah(subtotal))}
+      ${data.discountAmount ? row(`Voucher${data.voucherCode ? ` ${esc(data.voucherCode)}` : ""}`, `−${formatRupiah(data.discountAmount)}`) : ""}
+      ${data.shippingCost ? row("Ongkir", formatRupiah(data.shippingCost)) : ""}
+      ${row("Total dibayar", formatRupiah(data.totalAmount), true)}
     </table>
+    ${data.shippingAddress ? panel("Dikirim ke", esc(data.shippingAddress)) : ""}
+    ${panel("Nomor pesanan", `<span style="font-family:monospace;">#${shortId(data.orderId)}</span>`)}`;
 
-    ${
-      data.shippingAddress
-        ? `<div style="background-color:#fff7ed; border:1px solid #fed7aa; padding:14px 16px; border-radius:8px; margin-top:18px;">
-            <p style="margin:0; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#9a3412; font-weight:700;">Alamat Pengiriman</p>
-            <p style="margin:6px 0 0; font-size:14px; color:#444; line-height:1.5;">${data.shippingAddress}</p>
-          </div>`
-        : ""
-    }
-
-    <p style="font-size: 14px; line-height: 1.6; color: #444; margin-top: 20px;">
-      Pesanan Anda otomatis masuk tahap <strong>Dikemas 📦</strong>. Kami akan segera memprosesnya. Anda akan menerima update via email setiap kali status pesanan berubah.
-    </p>
-  `;
-
-  return sendMail(to, `Invoice Pesanan #${data.orderId.slice(0, 8)} — Cleanova Shop`, baseLayout("Pembayaran Berhasil", body));
+  return sendMail(
+    to,
+    `Pembayaran diterima — pesanan #${shortId(data.orderId)}`,
+    brandEmail({ eyebrow: "Invoice", title: "Terima kasih, pesananmu sedang kami siapkan.", bodyHtml, cta: { href: orderUrl(data.orderId), label: "Lihat status pesanan" } })
+  );
 }
 
 type StatusKind = "PACKED" | "SHIPPED" | "COMPLETED";
 
-const STATUS_TEMPLATES: Record<StatusKind, { subject: string; title: string; message: string; emoji: string }> = {
+const STATUS_TEMPLATES: Record<StatusKind, { subject: string; eyebrow: string; title: string; message: string }> = {
   PACKED: {
-    subject: "Pesanan Anda Sedang Dikemas",
-    title: "Pesanan Sedang Dikemas 📦",
-    message: "Kabar baik! Pesanan Anda sedang kami kemas dengan hati-hati dan akan segera kami kirimkan.",
-    emoji: "📦",
+    subject: "Pesananmu sedang dikemas",
+    eyebrow: "Dikemas",
+    title: "Pesananmu sedang dikemas.",
+    message: "Kami sedang menyiapkan pesananmu dengan hati-hati. Nomor resi akan kami kirim begitu paket diserahkan ke kurir.",
   },
   SHIPPED: {
-    subject: "Pesanan Anda Sedang Dalam Perjalanan",
-    title: "Pesanan Dalam Perjalanan 🚚",
-    message: "Pesanan Anda telah kami serahkan ke kurir dan sedang dalam perjalanan menuju alamat Anda.",
-    emoji: "🚚",
+    subject: "Pesananmu dalam perjalanan",
+    eyebrow: "Dikirim",
+    title: "Paketmu sudah dalam perjalanan.",
+    message: "Pesanan sudah kami serahkan ke kurir. Lacak perjalanannya dengan nomor resi di bawah.",
   },
   COMPLETED: {
-    subject: "Pesanan Telah Sampai — Terima Kasih!",
-    title: "Pesanan Selesai ✅",
-    message: "Pesanan Anda telah sampai di tujuan. Terima kasih telah berbelanja di Cleanova Shop. Semoga Anda puas dengan produk kami!",
-    emoji: "✅",
+    subject: "Pesananmu sudah sampai",
+    eyebrow: "Selesai",
+    title: "Pesananmu sudah sampai. Selamat merawat!",
+    message: "Terima kasih sudah berbelanja di Cleanova. Ada kendala dengan paketmu? Lihat kebijakan pengembalian atau hubungi kami.",
   },
 };
 
-/**
- * Email update status fulfillment (PACKED / SHIPPED / COMPLETED).
- */
+/** Email update status fulfillment (PACKED / SHIPPED / COMPLETED). */
 export async function sendOrderStatusEmail(
   to: string,
   status: StatusKind,
-  opts: { orderId: string; customerName: string; trackingNumber?: string | null }
+  opts: { orderId: string; customerName: string; trackingNumber?: string | null; courier?: string | null }
 ): Promise<SendResult> {
   const tpl = STATUS_TEMPLATES[status];
-
-  // Khusus SHIPPED: tampilkan nomor resi kalau tersedia.
-  const trackingBlock =
+  const tracking =
     status === "SHIPPED" && opts.trackingNumber
-      ? `<div style="background-color:#eff6ff; border:1px solid #bfdbfe; padding:14px 16px; border-radius:8px; margin:18px 0;">
-          <p style="margin:0; font-size:12px; text-transform:uppercase; letter-spacing:0.5px; color:#1e40af; font-weight:700;">Nomor Resi Anda</p>
-          <p style="margin:6px 0 0; font-size:18px; font-family: monospace; font-weight:700; color:#1e3a8a; letter-spacing:1px;">${opts.trackingNumber}</p>
-          <p style="margin:6px 0 0; font-size:12px; color:#3b82f6;">Gunakan nomor resi ini untuk melacak paket Anda di situs kurir.</p>
-        </div>`
+      ? panel(
+          `Nomor resi${opts.courier ? ` · ${esc(opts.courier.toUpperCase())}` : ""}`,
+          `<span style="font-family:monospace;font-size:18px;font-weight:700;letter-spacing:1px;">${esc(opts.trackingNumber)}</span>`
+        )
       : "";
 
-  const body = `
-    <p style="font-size: 15px;">Halo <strong>${opts.customerName}</strong>,</p>
-    <p style="font-size: 15px; line-height: 1.6; color: #444;">${tpl.message}</p>
-    ${trackingBlock}
-    <div style="background-color:#fafaf9; border:1px solid #e7e5e4; padding:14px 16px; border-radius:8px; margin:18px 0;">
-      <p style="margin:0; font-size:13px; color:#78716c;">Order ID</p>
-      <p style="margin:4px 0 0; font-size:14px; font-family: monospace; color:#1c1917;">${opts.orderId}</p>
-    </div>
-    <p style="font-size: 13px; color: #78716c; line-height: 1.6;">
-      Butuh bantuan? Balas email ini dan tim kami akan membantu Anda.
-    </p>
-  `;
-  return sendMail(to, `${tpl.subject} — Cleanova Shop`, baseLayout(tpl.title, body));
+  const bodyHtml = `
+    <p style="margin:12px 0 0;">Halo <strong>${esc(opts.customerName)}</strong>, ${tpl.message}</p>
+    ${tracking}
+    ${panel("Nomor pesanan", `<span style="font-family:monospace;">#${shortId(opts.orderId)}</span>`)}`;
+
+  return sendMail(
+    to,
+    `${tpl.subject} — #${shortId(opts.orderId)}`,
+    brandEmail({ eyebrow: tpl.eyebrow, title: tpl.title, bodyHtml, cta: { href: orderUrl(opts.orderId), label: "Lihat status pesanan" } })
+  );
+}
+
+/* ----------------------- Akun ----------------------- */
+
+/** Link atur/ganti password. `welcome` = akun baru dibuatkan admin. */
+export async function sendPasswordLinkEmail(to: string, opts: { name: string; url: string; welcome?: boolean; validFor: string }) {
+  const first = esc(opts.name.split(" ")[0] || "Kak");
+  const bodyHtml = opts.welcome
+    ? `<p style="margin:12px 0 0;">Halo ${first}, tim Cleanova sudah membuatkan akun Cleanova Circle untukmu. Atur password-mu lewat tombol di bawah, lalu masuk dengan email ini.</p>
+       <p style="margin:12px 0 0;font-size:13px;color:#8a879c;">Link berlaku ${opts.validFor} dan hanya bisa dipakai sekali.</p>`
+    : `<p style="margin:12px 0 0;">Halo ${first}, kami menerima permintaan untuk mengatur ulang password akun Cleanova Circle-mu.</p>
+       <p style="margin:12px 0 0;font-size:13px;color:#8a879c;">Link berlaku ${opts.validFor} dan hanya bisa dipakai sekali. Kalau kamu tidak meminta ini, abaikan saja email ini — password-mu tidak berubah.</p>`;
+
+  return sendMail(
+    to,
+    opts.welcome ? "Akun Cleanova Circle-mu sudah siap" : "Atur ulang password Cleanova Circle",
+    brandEmail({
+      brand: "Circle",
+      eyebrow: opts.welcome ? "Selamat datang" : "Keamanan akun",
+      title: opts.welcome ? "Akunmu sudah dibuat." : "Atur ulang password.",
+      bodyHtml,
+      cta: { href: opts.url, label: opts.welcome ? "Atur password" : "Buat password baru" },
+    }),
+    { fromName: "Cleanova Circle" }
+  );
+}
+
+/* ----------------------- Broadcast ----------------------- */
+
+/** Bungkus isi broadcast admin dengan kerangka brand + link berhenti langganan. */
+export function promoEmail(subject: string, htmlBody: string, unsubscribeUrl: string): string {
+  return brandEmail({
+    brand: "Circle",
+    eyebrow: "Kabar Cleanova",
+    title: esc(subject),
+    bodyHtml: `<div style="margin-top:16px;">${htmlBody}</div>`,
+    footerHtml: `Kamu menerima email ini karena setuju menerima promo dari Cleanova. <a href="${unsubscribeUrl}" style="color:#6e58b0;">Berhenti berlangganan</a>.`,
+  });
 }

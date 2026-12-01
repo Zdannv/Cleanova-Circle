@@ -40,8 +40,8 @@ export default function MarketingClient({
         } else {
           toast.error(res.message || "Gagal mengirim broadcast.", { id: toastId });
         }
-      } catch (err: any) {
-        toast.error(err.message || "Terjadi kesalahan sistem saat mengirim broadcast.", { id: toastId });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Terjadi kesalahan sistem saat mengirim broadcast.", { id: toastId });
       }
     });
   };
@@ -56,7 +56,7 @@ export default function MarketingClient({
           <div className="space-y-1">
             <h2 className="text-lg font-semibold text-amber-800 dark:text-amber-400">Siap Menjangkau Audiens Anda?</h2>
             <p className="text-sm text-stone-600 dark:text-stone-400 font-light">
-              Kirim kampanye email ke seluruh pelanggan yang menyetujui menerima materi promosi.
+              Kirim kampanye email ke seluruh pelanggan yang menyetujui menerima materi promosi. Header brand dan link berhenti berlangganan ditambahkan otomatis; email dikirim bertahap.
             </p>
           </div>
           <div className="bg-white dark:bg-stone-900 border border-amber-500/30 rounded-xl px-5 py-3 text-center sm:text-right shrink-0 shadow-sm shadow-amber-500/5">

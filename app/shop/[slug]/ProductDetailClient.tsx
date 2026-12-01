@@ -9,7 +9,7 @@ import { useCart } from "../CartContext";
 import ProductCard, { Stars } from "../components/ProductCard";
 import { discountPercent, formatRupiah, formatSold, type ShopProduct } from "../../../lib/shop";
 
-export default function ProductDetailClient({ product, related }: { product: ShopProduct; related: ShopProduct[] }) {
+export default function ProductDetailClient({ product, related, perk = null, children }: { product: ShopProduct; related: ShopProduct[]; perk?: { kind: "mine" | "guest"; text: string } | null; children?: React.ReactNode }) {
   const router = useRouter();
   const { add, items } = useCart();
   const images = [product.imageUrl, ...product.gallery].filter(Boolean);
@@ -88,6 +88,19 @@ export default function ProductDetailClient({ product, related }: { product: Sho
                 </>
               )}
             </div>
+            {perk && (
+              <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-plum/10 pt-3 text-sm text-plum dark:border-white/10 dark:text-lavender">
+                <svg className="h-4 w-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" /></svg>
+                {perk.kind === "mine" ? (
+                  <span><b>{perk.text}</b> — terpasang otomatis di keranjang.</span>
+                ) : (
+                  <span>
+                    Member Cleanova Circle: <b>{perk.text}</b>.{" "}
+                    <Link href={`/register?callbackUrl=/shop/${product.slug}`} className="font-semibold underline underline-offset-4">Daftar gratis</Link>
+                  </span>
+                )}
+              </p>
+            )}
           </div>
 
           {product.highlights.length > 0 && (
@@ -156,6 +169,8 @@ export default function ProductDetailClient({ product, related }: { product: Sho
           </section>
         </div>
       </div>
+
+      {children}
 
       {related.length > 0 && (
         <section className="mt-20">

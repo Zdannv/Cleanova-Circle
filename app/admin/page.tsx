@@ -1,6 +1,7 @@
 import Link from "next/link";
 import prisma from "../../lib/prisma";
 import { AdminPageHeader, Badge, Card, StatCard, btn } from "./ui";
+import TrendChart, { type TrendPoint } from "./TrendChart";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,36 @@ export default async function AdminOverviewPage() {
     prisma.glowPost.count({ where: { status: "APPROVED" } }),
   ]);
 
+  // Tren 8 minggu.
+  const WEEKS = 8;
+  const DAY = 24 * 60 * 60 * 1000;
+  // eslint-disable-next-line react-hooks/purity -- dihitung sekali per request di server
+  const now = Date.now();
+  // Blok 7 hari kalender WIB; blok terakhir berakhir di akhir hari ini.
+  const TZ = 7 * 60 * 60 * 1000;
+  const endOfToday = Math.floor((now + TZ) / DAY) * DAY - TZ + DAY;
+  const since = new Date(endOfToday - WEEKS * 7 * DAY);
+  const [paidOrders, newMembers, lowStock] = await Promise.all([
+    prisma.order.findMany({
+      where: { status: { in: ["PAID", "PACKED", "SHIPPED", "COMPLETED"] }, createdAt: { gte: since } },
+      select: { totalAmount: true, createdAt: true, paidAt: true },
+    }),
+    prisma.user.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true } }),
+    prisma.product.findMany({ where: { isActive: true, stock: { lte: 5 } }, orderBy: { stock: "asc" }, select: { id: true, name: true, stock: true } }),
+  ]);
+  const short = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+  const buckets = (dates: { at: Date; value: number }[]): TrendPoint[] =>
+    Array.from({ length: WEEKS }, (_, i) => {
+      const start = endOfToday - (WEEKS - i) * 7 * DAY;
+      const end = start + 7 * DAY;
+      const value = dates.filter((d) => d.at.getTime() >= start && d.at.getTime() < end).reduce((a, d) => a + d.value, 0);
+      return { label: short.format(new Date(start)), range: `${short.format(new Date(start))} – ${short.format(new Date(end - DAY))}`, value };
+    });
+  const salesTrend = buckets(paidOrders.map((o) => ({ at: o.paidAt ?? o.createdAt, value: o.totalAmount })));
+  const memberTrend = buckets(newMembers.map((u) => ({ at: u.createdAt, value: 1 })));
+  const sales8w = salesTrend.reduce((a, b) => a + b.value, 0);
+  const members8w = memberTrend.reduce((a, b) => a + b.value, 0);
+
   const quick = [
     { label: "Tambah video", href: "/admin/videos?new=1", text: "Upload MP4 atau link YouTube" },
     { label: "Tulis artikel", href: "/admin/articles?new=1", text: "Markdown atau import .docx" },
@@ -57,12 +88,45 @@ export default async function AdminOverviewPage() {
         <StatCard label="Member" value={members} hint="Akun komunitas terdaftar" href="/admin/members" />
         <StatCard label="Video" value={videos} hint={`${featuredVideos} tampil di spotlight`} href="/admin/videos" />
         <StatCard label="Artikel" value={articles} href="/admin/articles" />
-        <StatCard label="Pesanan perlu diproses" value={toProcess} hint={`${products} produk aktif`} href="/admin/orders" />
+        <StatCard label="Pesanan perlu dikirim" value={toProcess} hint={`${products} produk aktif`} href="/admin/orders" />
       </div>
 
-      <div className="mt-4 rounded-2xl bg-plum p-6 text-white sm:p-7">
-        <p className="text-sm text-white/70">Total penjualan (pesanan dibayar)</p>
-        <p className="mt-2 text-4xl font-semibold tracking-tight">{rupiah(revenue._sum.totalAmount ?? 0)}</p>
+      {lowStock.length > 0 && (
+        <Link href="/admin/products" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-900 hover:border-rose-300 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
+          <span>
+            <b>Stok menipis:</b>{" "}
+            {lowStock.slice(0, 4).map((p, i) => (
+              <span key={p.id}>
+                {i > 0 && ", "}
+                {p.name} ({p.stock <= 0 ? "habis" : `sisa ${p.stock}`})
+              </span>
+            ))}
+            {lowStock.length > 4 && ` +${lowStock.length - 4} lainnya`}
+          </span>
+          <span aria-hidden="true" className="font-semibold">Atur stok →</span>
+        </Link>
+      )}
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 lg:col-span-3 dark:border-stone-800 dark:bg-stone-900">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-sm text-stone-500">Penjualan 8 minggu terakhir</p>
+              <p className="mt-1 text-3xl font-semibold tracking-tight">{rupiah(sales8w)}</p>
+            </div>
+            <p className="text-xs text-stone-400">Sepanjang waktu {rupiah(revenue._sum.totalAmount ?? 0)}</p>
+          </div>
+          <div className="mt-5">
+            <TrendChart data={salesTrend} unit="rupiah" title="Penjualan per minggu, 8 minggu terakhir" />
+          </div>
+        </section>
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 lg:col-span-2 dark:border-stone-800 dark:bg-stone-900">
+          <p className="text-sm text-stone-500">Akun baru 8 minggu terakhir</p>
+          <p className="mt-1 text-3xl font-semibold tracking-tight">{members8w}</p>
+          <div className="mt-5">
+            <TrendChart data={memberTrend} unit="count" title="Akun baru per minggu, 8 minggu terakhir" />
+          </div>
+        </section>
       </div>
 
       {glowPending > 0 && (

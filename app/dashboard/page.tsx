@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../api/auth/[...nextauth]/route";
 import prisma from "../../lib/prisma";
@@ -13,6 +14,8 @@ import { BoxShell, Compartment, EmptySlot, isDueState } from "./components/Jewel
 import { getVideoThumbnail, isFileVideo, isVerticalVideo } from "../../lib/video";
 import { stripMarkdown } from "../../lib/utils";
 import { CARE_MAP, CARE_PROFILES, careStatus, formatDateID, isJewelryType, matchVideos, statusText, type JewelryType } from "../../lib/care";
+
+export const metadata: Metadata = { title: "Beranda · Cleanova Circle", robots: { index: false } };
 
 const ICON = {
   sparkle:

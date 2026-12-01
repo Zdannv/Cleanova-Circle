@@ -37,7 +37,7 @@ type Props = {
   value: string;
   onChange: (url: string) => void;
   /** Subfolder di bawah members/. */
-  folder: "lemari" | "galeri";
+  folder: "lemari" | "galeri" | "ulasan";
   label: string;
   aspect?: string;
   className?: string;

@@ -367,7 +367,7 @@ export default function LandingEditor({
           {/* LINKS */}
           <Card id="links" title="Link & kontak" description="Dipakai di tombol, panel toko, dan footer.">
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="WhatsApp admin" htmlFor="whatsappUrl" hint="Tombol “Tanya admin”."><input id="whatsappUrl" className={inputCls} {...text("whatsappUrl")} /></Field>
+              <Field label="WhatsApp admin" htmlFor="whatsappUrl" hint="Tombol “Tanya admin”, kontak, & bantuan pesanan. Format: https://wa.me/62812xxxxxxx"><input id="whatsappUrl" className={inputCls} {...text("whatsappUrl")} /></Field>
               <Field label="WhatsApp kolaborasi" htmlFor="ln-collab"><input id="ln-collab" className={inputCls} value={s.links.waCollab} onChange={(e) => update((d) => { d.links.waCollab = e.target.value; })} /></Field>
               <Field label="Instagram" htmlFor="ln-ig"><input id="ln-ig" className={inputCls} value={s.links.instagram} onChange={(e) => update((d) => { d.links.instagram = e.target.value; })} /></Field>
               <Field label="TikTok" htmlFor="ln-tt"><input id="ln-tt" className={inputCls} value={s.links.tiktok} onChange={(e) => update((d) => { d.links.tiktok = e.target.value; })} /></Field>

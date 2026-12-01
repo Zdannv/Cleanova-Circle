@@ -36,3 +36,19 @@ export const GlowStatus = {
 } as const
 
 export type GlowStatus = (typeof GlowStatus)[keyof typeof GlowStatus]
+
+
+export const VoucherType = {
+  PERCENT: 'PERCENT',
+  FIXED: 'FIXED'
+} as const
+
+export type VoucherType = (typeof VoucherType)[keyof typeof VoucherType]
+
+
+export const ReviewStatus = {
+  APPROVED: 'APPROVED',
+  HIDDEN: 'HIDDEN'
+} as const
+
+export type ReviewStatus = (typeof ReviewStatus)[keyof typeof ReviewStatus]

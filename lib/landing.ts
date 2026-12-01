@@ -155,7 +155,7 @@ export const DEFAULT_TEXTS = {
   heroSubtitle: "untuk Barang Berharga Anda",
   shopCardTitle: "Jelajahi Produk",
   eduCardTitle: "Pelajari Tips Bersih",
-  whatsappUrl: "https://wa.me/6287855310680?text=Halo%20Admin%20Cleanova,%20saya%20tertarik%20untuk%20mendaftar%20langganan%20web%20edukasi%20Cleanova%20Circle.",
+  whatsappUrl: "https://wa.me/6287855310680?text=Halo%20Admin%20Cleanova,%20saya%20mau%20tanya%20seputar%20produk%20dan%20Cleanova%20Circle.",
   valueTitle: "Kenapa Cleanova",
   valueCard1Title: "Teknologi Canggih",
   valueCard2Title: "Ekosistem Lengkap",
@@ -177,3 +177,9 @@ export const DEFAULT_TEXTS = {
 
 export type LandingTextKey = keyof typeof DEFAULT_TEXTS;
 export const LANDING_TEXT_KEYS = Object.keys(DEFAULT_TEXTS) as LandingTextKey[];
+
+/** Link WhatsApp yang valid (berisi nomor). Placeholder seperti "https://wa.me/..." jatuh ke nomor bawaan. */
+export function resolveWhatsappUrl(raw?: string | null): string {
+  const v = (raw ?? "").trim();
+  return /^https?:\/\/(wa\.me\/\d{8,}|(api|web)\.whatsapp\.com\/send\/?\?(.*&)?phone=\d{8,})/i.test(v) ? v : DEFAULT_TEXTS.whatsappUrl;
+}

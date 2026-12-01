@@ -13,9 +13,9 @@ declare global {
       pay: (
         token: string,
         callbacks?: {
-          onSuccess?: (result: any) => void;
-          onPending?: (result: any) => void;
-          onError?: (result: any) => void;
+          onSuccess?: (result: unknown) => void;
+          onPending?: (result: unknown) => void;
+          onError?: (result: unknown) => void;
           onClose?: () => void;
         }
       ) => void;
@@ -25,6 +25,8 @@ declare global {
 
 type Props = {
   isAuthenticated: boolean;
+  hasAutoVoucher: boolean;
+  memberPerk: string | null;
   defaultName: string;
   defaultPhone: string;
   defaultEmail: string;
@@ -46,7 +48,7 @@ type Rate = {
   price: number;
 };
 
-export default function CartClient({ defaultName, defaultPhone, defaultEmail }: Props) {
+export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk, defaultName, defaultPhone, defaultEmail }: Props) {
   const { items, totalQty, totalAmount, totalWeight, setQty, remove, clear, isHydrated } = useCart();
   const router = useRouter();
 
@@ -63,44 +65,103 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
   const [areaLoading, setAreaLoading] = useState(false);
   const [selectedArea, setSelectedArea] = useState<Area | null>(null);
 
-  const [rates, setRates] = useState<Rate[]>([]);
-  const [ratesLoading, setRatesLoading] = useState(false);
-  const [ratesError, setRatesError] = useState<string | null>(null);
-  const [ratesFallback, setRatesFallback] = useState(false);
-  const [selectedRateKey, setSelectedRateKey] = useState<string>("");
+  // Hasil ongkir disimpan bersama "kunci" permintaannya (area + berat); status loading diturunkan dari kunci itu.
+  const [fetchedRates, setFetchedRates] = useState<{ key: string; rates: Rate[]; error: string | null; fallback: boolean }>({ key: "", rates: [], error: null, fallback: false });
+  const [pickedRateKey, setPickedRateKey] = useState<string>("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [snapReady, setSnapReady] = useState<boolean>(false);
 
   const rateKey = (r: Rate) => `${r.courier_code}|${r.courier_service_code}`;
-  const selectedRate = rates.find((r) => rateKey(r) === selectedRateKey) || null;
-  const shippingCost = selectedRate?.price ?? 0;
   // Berat total minimal 1 gram; fallback 500g/item kalau data berat kosong (cart lama).
   const effectiveWeight = Math.max(totalWeight, items.length * 500, 1);
-  const grandTotal = totalAmount + shippingCost;
+  const ratesRequestKey = selectedArea ? `${selectedArea.id}|${effectiveWeight}` : "";
+  const ratesReady = !!ratesRequestKey && fetchedRates.key === ratesRequestKey;
+  const ratesLoading = !!ratesRequestKey && !ratesReady;
+  const rates = ratesReady ? fetchedRates.rates : [];
+  const ratesError = ratesReady ? fetchedRates.error : null;
+  const ratesFallback = ratesReady && fetchedRates.fallback;
+  // Auto-pilih bila hanya ada satu opsi (mis. ongkir flat fallback).
+  const selectedRateKey = rates.some((r) => rateKey(r) === pickedRateKey) ? pickedRateKey : rates.length === 1 ? rateKey(rates[0]) : "";
+  const setSelectedRateKey = setPickedRateKey;
+  const selectedRate = rates.find((r) => rateKey(r) === selectedRateKey) || null;
+  const shippingCost = selectedRate?.price ?? 0;
+  // Voucher: valid hanya untuk subtotal saat diterapkan — kalau isi keranjang berubah, minta terapkan ulang.
+  const [voucherInput, setVoucherInput] = useState("");
+  const [voucher, setVoucher] = useState<{ code: string; discount: number; description: string; subtotal: number; auto?: boolean } | null>(null);
+  const [autoDismissed, setAutoDismissed] = useState(false);
+  const [voucherLoading, setVoucherLoading] = useState(false);
+  const [voucherOpen, setVoucherOpen] = useState(false);
+  const voucherStale = !!voucher && voucher.subtotal !== totalAmount;
+  const discount = voucher && !voucherStale ? voucher.discount : 0;
+  const grandTotal = totalAmount - discount + shippingCost;
 
-  // Pre-fill ulang kalau session datang setelah render awal.
+  const applyVoucher = async (code = voucherInput) => {
+    if (!code.trim()) return;
+    setVoucherLoading(true);
+    try {
+      const res = await fetch("/api/shop/voucher", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, items: items.map((it) => ({ productId: it.productId, quantity: it.quantity })) }),
+      });
+      const data = await res.json();
+      if (!data?.ok) {
+        toast.error(data?.error || "Voucher tidak bisa dipakai.");
+        setVoucher(null);
+        return;
+      }
+      setVoucher({ code: data.code, discount: data.discount, description: data.description, subtotal: totalAmount });
+      setVoucherInput(data.code);
+      toast.success(`Voucher ${data.code} dipakai: hemat ${formatRupiah(data.discount)}.`);
+    } catch {
+      toast.error("Gagal mengecek voucher. Coba lagi.");
+    } finally {
+      setVoucherLoading(false);
+    }
+  };
+
+  // Promo otomatis (mis. diskon member Circle): dipasang sendiri & dihitung ulang saat isi keranjang berubah.
   useEffect(() => {
-    if (defaultName && !name) setName(defaultName);
-    if (defaultPhone && !phone) setPhone(defaultPhone);
-    if (defaultEmail && !email) setEmail(defaultEmail);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [defaultName, defaultPhone, defaultEmail]);
+    if (!isHydrated || !hasAutoVoucher || autoDismissed || items.length === 0) return;
+    if (voucher && !(voucher.auto && voucherStale)) return;
+    let cancelled = false;
+    const subtotal = totalAmount;
+    (async () => {
+      try {
+        const res = await fetch("/api/shop/voucher", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ auto: true, items: items.map((it) => ({ productId: it.productId, quantity: it.quantity })) }),
+        });
+        const data = await res.json();
+        if (cancelled) return;
+        if (data?.ok) setVoucher({ code: data.code, discount: data.discount, description: data.description, subtotal, auto: true });
+        else if (voucher?.auto) setVoucher(null);
+      } catch {
+        /* abaikan — voucher manual tetap bisa dipakai */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isHydrated, hasAutoVoucher, autoDismissed, items, totalAmount, voucher, voucherStale]);
 
   // Polling cek snap.js sudah load.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (window.snap) {
+    const check = () => {
+      if (!window.snap) return false;
       setSnapReady(true);
-      return;
-    }
+      return true;
+    };
+    const first = window.setTimeout(check, 0);
     const t = window.setInterval(() => {
-      if (window.snap) {
-        setSnapReady(true);
-        window.clearInterval(t);
-      }
+      if (check()) window.clearInterval(t);
     }, 250);
-    return () => window.clearInterval(t);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(t);
+    };
   }, []);
 
   // Debounced autocomplete area.
@@ -108,10 +169,7 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
   useEffect(() => {
     // Kalau sudah memilih area dan query masih sama, jangan cari lagi.
     if (selectedArea && areaQuery === selectedArea.name) return;
-    if (areaQuery.trim().length < 3) {
-      setAreaResults([]);
-      return;
-    }
+    if (areaQuery.trim().length < 3) return; // hasil lama dikosongkan di onChange
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(async () => {
       setAreaLoading(true);
@@ -132,55 +190,34 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [areaQuery]);
 
-  // Ambil ongkir setiap kali area terpilih / isi keranjang berubah.
+  // Ambil ongkir setiap kali area terpilih / berat keranjang berubah.
   useEffect(() => {
-    if (!selectedArea) {
-      setRates([]);
-      setSelectedRateKey("");
-      return;
-    }
+    if (!selectedArea || !ratesRequestKey) return;
     let cancelled = false;
-    const fetchRates = async () => {
-      setRatesLoading(true);
-      setRatesError(null);
-      setRatesFallback(false);
-      setRates([]);
-      setSelectedRateKey("");
+    const key = ratesRequestKey;
+    (async () => {
       try {
         const res = await fetch("/api/shipping/rates", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            destinationAreaId: selectedArea.id,
-            weight: effectiveWeight,
-          }),
+          body: JSON.stringify({ destinationAreaId: selectedArea.id, weight: effectiveWeight }),
         });
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (!data?.success || !Array.isArray(data.pricing) || data.pricing.length === 0) {
-          setRatesError(data?.error || "Ongkir tidak tersedia untuk tujuan ini.");
-          setRates([]);
+          setFetchedRates({ key, rates: [], error: data?.error || "Ongkir tidak tersedia untuk tujuan ini.", fallback: false });
         } else {
           const sorted = [...data.pricing].sort((a: Rate, b: Rate) => a.price - b.price);
-          setRates(sorted);
-          setRatesFallback(data.fallback === true);
-          // Auto-pilih kalau cuma satu opsi (mis. fallback flat rate).
-          if (sorted.length === 1) {
-            setSelectedRateKey(`${sorted[0].courier_code}|${sorted[0].courier_service_code}`);
-          }
+          setFetchedRates({ key, rates: sorted, error: null, fallback: data.fallback === true });
         }
       } catch {
-        if (!cancelled) setRatesError("Gagal mengambil ongkir. Coba lagi.");
-      } finally {
-        if (!cancelled) setRatesLoading(false);
+        if (!cancelled) setFetchedRates({ key, rates: [], error: "Gagal mengambil ongkir. Coba lagi.", fallback: false });
       }
-    };
-    fetchRates();
+    })();
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedArea, totalWeight, totalQty]);
+  }, [selectedArea, ratesRequestKey, effectiveWeight]);
 
   const handleSelectArea = (area: Area) => {
     setSelectedArea(area);
@@ -223,6 +260,7 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: items.map((it) => ({ productId: it.productId, quantity: it.quantity })),
+          voucherCode: voucher && !voucherStale ? voucher.code : undefined,
           shipping: {
             name: name.trim(),
             phone: phone.trim(),
@@ -244,6 +282,7 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
       if (!data?.token) throw new Error("Token pembayaran tidak diterima.");
 
       const orderId = data.orderId as string;
+      const orderPage = `/shop/pesanan/${encodeURIComponent(orderId)}?t=${encodeURIComponent(data.orderToken ?? "")}`;
 
       const verifyPayment = async () => {
         try {
@@ -261,27 +300,30 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
         onSuccess: async () => {
           await verifyPayment();
           clear();
-          toast.success("Pembayaran berhasil! Pesanan Anda otomatis masuk tahap dikemas. Bukti pembayaran dikirim ke email Anda.", { duration: 6000 });
-          router.push(`/shop?paid=${encodeURIComponent(orderId)}`);
+          router.push(orderPage);
         },
         onPending: async () => {
           await verifyPayment();
           clear();
-          toast.info("Pembayaran sedang diproses. Status order akan otomatis ter-update setelah pembayaran selesai.", { duration: 6000 });
-          router.push(`/shop?pending=${encodeURIComponent(orderId)}`);
+          router.push(orderPage);
         },
         onError: (result) => {
-          // eslint-disable-next-line no-console
+           
           console.error("[snap] error:", result);
           toast.error("Pembayaran gagal. Silakan coba metode pembayaran lain.");
           setIsSubmitting(false);
         },
         onClose: () => {
           setIsSubmitting(false);
+          toast("Pembayaran belum selesai.", {
+            description: "Pesananmu tersimpan — lanjutkan bayar kapan saja dalam 23 jam.",
+            action: { label: "Lihat pesanan", onClick: () => router.push(orderPage) },
+            duration: 10000,
+          });
         },
       });
-    } catch (e: any) {
-      toast.error(e?.message || "Terjadi kesalahan saat checkout.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Terjadi kesalahan saat checkout.");
       setIsSubmitting(false);
     }
   };
@@ -466,6 +508,8 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
                       onChange={(e) => {
                         setAreaQuery(e.target.value);
                         setSelectedArea(null);
+                        setPickedRateKey("");
+                        if (e.target.value.trim().length < 3) setAreaResults([]);
                       }}
                       onFocus={() => { if (areaResults.length > 0) setAreaOpen(true); }}
                       autoComplete="off"
@@ -628,6 +672,73 @@ export default function CartClient({ defaultName, defaultPhone, defaultEmail }: 
                     {selectedRate.courier_name} · {selectedRate.courier_service_name}
                   </p>
                 )}
+                {/* Voucher */}
+                {voucher && !voucherStale ? (
+                  <div className="flex items-start justify-between gap-3 rounded-xl bg-lavender-soft/70 px-3 py-2.5 dark:bg-stone-800">
+                    <div className="min-w-0">
+                      {voucher.auto && <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">Promo otomatis</p>}
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-plum dark:text-lavender">
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+                        </svg>
+                        {voucher.code}
+                      </p>
+                      {voucher.description && <p className="mt-0.5 truncate text-[11px] text-stone-500">{voucher.description}</p>}
+                    </div>
+                    <div className="flex flex-shrink-0 items-center gap-2">
+                      <span className="font-semibold tabular-nums text-plum dark:text-lavender">−{formatRupiah(voucher.discount)}</span>
+                      <button type="button" onClick={() => { if (voucher.auto) setAutoDismissed(true); setVoucher(null); setVoucherInput(""); }} aria-label="Lepas voucher" className="grid h-6 w-6 place-items-center rounded-full text-stone-400 hover:bg-white hover:text-ink dark:hover:bg-stone-700">
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                ) : voucherStale && voucher?.auto ? (
+                  <p className="rounded-xl bg-lavender-soft/50 px-3 py-2.5 text-xs text-stone-500 dark:bg-stone-800">Menghitung ulang promo…</p>
+                ) : voucherStale ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-stone-300 px-3 py-2.5 text-xs dark:border-stone-700">
+                    <span className="text-stone-500">Isi keranjang berubah — cek ulang voucher <b className="text-ink dark:text-white">{voucher!.code}</b>.</span>
+                    <button type="button" disabled={voucherLoading} onClick={() => applyVoucher(voucher!.code)} className="font-semibold text-plum hover:underline dark:text-lavender">Terapkan</button>
+                  </div>
+                ) : voucherOpen ? (
+                  <form
+                    onSubmit={(e) => { e.preventDefault(); applyVoucher(); }}
+                    className="flex gap-2"
+                  >
+                    <input
+                      autoFocus
+                      value={voucherInput}
+                      onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
+                      placeholder="Kode voucher"
+                      aria-label="Kode voucher"
+                      className="min-w-0 flex-1 rounded-full border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-semibold uppercase tracking-wider placeholder:font-normal placeholder:normal-case placeholder:tracking-normal focus:border-plum/40 focus:outline-none focus:ring-2 focus:ring-lavender/50 dark:border-stone-700 dark:bg-stone-800"
+                    />
+                    <button type="submit" disabled={voucherLoading || !voucherInput.trim()} className="rounded-full bg-ink px-4 text-sm font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-ink">
+                      {voucherLoading ? "…" : "Pakai"}
+                    </button>
+                  </form>
+                ) : (
+                  <button type="button" onClick={() => setVoucherOpen(true)} className="flex w-full items-center justify-between rounded-xl border border-dashed border-stone-300 px-3 py-2.5 text-left text-sm text-stone-600 transition-colors hover:border-plum/50 hover:text-ink dark:border-stone-700 dark:text-stone-300">
+                    <span className="flex items-center gap-2">
+                      <svg className="h-4 w-4 text-plum dark:text-lavender" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+                      </svg>
+                      Punya kode voucher?
+                    </span>
+                    <span aria-hidden="true">+</span>
+                  </button>
+                )}
+
+                {!isAuthenticated && memberPerk && (
+                  <div className="rounded-xl bg-plum-deep px-3.5 py-3 text-white">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-lavender">Member Cleanova Circle</p>
+                    <p className="mt-1 text-sm">{memberPerk} — otomatis terpasang setelah kamu masuk.</p>
+                    <p className="mt-2 flex gap-3 text-sm font-semibold">
+                      <a href="/register?callbackUrl=/shop/cart" className="underline underline-offset-4 hover:text-lavender">Daftar gratis</a>
+                      <a href="/login?callbackUrl=/shop/cart" className="text-white/75 hover:text-white">Masuk</a>
+                    </p>
+                  </div>
+                )}
+
                 <div className="border-t border-stone-200 dark:border-stone-800 pt-3 flex justify-between items-baseline">
                   <span className="font-semibold">Total</span>
                   <span className="text-lg font-bold text-amber-600 tabular-nums">{formatRupiah(grandTotal)}</span>

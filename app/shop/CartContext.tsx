@@ -43,18 +43,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartLine[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Hydrate dari localStorage di client.
+  // Hydrate dari localStorage di client. Sengaja di effect (bukan initial state) supaya
+  // render server & render pertama client identik — tidak ada hydration mismatch.
   useEffect(() => {
+    let stored: CartLine[] = [];
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as CartLine[];
-        if (Array.isArray(parsed)) setItems(parsed);
-      }
+      const parsed = raw ? (JSON.parse(raw) as CartLine[]) : [];
+      if (Array.isArray(parsed)) stored = parsed;
     } catch {
-      // abaikan parse error
+      // abaikan parse error / storage diblokir
     }
+    /* eslint-disable react-hooks/set-state-in-effect -- sinkronisasi sekali dari sistem eksternal (localStorage) */
+    setItems(stored);
     setIsHydrated(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
   // Sekali setelah hydrate: selaraskan keranjang dengan data produk terbaru di server.

@@ -21,7 +21,9 @@ export async function GET() {
   return NextResponse.json({ ok: true, service: "midtrans-webhook", alive: true });
 }
 
-function verifySignature(payload: any): boolean {
+type MidtransNotification = { order_id?: string; status_code?: string; gross_amount?: string; signature_key?: string };
+
+function verifySignature(payload: MidtransNotification | null): boolean {
   if (!serverKey) return false;
   const { order_id, status_code, gross_amount, signature_key } = payload || {};
   if (!order_id || !status_code || !gross_amount || !signature_key) return false;
@@ -33,7 +35,7 @@ function verifySignature(payload: any): boolean {
 
 export async function POST(req: NextRequest) {
   try {
-    let payload: any;
+    let payload: MidtransNotification | null;
     try {
       payload = await req.json();
     } catch {
@@ -52,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     // Verifikasi signature. Kalau gagal, jangan proses — tapi tetap balas 200.
     if (!verifySignature(payload)) {
-      // eslint-disable-next-line no-console
+       
       console.warn("[midtrans-webhook] invalid signature for order", orderId);
       return NextResponse.json({ ok: true, ignored: "invalid signature" });
     }
@@ -62,7 +64,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ...result, ok: true });
   } catch (err) {
     // Jangan pernah lempar 500 ke Midtrans — cukup log, balas 200.
-    // eslint-disable-next-line no-console
+     
     console.error("[midtrans-webhook] unhandled error:", err);
     return NextResponse.json({ ok: true, error: "logged" });
   }

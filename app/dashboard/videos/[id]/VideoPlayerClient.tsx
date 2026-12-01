@@ -59,6 +59,7 @@ export default function VideoPlayerClient({
   initialComments = [],
   initialLikeCount = 0,
   isLiked = false,
+  isAdmin = false,
 }: {
   video: Video;
   related?: CardVideo[];
@@ -70,6 +71,7 @@ export default function VideoPlayerClient({
   initialComments?: Comment[];
   initialLikeCount?: number;
   isLiked?: boolean;
+  isAdmin?: boolean;
 }) {
   const youtubeId = getYouTubeId(video.url);
   const isFile = isFileVideo(video.url);
@@ -429,9 +431,9 @@ export default function VideoPlayerClient({
               {replyingTo === c.id ? "Batal" : "Balas"}
             </button>
           )}
-          {userId === c.userId && (
+          {(userId === c.userId || isAdmin) && (
             <button type="button" onClick={() => deleteComment(c.id)} className="hover:text-rose-600">
-              Hapus
+              {userId === c.userId ? "Hapus" : "Hapus (admin)"}
             </button>
           )}
         </div>

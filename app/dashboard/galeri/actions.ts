@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
+import { notify } from "../../../lib/notify";
 import { isJewelryType, isMemberPhotoUrl } from "../../../lib/care";
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
@@ -64,12 +65,18 @@ export async function deleteOwnGlowPostAction(id: string): Promise<Result> {
 
 export async function toggleGlowReactionAction(postId: string): Promise<Result<{ reacted: boolean; count: number }>> {
   const user = await requireUser();
-  const post = await prisma.glowPost.findFirst({ where: { id: postId, status: "APPROVED" }, select: { id: true } });
+  const post = await prisma.glowPost.findFirst({ where: { id: postId, status: "APPROVED" }, select: { id: true, userId: true } });
   if (!post) return { ok: false, error: "Postingan tidak ditemukan." };
 
   const existing = await prisma.glowReaction.findUnique({ where: { postId_userId: { postId, userId: user.id } } });
   if (existing) await prisma.glowReaction.delete({ where: { id: existing.id } });
-  else await prisma.glowReaction.create({ data: { postId, userId: user.id } }).catch(() => null);
+  else {
+    const created = await prisma.glowReaction.create({ data: { postId, userId: user.id } }).catch(() => null);
+    if (created && post.userId !== user.id) {
+      const me = await prisma.user.findUnique({ where: { id: user.id }, select: { name: true } });
+      await notify(post.userId, { type: "glow-reaction", title: `${me?.name.split(" ")[0] ?? "Seseorang"} memberi ✨ Kinclong pada postinganmu`, href: "/dashboard/galeri" });
+    }
+  }
 
   const count = await prisma.glowReaction.count({ where: { postId } });
   revalidatePath("/dashboard/galeri");

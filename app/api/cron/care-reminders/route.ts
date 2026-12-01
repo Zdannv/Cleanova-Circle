@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
     orderBy: { soldCount: "desc" },
     select: { name: true, slug: true },
   });
-  const refill = refillProduct ? { name: refillProduct.name, url: `${siteUrl()}/shop/${refillProduct.slug}` } : null;
+  const refill = refillProduct ? { name: refillProduct.name, url: `${siteUrl()}/shop/tambah/${refillProduct.slug}` } : null;
 
   let sent = 0;
   let failed = 0;

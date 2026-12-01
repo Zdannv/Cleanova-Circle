@@ -1,22 +1,11 @@
-import { createHmac, timingSafeEqual } from "crypto";
 import { careLabel } from "./care";
+import { siteUrl, unsubscribeToken as signUnsubscribe, verifyUnsubscribe } from "./sign";
 
-/** Token berhenti-langganan pengingat; ditandatangani dengan NEXTAUTH_SECRET. */
-export function unsubscribeToken(userId: string): string {
-  const secret = process.env.NEXTAUTH_SECRET || "cleanova-dev-secret";
-  return createHmac("sha256", secret).update(`care-reminder:${userId}`).digest("base64url").slice(0, 32);
-}
+export { siteUrl };
 
-export function verifyUnsubscribeToken(userId: string, token: string): boolean {
-  if (!userId || !token) return false;
-  const expected = Buffer.from(unsubscribeToken(userId));
-  const given = Buffer.from(token);
-  return expected.length === given.length && timingSafeEqual(expected, given);
-}
-
-export function siteUrl(): string {
-  return (process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
-}
+/** Token berhenti-langganan pengingat (format sama seperti sebelumnya: HMAC `care-reminder:{userId}`). */
+export const unsubscribeToken = (userId: string) => signUnsubscribe("care-reminder", userId);
+export const verifyUnsubscribeToken = (userId: string, token: string) => verifyUnsubscribe("care-reminder", userId, token);
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -64,7 +53,7 @@ export function careReminderEmail(opts: {
         </div>
         ${
           opts.refill
-            ? `<p style="margin:24px 0 0;font-size:13px;color:#6b6880;">Cairanmu tinggal sedikit? <a href="${opts.refill.url}" style="color:#4a2a7a;font-weight:600;">${esc(opts.refill.name)}</a></p>`
+            ? `<p style="margin:24px 0 0;font-size:13px;color:#6b6880;">Cairanmu tinggal sedikit? <a href="${opts.refill.url}" style="color:#4a2a7a;font-weight:600;">Tambahkan ${esc(opts.refill.name)} ke keranjang →</a></p>`
             : ""
         }
       </div>

@@ -1,8 +1,9 @@
-import { withAuth } from "next-auth/middleware";
+import { withAuth, type NextRequestWithAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
+// Next 16: konvensi `middleware` diganti `proxy`. Melindungi area member & admin.
 export default withAuth(
-  function middleware(req: any) {
+  function proxy(req: NextRequestWithAuth) {
     const token = req.nextauth.token;
     const { pathname } = req.nextUrl;
 
@@ -18,7 +19,7 @@ export default withAuth(
   },
   {
     callbacks: {
-      authorized: ({ token }: { token: any }) => !!token,
+      authorized: ({ token }) => !!token,
     },
   }
 );

@@ -547,10 +547,6 @@ export type JewelryItemUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.JewelryItemScalarWhereInput | Prisma.JewelryItemScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type JewelryItemCreateNestedOneWithoutCareLogInput = {
   create?: Prisma.XOR<Prisma.JewelryItemCreateWithoutCareLogInput, Prisma.JewelryItemUncheckedCreateWithoutCareLogInput>
   connectOrCreate?: Prisma.JewelryItemCreateOrConnectWithoutCareLogInput

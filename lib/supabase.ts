@@ -7,7 +7,7 @@ const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 if (!supabaseUrl || !supabaseAnonKey) {
   // Hanya log warning agar build tidak gagal saat env belum diset di lokal CI.
-  // eslint-disable-next-line no-console
+   
   console.warn(
     "[supabase] NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY belum diset. Upload gambar akan gagal sampai variabel ini tersedia."
   );

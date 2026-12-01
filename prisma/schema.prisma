@@ -62,15 +62,15 @@ model Progress {
 }
 
 model User {
-  id               String         @id
+  id               String          @id
   name             String
-  avatar           String?        @default("1.png")
-  phone            String?        @unique
-  email            String?        @unique
+  avatar           String?         @default("1.png")
+  phone            String?         @unique
+  email            String?         @unique
   password         String?
-  role             Role           @default(USER)
-  acceptsMarketing Boolean        @default(true)
-  createdAt        DateTime       @default(now())
+  role             Role            @default(USER)
+  acceptsMarketing Boolean         @default(true)
+  createdAt        DateTime        @default(now())
   Bookmark         Bookmark[]
   Comment          Comment[]
   Like             Like[]
@@ -80,6 +80,8 @@ model User {
   JewelryItem      JewelryItem[]
   GlowPost         GlowPost[]
   GlowReaction     GlowReaction[]
+  ProductReview    ProductReview[]
+  Notification     Notification[]
 }
 
 model Video {
@@ -189,25 +191,26 @@ model LandingPage {
 // =====================================================
 
 model Product {
-  id             String      @id @default(cuid())
+  id             String          @id @default(cuid())
   name           String
-  slug           String      @unique
+  slug           String          @unique
   description    String
   price          Int // dalam Rupiah (tanpa desimal)
-  stock          Int         @default(0)
-  weight         Int         @default(500) // berat dalam gram (untuk hitung ongkir)
+  stock          Int             @default(0)
+  weight         Int             @default(500) // berat dalam gram (untuk hitung ongkir)
   imageUrl       String
-  isActive       Boolean     @default(true)
+  isActive       Boolean         @default(true)
   // Marketplace
   compareAtPrice Int? // harga sebelum diskon (opsional)
-  gallery        String[]    @default([]) // foto tambahan selain imageUrl
-  category       String      @default("Pembersih")
-  highlights     String[]    @default([]) // label singkat, mis. "Aman untuk kulit"
-  soldCount      Int         @default(0) // terjual (di Shopee) untuk social proof
+  gallery        String[]        @default([]) // foto tambahan selain imageUrl
+  category       String          @default("Pembersih")
+  highlights     String[]        @default([]) // label singkat, mis. "Aman untuk kulit"
+  soldCount      Int             @default(0) // terjual (di Shopee) untuk social proof
   rating         Float?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   OrderItem      OrderItem[]
+  Reviews        ProductReview[]
 }
 
 enum OrderStatus {
@@ -234,6 +237,11 @@ model Order {
   destinationAreaId String? // Biteship area id tujuan (untuk create order/pickup)
   trackingNumber    String? // nomor resi
   notes             String?
+  voucherCode       String? // kode voucher yang dipakai (snapshot)
+  discountAmount    Int         @default(0) // potongan voucher dalam Rupiah
+  paymentUrl        String? // redirect_url Snap Midtrans, untuk lanjutkan pembayaran
+  paidAt            DateTime?
+  shippedAt         DateTime?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt
   User              User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
@@ -326,4 +334,84 @@ model GlowReaction {
   User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([postId, userId])
+}
+
+// =====================================================
+// VOUCHER & RATE LIMIT
+// =====================================================
+
+enum VoucherType {
+  PERCENT
+  FIXED
+}
+
+model Voucher {
+  id          String      @id @default(cuid())
+  code        String      @unique // selalu huruf besar
+  description String      @default("")
+  type        VoucherType @default(PERCENT)
+  value       Int // persen (1–100) atau nominal Rupiah
+  minSpend    Int         @default(0) // minimal subtotal produk
+  maxDiscount Int? // batas potongan untuk tipe persen
+  quota       Int? // null = tanpa batas
+  usedCount   Int         @default(0) // bertambah saat pesanan lunas
+  membersOnly Boolean     @default(false) // hanya untuk akun Cleanova Circle
+  autoApply   Boolean     @default(false) // dipasang otomatis di keranjang bila syarat terpenuhi
+  startsAt    DateTime?
+  endsAt      DateTime?
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+// Penghitung percobaan (login, daftar, lupa password) — aman dipakai di serverless.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// =====================================================
+// ULASAN & NOTIFIKASI
+// =====================================================
+
+enum ReviewStatus {
+  APPROVED
+  HIDDEN
+}
+
+// Ulasan pembeli terverifikasi (punya pesanan berisi produk ini yang sudah dikirim/selesai).
+// Langsung tampil; admin bisa menyembunyikan.
+model ProductReview {
+  id        String       @id @default(cuid())
+  productId String
+  userId    String
+  orderId   String?
+  rating    Int // 1–5
+  text      String
+  photoUrl  String?
+  status    ReviewStatus @default(APPROVED)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  Product   Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  User      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([productId, status, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  type      String // glow-approved, glow-rejected, glow-reaction, comment-reply, order, review-request, badge
+  title     String
+  body      String    @default("")
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
 }

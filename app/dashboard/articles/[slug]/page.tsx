@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../../../api/auth/[...nextauth]/route";
 import prisma from "../../../../lib/prisma";
@@ -8,6 +9,12 @@ import ShareActions from "./ShareActions";
 import MarkdownContent from "../MarkdownContent";
 import { ArticleCard } from "../../components/ui";
 import { stripMarkdown } from "../../../../lib/utils";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const row = await prisma.article.findUnique({ where: { slug }, select: { title: true } });
+  return { title: `${row?.title ?? "Artikel"} · Cleanova Circle`, robots: { index: false } };
+}
 
 export default async function ArticleReaderPage({ params }: { params: Promise<{ slug: string }> }) {
   const session = await getServerSession(authOptions);
@@ -51,7 +58,7 @@ export default async function ArticleReaderPage({ params }: { params: Promise<{ 
 
           <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200/80 pt-8 dark:border-stone-800">
             <p className="font-serif text-lg italic text-stone-500 dark:text-stone-400">Terima kasih sudah membaca.</p>
-            <ShareActions title={article.title} url={`/dashboard/articles/${article.slug}`} />
+            <ShareActions title={article.title} slug={article.slug} />
           </div>
         </div>
       </article>
