@@ -8,7 +8,7 @@ import { SUPABASE_BUCKET } from "../../lib/supabase";
 import { checkUpload, uploadPath, type UploadFolder, type UploadRequest } from "../../lib/upload-rules";
 import { hitRateLimit, waitText } from "../../lib/rate-limit";
 
-export type UploadTicket = { ok: true; path: string; token: string | null; publicUrl: string } | { ok: false; error: string };
+export type UploadTicket = { ok: true; path: string; token: string; publicUrl: string } | { ok: false; error: string };
 
 /** Klien storage dengan kunci service role (hanya di server). Null bila kuncinya belum diatur. */
 function serviceBucket() {
@@ -19,9 +19,9 @@ function serviceBucket() {
 }
 
 /**
- * Izin unggah satu file. Server memeriksa sesi, peran, jenis & ukuran file, lalu membuat path-nya.
- * Bila SUPABASE_SERVICE_ROLE_KEY tersedia, server memberi token unggah sekali pakai sehingga bucket
- * tidak perlu lagi menerima unggahan anonim. Tanpa kunci itu, klien mengunggah langsung (mode lama).
+ * Izin unggah satu file. Server memeriksa sesi, peran, jenis & ukuran file, membuat path-nya,
+ * lalu memberi token unggah sekali pakai. Bucket tidak menerima unggahan anonim, jadi tanpa
+ * SUPABASE_SERVICE_ROLE_KEY unggahan memang tidak bisa jalan.
  */
 export async function requestUploadAction(input: UploadRequest): Promise<UploadTicket> {
   const session = await getServerSession(authOptions);
@@ -39,7 +39,10 @@ export async function requestUploadAction(input: UploadRequest): Promise<UploadT
   const bucket = serviceBucket();
   const publicUrl = `${(process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "")}/storage/v1/object/public/${SUPABASE_BUCKET}/${path}`;
 
-  if (!bucket) return { ok: true, path, token: null, publicUrl };
+  if (!bucket) {
+    console.error("[upload] SUPABASE_SERVICE_ROLE_KEY belum diatur — unggahan tidak bisa diproses.");
+    return { ok: false, error: "Unggahan belum dikonfigurasi di server. Hubungi admin." };
+  }
 
   const { data, error } = await bucket.createSignedUploadUrl(path);
   if (error || !data?.token) {
