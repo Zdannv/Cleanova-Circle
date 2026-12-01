@@ -13,6 +13,8 @@ import {
   addCommentAction,
   deleteCommentAction,
 } from "./actions";
+import { COMMENT_MAX, NOTE_MAX } from "../../../../lib/validations";
+import { toast } from "sonner";
 import VideoCard, { type CardVideo } from "../../components/VideoCard";
 import { formatDuration, getYouTubeId, isFileVideo, isVerticalVideo } from "../../../../lib/video";
 
@@ -211,7 +213,11 @@ export default function VideoPlayerClient({
     if (!text) return;
     setNewNote("");
     startTransition(async () => {
-      await addNoteAction(video.id, text).catch(() => setNewNote(text));
+      const res = await addNoteAction(video.id, text).catch(() => ({ ok: false as const, error: "Gagal menyimpan catatan. Coba lagi." }));
+      if (!res.ok) {
+        setNewNote(text);
+        toast.error(res.error);
+      }
     });
   };
   const deleteNote = (id: string) => startTransition(async () => void (await deleteNoteAction(id).catch(() => {})));
@@ -219,15 +225,16 @@ export default function VideoPlayerClient({
   const submitComment = (content: string, parentId?: string) => {
     if (!content.trim()) return;
     startTransition(async () => {
-      try {
-        await addCommentAction(video.id, content.trim(), parentId);
-        if (parentId) {
-          setReplyContent("");
-          setReplyingTo(null);
-        } else setNewComment("");
-      } catch {
-        /* biarkan teks tetap di kolom */
+      // Kalau gagal, teks dibiarkan di kolom supaya bisa dikirim ulang.
+      const res = await addCommentAction(video.id, content.trim(), parentId).catch(() => ({ ok: false as const, error: "Gagal mengirim komentar. Coba lagi." }));
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
       }
+      if (parentId) {
+        setReplyContent("");
+        setReplyingTo(null);
+      } else setNewComment("");
     });
   };
   const deleteComment = (id: string) => {
@@ -375,7 +382,7 @@ export default function VideoPlayerClient({
         <span className="text-xs text-stone-400">Hanya kamu yang bisa melihat</span>
       </div>
       <form onSubmit={addNote} className="mt-4">
-        <textarea className={`${inputCls} min-h-[90px]`} placeholder="Tulis langkah penting atau takaran yang mau kamu ingat…" value={newNote} onChange={(e) => setNewNote(e.target.value)} />
+        <textarea className={`${inputCls} min-h-[90px]`} placeholder="Tulis langkah penting atau takaran yang mau kamu ingat…" value={newNote} maxLength={NOTE_MAX} onChange={(e) => setNewNote(e.target.value)} />
         <button
           type="submit"
           disabled={!newNote.trim() || isPending}
@@ -439,7 +446,7 @@ export default function VideoPlayerClient({
         </div>
         {replyingTo === c.id && !isReply && (
           <form onSubmit={(e) => { e.preventDefault(); submitComment(replyContent, c.id); }} className="mt-3">
-            <textarea autoFocus className={`${inputCls} min-h-[70px]`} placeholder={`Balas ${c.User.name}…`} value={replyContent} onChange={(e) => setReplyContent(e.target.value)} />
+            <textarea autoFocus className={`${inputCls} min-h-[70px]`} placeholder={`Balas ${c.User.name}…`} value={replyContent} maxLength={COMMENT_MAX} onChange={(e) => setReplyContent(e.target.value)} />
             <div className="mt-2 flex justify-end">
               <button type="submit" disabled={!replyContent.trim() || isPending} className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-white hover:bg-plum disabled:opacity-40 dark:bg-white dark:text-ink">
                 Kirim balasan
@@ -458,7 +465,7 @@ export default function VideoPlayerClient({
         <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-sm text-plum dark:bg-stone-800 dark:text-lavender">{initialComments.length}</span>
       </h2>
       <form onSubmit={(e) => { e.preventDefault(); submitComment(newComment); }} className="mt-4">
-        <textarea className={`${inputCls} min-h-[100px]`} placeholder="Punya pertanyaan atau tips? Tulis di sini…" value={newComment} onChange={(e) => setNewComment(e.target.value)} />
+        <textarea className={`${inputCls} min-h-[100px]`} placeholder="Punya pertanyaan atau tips? Tulis di sini…" value={newComment} maxLength={COMMENT_MAX} onChange={(e) => setNewComment(e.target.value)} />
         <div className="mt-2 flex justify-end">
           <button type="submit" disabled={!newComment.trim() || isPending} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum transition-colors disabled:opacity-40 dark:bg-white dark:text-ink">
             Kirim komentar

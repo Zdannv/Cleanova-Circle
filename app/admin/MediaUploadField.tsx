@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { supabase, SUPABASE_BUCKET } from "../../lib/supabase";
+import { uploadMedia } from "../../lib/upload-client";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, VIDEO_TYPES, type UploadFolder } from "../../lib/upload-rules";
 import { isVideoSrc } from "../../lib/landing";
 
 export type VideoMeta = { poster: string; duration: number; vertical: boolean };
@@ -12,8 +13,8 @@ type Props = {
   onChange: (url: string) => void;
   /** Jenis file yang diterima. */
   accept?: "image" | "video" | "both";
-  /** Subfolder di bucket Supabase. */
-  folder?: string;
+  /** Folder di bucket Supabase. */
+  folder?: Extract<UploadFolder, "products" | "articles" | "videos" | "landing">;
   /** Rasio pratinjau, mis. "aspect-[9/16]". */
   aspect?: string;
   hint?: string;
@@ -21,17 +22,6 @@ type Props = {
   onVideoMeta?: (meta: VideoMeta) => void;
   compact?: boolean;
 };
-
-const MAX_IMAGE = 5 * 1024 * 1024;
-const MAX_VIDEO = 50 * 1024 * 1024;
-
-async function uploadFile(file: Blob, path: string, contentType: string) {
-  const { error } = await supabase.storage.from(SUPABASE_BUCKET).upload(path, file, { cacheControl: "31536000", upsert: false, contentType });
-  if (error) throw error;
-  const { data } = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
-  if (!data?.publicUrl) throw new Error("Gagal mengambil URL publik.");
-  return data.publicUrl;
-}
 
 /** Ambil satu frame dari video sebagai poster JPG + baca durasi & orientasi. */
 function readVideo(file: File): Promise<{ blob: Blob | null; duration: number; vertical: boolean }> {
@@ -83,7 +73,9 @@ export default function MediaUploadField({
   const [showUrl, setShowUrl] = useState(false);
   const busy = status !== null;
 
-  const acceptAttr = accept === "image" ? "image/*" : accept === "video" ? "video/mp4,video/webm,video/quicktime" : "image/*,video/mp4,video/webm,video/quicktime";
+  const imageAccept = Object.keys(IMAGE_TYPES).join(",");
+  const videoAccept = Object.keys(VIDEO_TYPES).join(",");
+  const acceptAttr = accept === "image" ? imageAccept : accept === "video" ? videoAccept : `${imageAccept},${videoAccept}`;
   const hintText =
     hint ?? (accept === "image" ? "JPG/PNG/WEBP, maks. 5 MB." : accept === "video" ? "MP4, maks. 50 MB. Poster dibuat otomatis." : "Gambar (maks. 5 MB) atau video MP4 (maks. 50 MB).");
 
@@ -93,33 +85,31 @@ export default function MediaUploadField({
     if (!file) return;
     setError(null);
 
-    const isVideo = file.type.startsWith("video/");
-    const isImage = file.type.startsWith("image/");
+    const isVideo = file.type in VIDEO_TYPES;
+    const isImage = file.type in IMAGE_TYPES;
     if ((accept === "image" && !isImage) || (accept === "video" && !isVideo) || (!isImage && !isVideo)) {
-      setError(accept === "video" ? "File harus video (MP4)." : accept === "image" ? "File harus gambar." : "File harus gambar atau video.");
+      setError(accept === "video" ? "File harus video MP4, WEBM, atau MOV." : accept === "image" ? "File harus gambar JPG, PNG, WEBP, GIF, atau AVIF." : "File harus gambar atau video.");
       return;
     }
-    if (isImage && file.size > MAX_IMAGE) return setError("Ukuran gambar maksimal 5 MB.");
-    if (isVideo && file.size > MAX_VIDEO) return setError("Ukuran video maksimal 50 MB. Kompres dulu sebelum diunggah.");
+    if (isImage && file.size > MAX_IMAGE_BYTES) return setError("Ukuran gambar maksimal 5 MB.");
+    if (isVideo && file.size > MAX_VIDEO_BYTES) return setError("Ukuran video maksimal 50 MB. Kompres dulu sebelum diunggah.");
 
-    const safe = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_");
-    const base = `${folder}/${Date.now()}-${safe}`;
     try {
       if (isVideo) {
         setStatus("Membaca video…");
         const meta = await readVideo(file);
         setStatus("Mengunggah video…");
-        const url = await uploadFile(file, base, file.type || "video/mp4");
+        const url = await uploadMedia(file, folder, file.type);
         let poster = "";
         if (meta.blob) {
           setStatus("Membuat poster…");
-          poster = await uploadFile(meta.blob, base.replace(/\.[^.]+$/, "") + "-poster.jpg", "image/jpeg");
+          poster = await uploadMedia(meta.blob, folder, "image/jpeg");
         }
         onChange(url);
         onVideoMeta?.({ poster, duration: Math.round(meta.duration), vertical: meta.vertical });
       } else {
         setStatus("Mengunggah gambar…");
-        onChange(await uploadFile(file, base, file.type || "image/jpeg"));
+        onChange(await uploadMedia(file, folder, file.type));
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload gagal. Coba lagi.");

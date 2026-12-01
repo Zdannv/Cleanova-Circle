@@ -47,10 +47,10 @@ const FILTERS: { key: "TODO" | "ALL" | OrderStatus; label: string }[] = [
 ];
 const isTodo = (s: OrderStatus) => s === "PAID" || s === "PACKED";
 
-export default function OrdersClient({ orders }: { orders: AdminOrder[] }) {
+export default function OrdersClient({ orders, initialOpenId = null }: { orders: AdminOrder[]; initialOpenId?: string | null }) {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>(() => (orders.some((o) => isTodo(o.status)) ? "TODO" : "ALL"));
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(() => (initialOpenId && orders.some((o) => o.id === initialOpenId) ? initialOpenId : null));
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const counts = useMemo(() => {

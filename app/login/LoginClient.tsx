@@ -8,12 +8,10 @@ import AuthShell from "../../components/AuthShell";
 import PasswordInput from "../components/PasswordInput";
 import { toast } from "sonner";
 
-export default function LoginClient() {
+export default function LoginClient({ next = "/dashboard" }: { next?: string }) {
   const searchParams = useSearchParams();
   const justRegistered = searchParams.get("registered") === "1";
   const justReset = searchParams.get("reset") === "1";
-  const rawNext = searchParams.get("callbackUrl") ?? "";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/dashboard";
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);

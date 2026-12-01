@@ -6,6 +6,8 @@ import { snap } from "../../../lib/midtrans";
 import { getRates } from "../../../lib/biteship";
 import { evaluateVoucher } from "../../../lib/voucher";
 import { orderToken } from "../../../lib/sign";
+import { clientIp, hitRateLimit, waitText } from "../../../lib/rate-limit";
+import { reportError } from "../../../lib/error-report";
 
 type CartItem = {
   productId: string;
@@ -32,6 +34,12 @@ export async function POST(req: NextRequest) {
   // Guest checkout — tidak wajib login. Kalau kebetulan login, kita catat userId.
   const session = await getServerSession(authOptions).catch(() => null);
   const userId = session?.user?.id ? String(session.user.id) : null;
+
+  // Cegah banjir pesanan palsu / transaksi Midtrans: 10 checkout per 15 menit per IP.
+  const limit = await hitRateLimit(`checkout:ip:${clientIp(req.headers)}`, 10, 15 * 60 * 1000);
+  if (!limit.ok) {
+    return NextResponse.json({ error: `Terlalu banyak percobaan checkout. Coba lagi dalam ${waitText(limit.retryAfterSec)}.` }, { status: 429 });
+  }
 
   // 1. Parse body
   let body: CheckoutBody;
@@ -250,8 +258,7 @@ export async function POST(req: NextRequest) {
       where: { id: order.id },
       data: { status: "CANCELLED" },
     });
-     
-    console.error("[checkout] Midtrans Snap error:", err);
+    await reportError("Checkout: Midtrans Snap gagal", e, { orderId: order.id });
     return NextResponse.json(
       { error: err?.ApiResponse?.error_messages?.[0] || err?.message || "Gagal membuat transaksi pembayaran." },
       { status: 502 }

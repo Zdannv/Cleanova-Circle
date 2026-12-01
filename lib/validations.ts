@@ -30,3 +30,7 @@ export const BroadcastSchema = z.object({
     .min(1, "Isi pesan wajib diisi."),
 });
 
+
+/** Batas panjang teks dari member (dicek di server, juga dipasang sebagai maxLength di form). */
+export const COMMENT_MAX = 1000;
+export const NOTE_MAX = 2000;

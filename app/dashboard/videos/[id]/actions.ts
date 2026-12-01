@@ -6,22 +6,34 @@ import prisma from "../../../../lib/prisma";
 import { notify } from "../../../../lib/notify";
 import { revalidatePath } from "next/cache";
 import { randomUUID } from "crypto";
+import { hitRateLimit, waitText } from "../../../../lib/rate-limit";
+import { COMMENT_MAX, NOTE_MAX } from "../../../../lib/validations";
 
-export async function addNoteAction(videoId: string, content: string) {
+export type TextActionResult = { ok: true } | { ok: false; error: string };
+
+export async function addNoteAction(videoId: string, content: string): Promise<TextActionResult> {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
-  
+  if (!session?.user?.id) return { ok: false, error: "Sesi berakhir. Masuk lagi ya." };
+  const text = String(content ?? "").trim();
+  if (!text) return { ok: false, error: "Catatan masih kosong." };
+  if (text.length > NOTE_MAX) return { ok: false, error: `Catatan maksimal ${NOTE_MAX} karakter.` };
+  const limit = await hitRateLimit(`note:user:${session.user.id}`, 60, 60 * 60 * 1000);
+  if (!limit.ok) return { ok: false, error: `Terlalu banyak catatan. Coba lagi dalam ${waitText(limit.retryAfterSec)}.` };
+  const video = await prisma.video.findUnique({ where: { id: String(videoId) }, select: { id: true } });
+  if (!video) return { ok: false, error: "Video tidak ditemukan." };
+
   await prisma.note.create({
     data: {
       id: randomUUID(),
       userId: session.user.id as string,
-      videoId,
-      content,
+      videoId: video.id,
+      content: text,
       timestamp: 0
     }
   });
-  
-  revalidatePath(`/dashboard/videos/${videoId}`);
+
+  revalidatePath(`/dashboard/videos/${video.id}`);
+  return { ok: true };
 }
 
 export async function deleteNoteAction(noteId: string) {
@@ -133,16 +145,29 @@ export async function toggleBookmarkAction(videoId: string) {
   revalidatePath(`/dashboard/videos/${videoId}`);
 }
 
-export async function addCommentAction(videoId: string, content: string, parentId?: string) {
+export async function addCommentAction(videoId: string, content: string, parentId?: string): Promise<TextActionResult> {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) throw new Error("Unauthorized");
+  if (!session?.user?.id) return { ok: false, error: "Sesi berakhir. Masuk lagi ya." };
+  const text = String(content ?? "").trim();
+  if (!text) return { ok: false, error: "Komentar masih kosong." };
+  if (text.length > COMMENT_MAX) return { ok: false, error: `Komentar maksimal ${COMMENT_MAX} karakter.` };
+  const limit = await hitRateLimit(`comment:user:${session.user.id}`, 15, 10 * 60 * 1000);
+  if (!limit.ok) return { ok: false, error: `Kamu berkomentar terlalu cepat. Coba lagi dalam ${waitText(limit.retryAfterSec)}.` };
+
+  const video = await prisma.video.findUnique({ where: { id: String(videoId) }, select: { id: true } });
+  if (!video) return { ok: false, error: "Video tidak ditemukan." };
+  if (parentId) {
+    // Balasan harus menempel ke komentar di video yang sama.
+    const parentOk = await prisma.comment.findFirst({ where: { id: String(parentId), videoId: video.id }, select: { id: true } });
+    if (!parentOk) return { ok: false, error: "Komentar yang dibalas sudah tidak ada." };
+  }
 
   await prisma.comment.create({
     data: {
       id: randomUUID(),
       userId: session.user.id as string,
-      videoId,
-      content,
+      videoId: video.id,
+      content: text,
       parentId: parentId || null,
     }
   });
@@ -153,13 +178,14 @@ export async function addCommentAction(videoId: string, content: string, parentI
       await notify(parent.userId, {
         type: "comment-reply",
         title: `${(session.user.name ?? "Seseorang").split(" ")[0]} membalas komentarmu`,
-        body: `${content.trim().slice(0, 120)}${parent.Video ? ` — di “${parent.Video.title}”` : ""}`,
+        body: `${text.slice(0, 120)}${parent.Video ? ` — di “${parent.Video.title}”` : ""}`,
         href: `/dashboard/videos/${videoId}`,
       });
     }
   }
 
-  revalidatePath(`/dashboard/videos/${videoId}`);
+  revalidatePath(`/dashboard/videos/${video.id}`);
+  return { ok: true };
 }
 
 export async function deleteCommentAction(commentId: string) {

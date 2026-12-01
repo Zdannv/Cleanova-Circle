@@ -1,21 +1,13 @@
 "use server";
 
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
+import { requireAdmin } from "../../../lib/auth-guards";
 import { revalidatePath } from "next/cache";
 import { sendOrderStatusEmail } from "../../../lib/mail";
 import { createBiteshipOrder } from "../../../lib/biteship";
 import { notify } from "../../../lib/notify";
 import { orderNumber } from "../../../lib/order-status";
 import type { OrderStatus } from "../../../generated/prisma/enums";
-
-async function verifyAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "ADMIN") {
-    throw new Error("Unauthorized");
-  }
-}
 
 const ALL_STATUSES: OrderStatus[] = [
   "PENDING",
@@ -43,7 +35,7 @@ export async function updateOrderStatusAction(
   newStatus: string,
   trackingNumber?: string
 ) {
-  await verifyAdmin();
+  await requireAdmin();
 
   if (!ALL_STATUSES.includes(newStatus as OrderStatus)) {
     throw new Error("Status tidak valid.");
@@ -137,7 +129,7 @@ export async function pickupBiteshipAction(orderId: string): Promise<{
   waybill?: string | null;
   error?: string;
 }> {
-  await verifyAdmin();
+  await requireAdmin();
 
   const order = await prisma.order.findUnique({
     where: { id: orderId },

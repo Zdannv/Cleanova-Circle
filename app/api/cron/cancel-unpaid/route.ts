@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../../../lib/prisma";
 import { syncOrderPaymentStatus } from "../../../../lib/orders";
+import { reportError } from "../../../../lib/error-report";
 
 /**
  * Cron harian: batalkan pesanan yang belum dibayar > 24 jam.
@@ -40,7 +41,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, checked: unpaid.length, cancelled, paidLate });
   } catch (error) {
-    console.error("[CRON CANCEL UNPAID ERROR]:", error);
+    await reportError("Cron pembatalan pesanan gagal", error);
     return NextResponse.json({ success: false, error: "Terjadi kesalahan server saat memproses pembatalan otomatis." }, { status: 500 });
   }
 }

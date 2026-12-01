@@ -3,6 +3,20 @@ declare module "midtrans-client" {
   // SDK aslinya CommonJS tanpa .d.ts; kita cukup export default with Snap & CoreApi
   // sehingga TypeScript tidak komplain.
 
+  /** Parameter transaksi Snap (lihat dokumentasi Midtrans). */
+  type TransactionParams = Record<string, unknown>;
+
+  /** Respons status transaksi Core API — hanya field yang kita pakai yang diketik tegas. */
+  type TransactionStatus = {
+    order_id?: string;
+    status_code?: string;
+    transaction_status?: string;
+    fraud_status?: string;
+    gross_amount?: string;
+    payment_type?: string;
+    [key: string]: unknown;
+  };
+
   type ClientOptions = {
     isProduction: boolean;
     serverKey: string;
@@ -11,18 +25,18 @@ declare module "midtrans-client" {
 
   class Snap {
     constructor(options: ClientOptions);
-    createTransaction(params: any): Promise<{ token: string; redirect_url: string }>;
-    createTransactionToken(params: any): Promise<string>;
-    createTransactionRedirectUrl(params: any): Promise<string>;
+    createTransaction(params: TransactionParams): Promise<{ token: string; redirect_url: string }>;
+    createTransactionToken(params: TransactionParams): Promise<string>;
+    createTransactionRedirectUrl(params: TransactionParams): Promise<string>;
   }
 
   class CoreApi {
     constructor(options: ClientOptions);
     transaction: {
-      notification(payload: any): Promise<any>;
-      status(orderId: string): Promise<any>;
-      cancel(orderId: string): Promise<any>;
-      expire(orderId: string): Promise<any>;
+      notification(payload: Record<string, unknown>): Promise<TransactionStatus>;
+      status(orderId: string): Promise<TransactionStatus>;
+      cancel(orderId: string): Promise<TransactionStatus>;
+      expire(orderId: string): Promise<TransactionStatus>;
     };
   }
 

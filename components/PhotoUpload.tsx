@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { supabase, SUPABASE_BUCKET } from "../lib/supabase";
+import { uploadMedia } from "../lib/upload-client";
 
 const MAX_RAW = 20 * 1024 * 1024;
 const MAX_SIDE = 1600;
@@ -58,11 +58,7 @@ export default function PhotoUpload({ value, onChange, folder, label, aspect = "
     setBusy(true);
     try {
       const blob = await compress(file);
-      const path = `members/${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
-      const { error: upErr } = await supabase.storage.from(SUPABASE_BUCKET).upload(path, blob, { cacheControl: "31536000", upsert: false, contentType: "image/jpeg" });
-      if (upErr) throw upErr;
-      const { data } = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
-      onChange(data.publicUrl);
+      onChange(await uploadMedia(blob, `members/${folder}`, "image/jpeg"));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal mengunggah foto. Coba lagi.");
     } finally {

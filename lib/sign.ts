@@ -68,3 +68,22 @@ export function verifyPasswordResetToken(token: string, user: { id: string; pass
 }
 
 export const passwordResetUrl = (token: string) => `${siteUrl()}/reset-password?token=${encodeURIComponent(token)}`;
+
+/* --------------------------- Redirect aman --------------------------- */
+
+/**
+ * Ubah `callbackUrl` menjadi path internal yang aman untuk redirect setelah login/daftar.
+ * Path relatif diterima; URL absolut hanya bila asalnya situs ini (NextAuth kadang mengirim URL penuh).
+ */
+export function safeNextPath(raw: string | null | undefined, fallback = "/dashboard"): string {
+  const value = (raw ?? "").trim();
+  if (!value) return fallback;
+  if (value.startsWith("/")) return value.startsWith("//") || value.startsWith("/\\") ? fallback : value;
+  try {
+    const url = new URL(value);
+    if (url.origin !== new URL(siteUrl()).origin) return fallback;
+    return `${url.pathname}${url.search}${url.hash}` || fallback;
+  } catch {
+    return fallback;
+  }
+}

@@ -1,8 +1,7 @@
 "use server";
 
-import { getServerSession } from "next-auth";
-import { authOptions } from "../api/auth/[...nextauth]/route";
 import prisma from "../../lib/prisma";
+import { requireAdmin } from "../../lib/auth-guards";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { promoEmail, sendMail, sendPasswordLinkEmail } from "../../lib/mail";
@@ -11,14 +10,6 @@ import { BroadcastSchema } from "../../lib/validations";
 import { LANDING_TEXT_KEYS, resolveSections, resolveWhatsappUrl, type LandingSections, type LandingTextKey } from "../../lib/landing";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
-
-async function verifyAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "ADMIN") {
-    throw new Error("Unauthorized");
-  }
-  return session;
-}
 
 const str = (formData: FormData, key: string) => ((formData.get(key) as string | null) ?? "").trim();
 const isUniqueError = (e: unknown) => typeof e === "object" && e !== null && (e as { code?: string }).code === "P2002";
@@ -56,7 +47,7 @@ function validateVideo(data: ReturnType<typeof readVideoForm>): string | null {
 }
 
 export async function addVideoAction(formData: FormData): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const data = readVideoForm(formData);
   const error = validateVideo(data);
   if (error) return { ok: false, error };
@@ -69,7 +60,7 @@ export async function addVideoAction(formData: FormData): Promise<ActionResult> 
 }
 
 export async function updateVideoAction(id: string, formData: FormData): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const data = readVideoForm(formData);
   const error = validateVideo(data);
   if (error) return { ok: false, error };
@@ -80,14 +71,14 @@ export async function updateVideoAction(id: string, formData: FormData): Promise
 }
 
 export async function setVideoFeaturedAction(id: string, isFeatured: boolean): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.video.update({ where: { id }, data: { isFeatured } });
   revalidateContent();
   return { ok: true };
 }
 
 export async function deleteVideoAction(id: string): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.video.delete({ where: { id } });
   revalidateContent();
   return { ok: true };
@@ -96,7 +87,7 @@ export async function deleteVideoAction(id: string): Promise<ActionResult> {
 /* ----------------------------- KATEGORI ----------------------------- */
 
 export async function createCategoryAction(name: string): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const clean = name.trim();
   if (!clean) return { ok: false, error: "Nama kategori wajib diisi." };
   try {
@@ -110,7 +101,7 @@ export async function createCategoryAction(name: string): Promise<ActionResult> 
 }
 
 export async function renameCategoryAction(id: string, name: string): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const clean = name.trim();
   if (!clean) return { ok: false, error: "Nama kategori wajib diisi." };
   try {
@@ -124,7 +115,7 @@ export async function renameCategoryAction(id: string, name: string): Promise<Ac
 }
 
 export async function deleteCategoryAction(id: string): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   // Lepaskan video dari kategori ini dulu agar tidak gagal karena relasi.
   await prisma.$transaction([
     prisma.video.updateMany({ where: { categoryId: id }, data: { categoryId: null } }),
@@ -137,7 +128,7 @@ export async function deleteCategoryAction(id: string): Promise<ActionResult> {
 /* ------------------------------- MEMBER ------------------------------ */
 
 export async function createUserAction(formData: FormData): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
 
   const name = str(formData, "name");
   const email = str(formData, "email").toLowerCase() || null;
@@ -181,7 +172,7 @@ export async function createUserAction(formData: FormData): Promise<ActionResult
 
 /** Buat link atur password untuk member (berlaku 3 hari). Dikirim lewat email bila ada; link selalu dikembalikan agar bisa dibagikan via WA. */
 export async function createPasswordLinkAction(id: string, sendEmail: boolean): Promise<{ ok: true; url: string; emailed: boolean } | { ok: false; error: string }> {
-  await verifyAdmin();
+  await requireAdmin();
   const user = await prisma.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, password: true } });
   if (!user) return { ok: false, error: "Member tidak ditemukan." };
   const url = passwordResetUrl(passwordResetToken(user, 72 * 60 * 60 * 1000));
@@ -193,7 +184,7 @@ export async function createPasswordLinkAction(id: string, sendEmail: boolean): 
 }
 
 export async function setUserRoleAction(id: string, role: "USER" | "ADMIN"): Promise<ActionResult> {
-  const session = await verifyAdmin();
+  const session = await requireAdmin();
   if (session.user.id === id) return { ok: false, error: "Tidak bisa mengubah role akun sendiri." };
   await prisma.user.update({ where: { id }, data: { role } });
   revalidatePath("/admin", "layout");
@@ -201,7 +192,7 @@ export async function setUserRoleAction(id: string, role: "USER" | "ADMIN"): Pro
 }
 
 export async function deleteUserAction(id: string): Promise<ActionResult> {
-  const session = await verifyAdmin();
+  const session = await requireAdmin();
   if (session.user.id === id) return { ok: false, error: "Tidak bisa menghapus akun sendiri." };
   await prisma.user.delete({ where: { id } });
   revalidatePath("/admin", "layout");
@@ -211,7 +202,7 @@ export async function deleteUserAction(id: string): Promise<ActionResult> {
 /* ------------------------------ KOMENTAR ----------------------------- */
 
 export async function deleteCommentAdminAction(id: string): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const comment = await prisma.comment.findUnique({ where: { id }, select: { videoId: true } });
   if (!comment) return { ok: false, error: "Komentar sudah dihapus." };
   // Balasan ikut terhapus (cascade parentId) — hapus anak dulu bila relasi tidak cascade.
@@ -243,7 +234,7 @@ function validateArticle(data: ReturnType<typeof readArticleForm>): string | nul
 }
 
 export async function addArticleAction(formData: FormData): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const data = readArticleForm(formData);
   const error = validateArticle(data);
   if (error) return { ok: false, error };
@@ -257,7 +248,7 @@ export async function addArticleAction(formData: FormData): Promise<ActionResult
 }
 
 export async function updateArticleAction(id: string, formData: FormData): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const data = readArticleForm(formData);
   const error = validateArticle(data);
   if (error) return { ok: false, error };
@@ -268,14 +259,14 @@ export async function updateArticleAction(id: string, formData: FormData): Promi
 }
 
 export async function setArticleFeaturedAction(id: string, isFeatured: boolean): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.article.update({ where: { id }, data: { isFeatured } });
   revalidateContent();
   return { ok: true };
 }
 
 export async function deleteArticleAction(id: string): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.article.delete({ where: { id } });
   revalidateContent();
   return { ok: true };
@@ -287,7 +278,7 @@ export async function saveLandingAction(payload: {
   texts: Partial<Record<LandingTextKey, string>>;
   sections: LandingSections;
 }): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
 
   const texts: Partial<Record<LandingTextKey, string>> = {};
   for (const key of LANDING_TEXT_KEYS) {
@@ -313,7 +304,7 @@ export async function saveLandingAction(payload: {
 }
 
 export async function resetLandingSectionsAction(): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.$executeRaw`UPDATE "LandingPage" SET "sections" = NULL WHERE id = 'default'`;
   // Kontak & link sosial juga tampil di footer, toko, halaman kontak & kebijakan.
   revalidatePath("/", "layout");
@@ -323,7 +314,7 @@ export async function resetLandingSectionsAction(): Promise<ActionResult> {
 /* ------------------------------ BROADCAST ---------------------------- */
 
 export async function sendBroadcastAction(subject: string, htmlBody: string) {
-  await verifyAdmin();
+  await requireAdmin();
 
   const validationResult = BroadcastSchema.safeParse({ subject, htmlBody });
   if (!validationResult.success) {

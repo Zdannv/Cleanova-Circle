@@ -4,7 +4,8 @@ import OrdersClient, { type AdminOrder } from "./OrdersClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrdersPage() {
+export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ buka?: string }> }) {
+  const { buka } = await searchParams;
   const orders = await prisma.order.findMany({
     orderBy: { createdAt: "desc" },
     take: 500,
@@ -34,5 +35,6 @@ export default async function AdminOrdersPage() {
     items: o.OrderItem.map((it) => ({ id: it.id, name: it.name, price: it.price, quantity: it.quantity, imageUrl: it.imageUrl })),
   }));
 
-  return <OrdersClient orders={serial} />;
+  // ?buka=<id> (dari email/notifikasi admin) langsung membuka detail pesanan itu.
+  return <OrdersClient orders={serial} initialOpenId={buka ?? null} />;
 }

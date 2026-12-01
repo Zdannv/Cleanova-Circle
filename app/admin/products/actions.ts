@@ -1,18 +1,10 @@
 "use server";
 
-import { getServerSession } from "next-auth";
-import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
+import { requireAdmin } from "../../../lib/auth-guards";
 import { revalidatePath } from "next/cache";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
-
-async function verifyAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "ADMIN") {
-    throw new Error("Unauthorized");
-  }
-}
 
 function slugify(input: string): string {
   return (
@@ -79,7 +71,7 @@ function revalidateShop() {
 }
 
 export async function addProductAction(formData: FormData): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const data = readProduct(formData);
   const error = validate(data);
   if (error) return { ok: false, error };
@@ -92,7 +84,7 @@ export async function addProductAction(formData: FormData): Promise<ActionResult
 }
 
 export async function updateProductAction(id: string, formData: FormData): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   const data = readProduct(formData);
   const error = validate(data);
   if (error) return { ok: false, error };
@@ -103,14 +95,14 @@ export async function updateProductAction(id: string, formData: FormData): Promi
 }
 
 export async function setProductActiveAction(id: string, isActive: boolean): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.product.update({ where: { id }, data: { isActive } });
   revalidateShop();
   return { ok: true };
 }
 
 export async function deleteProductAction(id: string): Promise<ActionResult> {
-  await verifyAdmin();
+  await requireAdmin();
 
   // Produk yang pernah dipesan hanya dinonaktifkan supaya riwayat pesanan tetap utuh.
   const used = await prisma.orderItem.findFirst({ where: { productId: id }, select: { id: true } });

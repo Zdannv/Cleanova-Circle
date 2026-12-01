@@ -3,6 +3,8 @@ import { coreApi } from "./midtrans";
 import { sendInvoiceEmail } from "./mail";
 import { notify } from "./notify";
 import { orderNumber } from "./order-status";
+import { alertAdminsPaidOrder, type StockAfterSale } from "./admin-alerts";
+import { reportError } from "./error-report";
 
 /**
  * Sinkronisasi status pembayaran sebuah Order langsung dari Midtrans Core API.
@@ -73,7 +75,7 @@ export async function syncOrderPaymentStatus(orderId: string): Promise<SyncResul
   // Validasi nominal (cegah manipulasi).
   const gross = Number(midtrans?.gross_amount);
   if (Number.isFinite(gross) && gross !== order.totalAmount) {
-    console.warn(`[orders] gross_amount mismatch untuk ${orderId}: ${gross} != ${order.totalAmount}`);
+    await reportError("Pembayaran: nominal Midtrans tidak cocok", new Error(`gross_amount ${gross} != totalAmount ${order.totalAmount}`), { orderId });
     return { ok: false, status: order.status, changed: false, reason: "amount mismatch" };
   }
 
@@ -81,22 +83,34 @@ export async function syncOrderPaymentStatus(orderId: string): Promise<SyncResul
   if (isPaidStatus(txStatus, fraud)) {
     // Webhook & verifikasi browser bisa datang bersamaan. Transisi bersyarat (status masih PENDING)
     // di dalam satu transaksi menjamin stok & kuota voucher hanya dikurangi sekali.
+    //
+    // Uang sudah masuk, jadi pesanan tetap diproses walau stok ternyata kurang (dua pembeli membayar
+    // unit terakhir bersamaan). Stok dibiarkan minus sebagai penanda, dan admin langsung diberi tahu.
     const claimed = await prisma.$transaction(async (tx) => {
       const res = await tx.order.updateMany({
         where: { id: orderId, status: "PENDING" },
         data: { status: "PACKED", paidAt: new Date() },
       });
-      if (res.count === 0) return false;
+      if (res.count === 0) return null;
+      const stock: StockAfterSale[] = [];
       for (const it of order.OrderItem) {
-        await tx.product.update({ where: { id: it.productId }, data: { stock: { decrement: it.quantity } } });
+        const p = await tx.product.update({
+          where: { id: it.productId },
+          data: { stock: { decrement: it.quantity } },
+          select: { name: true, stock: true },
+        });
+        stock.push(p);
       }
       if (order.voucherCode) {
         await tx.voucher.updateMany({ where: { code: order.voucherCode }, data: { usedCount: { increment: 1 } } });
       }
-      return true;
+      return stock;
     });
 
     if (!claimed) return { ok: true, status: "PACKED", changed: false, reason: "already processed" };
+    if (claimed.some((s) => s.stock < 0)) {
+      console.warn(`[orders] stok minus setelah pesanan ${orderId}:`, claimed.filter((s) => s.stock < 0));
+    }
 
     await notify(order.userId, {
       type: "order",
@@ -108,7 +122,7 @@ export async function syncOrderPaymentStatus(orderId: string): Promise<SyncResul
     // Kirim email invoice (best-effort).
     if (order.shippingEmail) {
       try {
-        await sendInvoiceEmail(order.shippingEmail, {
+        const sent = await sendInvoiceEmail(order.shippingEmail, {
           orderId: order.id,
           customerName: order.shippingName,
           totalAmount: order.totalAmount,
@@ -118,10 +132,13 @@ export async function syncOrderPaymentStatus(orderId: string): Promise<SyncResul
           shippingAddress: order.shippingAddress,
           items: order.OrderItem.map((it) => ({ name: it.name, price: it.price, quantity: it.quantity })),
         });
+        if (!sent.success) await reportError("Email invoice gagal dikirim", sent.error ?? "unknown", { orderId });
       } catch (err) {
-        console.error(`[orders] gagal kirim invoice email ${orderId}:`, err);
+        await reportError("Email invoice gagal dikirim", err, { orderId });
       }
     }
+
+    await alertAdminsPaidOrder(order, claimed);
 
     return { ok: true, status: "PACKED", changed: true };
   }

@@ -1,5 +1,5 @@
-// Wrapper kecil di atas midtrans-client agar import-nya tipe-aman.
-// midtrans-client tidak ship .d.ts, jadi kita require lewat eval-style import.
+// Wrapper kecil di atas midtrans-client. SDK-nya tidak menyertakan .d.ts,
+// jadi tipenya dideklarasikan sendiri di types/midtrans-client.d.ts.
 import midtransClient from "midtrans-client";
 
 export const isProduction = process.env.MIDTRANS_IS_PRODUCTION === "true";

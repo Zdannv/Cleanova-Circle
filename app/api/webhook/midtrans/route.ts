@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { serverKey } from "../../../../lib/midtrans";
 import { syncOrderPaymentStatus } from "../../../../lib/orders";
+import { reportError } from "../../../../lib/error-report";
 
 /**
  * Midtrans HTTP Notification (webhook) handler.
@@ -64,8 +65,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ...result, ok: true });
   } catch (err) {
     // Jangan pernah lempar 500 ke Midtrans — cukup log, balas 200.
-     
-    console.error("[midtrans-webhook] unhandled error:", err);
+    await reportError("Webhook Midtrans error", err);
     return NextResponse.json({ ok: true, error: "logged" });
   }
 }

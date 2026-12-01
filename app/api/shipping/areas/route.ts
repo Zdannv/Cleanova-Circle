@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchArea } from "../../../../lib/biteship";
+import { clientIp, hitRateLimit } from "../../../../lib/rate-limit";
 
 /**
  * GET /api/shipping/areas?input=<teks>
@@ -11,6 +12,12 @@ export async function GET(req: NextRequest) {
 
     if (input.trim().length < 3) {
       return NextResponse.json({ success: true, areas: [] });
+    }
+
+    // Pencarian dipanggil tiap ketikan (dengan debounce), jadi batasnya longgar.
+    const limit = await hitRateLimit(`areas:ip:${clientIp(req.headers)}`, 120, 10 * 60 * 1000);
+    if (!limit.ok) {
+      return NextResponse.json({ success: false, areas: [], error: "Terlalu banyak pencarian. Tunggu sebentar lalu coba lagi." }, { status: 429 });
     }
 
     const result = await searchArea(input);

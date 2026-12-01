@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cleanova
 
-## Getting Started
+Situs [www.cleanova.id](https://www.cleanova.id): landing page, toko online (Cleanova Shop), komunitas member (Cleanova Circle), dan panel admin dalam satu aplikasi Next.js.
 
-First, run the development server:
+| Area | Path | Isi |
+| --- | --- | --- |
+| Landing | `/` | Konten diatur dari Admin → Landing Page |
+| Shop | `/shop` | Katalog, keranjang, voucher, checkout Midtrans, ongkir Biteship, lacak pesanan |
+| Circle | `/dashboard` | Cek Kilau, Lemari Perhiasan, Galeri Kilau, video & artikel, lencana, notifikasi |
+| Artikel publik | `/artikel` | Pratinjau artikel untuk SEO, sisanya khusus member |
+| Admin | `/admin` | Pesanan, produk, voucher, member, konten, moderasi, broadcast |
+
+## Teknologi
+
+Next.js 16 (App Router, `proxy.ts`), React 19, Tailwind CSS 4, Prisma 7 + PostgreSQL (Supabase), NextAuth 4 (kredensial), Supabase Storage, Midtrans Snap, Biteship, Nodemailer (Gmail SMTP), Vercel.
+
+## Menjalankan di lokal
 
 ```bash
+npm install
+cp .env.example .env   # lalu isi nilainya
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Skrip lain: `npm run lint`, `npm test`, `npm run build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> **Penting:** `.env` lokal saat ini menunjuk ke database produksi. Apa pun yang ditulis dari lokal langsung tampil di situs live.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variabel lingkungan
 
-## Learn More
+Lihat `.env.example`. Yang wajib di Vercel:
 
-To learn more about Next.js, take a look at the following resources:
+- `DATABASE_URL`, `DIRECT_URL`: koneksi Postgres (pooler dan langsung).
+- `NEXTAUTH_SECRET`, `NEXTAUTH_URL`: login gagal tanpa secret; URL dipakai untuk link di email dan sitemap.
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`: storage. Kunci service role hanya di server, untuk izin unggah sekali pakai.
+- `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `NEXT_PUBLIC_MIDTRANS_CLIENT_KEY`, `MIDTRANS_IS_PRODUCTION`.
+- `BITESHIP_API_KEY`, `ORIGIN_AREA_ID`, `ORIGIN_POSTAL_CODE`, `ORIGIN_ADDRESS`, `ORIGIN_CONTACT_NAME`, `ORIGIN_CONTACT_PHONE`.
+- `SMTP_USER`, `SMTP_PASS`: invoice, status pesanan, reset password, pengingat, notifikasi admin.
+- `CRON_SECRET`: melindungi `/api/cron/*` (jadwal di `vercel.json`).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Skema ada di `prisma/schema.prisma`; perubahan diterapkan dengan `npx prisma db push`.
 
-## Deploy on Vercel
+**Setiap kali `db push` membuat tabel baru, nyalakan RLS di tabel itu:**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sql
+ALTER TABLE "NamaTabel" ENABLE ROW LEVEL SECURITY;
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Supabase membuka semua tabel di schema `public` lewat API publiknya, dan kunci anon ikut terkirim ke browser. Aplikasi mengakses database lewat Prisma sebagai `postgres` (melewati RLS), jadi RLS tanpa policy aman untuk aplikasi tapi menutup akses dari luar. Hak akses default untuk `anon`/`authenticated` sudah dicabut, jadi RLS adalah lapis kedua.
+
+## Cron (Vercel)
+
+- `/api/cron/cancel-unpaid`: membatalkan pesanan belum bayar lebih dari 24 jam, setelah cek ulang ke Midtrans.
+- `/api/cron/care-reminders`: email pengingat perawatan perhiasan dari Lemari.

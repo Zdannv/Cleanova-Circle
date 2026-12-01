@@ -11,16 +11,29 @@ const supabaseHost = (() => {
   }
 })();
 
+/**
+ * Header keamanan untuk semua halaman. Sengaja tanpa CSP penuh: Snap Midtrans, YouTube,
+ * Supabase, dan Vercel Analytics memuat skrip/iframe dari banyak domain, jadi CSP ketat
+ * berisiko memutus pembayaran. `frame-ancestors` cukup untuk mencegah situs ini dibingkai pihak lain.
+ */
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), browsing-topics=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   images: {
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
-        hostname: 'via.placeholder.com',
       },
       ...(supabaseHost
         ? [

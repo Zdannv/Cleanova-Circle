@@ -1,17 +1,11 @@
 "use server";
 
-import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { authOptions } from "../../api/auth/[...nextauth]/route";
 import prisma from "../../../lib/prisma";
+import { requireAdmin } from "../../../lib/auth-guards";
 import { normalizeVoucherCode } from "../../../lib/voucher";
 
 type Result = { ok: true } | { ok: false; error: string };
-
-async function verifyAdmin() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.role !== "ADMIN") throw new Error("Unauthorized");
-}
 
 export type VoucherInput = {
   code: string;
@@ -65,7 +59,7 @@ function validate(input: VoucherInput) {
 const isUnique = (e: unknown) => (e as { code?: string })?.code === "P2002";
 
 export async function saveVoucherAction(id: string | null, input: VoucherInput): Promise<Result> {
-  await verifyAdmin();
+  await requireAdmin();
   const v = validate(input);
   if ("error" in v) return { ok: false, error: v.error ?? "Data tidak valid." };
   try {
@@ -80,14 +74,14 @@ export async function saveVoucherAction(id: string | null, input: VoucherInput):
 }
 
 export async function setVoucherActiveAction(id: string, isActive: boolean): Promise<Result> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.voucher.update({ where: { id }, data: { isActive } });
   revalidatePath("/admin/vouchers");
   return { ok: true };
 }
 
 export async function deleteVoucherAction(id: string): Promise<Result> {
-  await verifyAdmin();
+  await requireAdmin();
   await prisma.voucher.delete({ where: { id } });
   revalidatePath("/admin/vouchers");
   return { ok: true };

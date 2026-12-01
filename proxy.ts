@@ -18,6 +18,8 @@ export default withAuth(
     return NextResponse.next();
   },
   {
+    // Tanpa ini withAuth mengarah ke /api/auth/signin dulu (dua kali redirect) dan halaman tujuan bisa hilang.
+    pages: { signIn: "/login" },
     callbacks: {
       authorized: ({ token }) => !!token,
     },

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRates } from "../../../../lib/biteship";
+import { clientIp, hitRateLimit } from "../../../../lib/rate-limit";
 
 /**
  * POST /api/shipping/rates
@@ -7,6 +8,11 @@ import { getRates } from "../../../../lib/biteship";
  * Mengembalikan daftar opsi kurir + ongkir dari ORIGIN (env) ke tujuan.
  */
 export async function POST(req: NextRequest) {
+  // Lindungi kuota API Biteship.
+  const limit = await hitRateLimit(`rates:ip:${clientIp(req.headers)}`, 60, 10 * 60 * 1000);
+  if (!limit.ok) {
+    return NextResponse.json({ success: false, pricing: [], error: "Terlalu banyak permintaan ongkir. Tunggu sebentar lalu coba lagi." }, { status: 429 });
+  }
   try {
     let body: { destinationAreaId?: string; weight?: number; couriers?: string };
     try {
