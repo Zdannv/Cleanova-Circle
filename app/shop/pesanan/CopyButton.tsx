@@ -16,7 +16,7 @@ export default function CopyButton({ text, label = "Salin" }: { text: string; la
           /* clipboard tidak tersedia */
         }
       }}
-      className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold transition-colors hover:border-ink dark:border-stone-700 dark:hover:border-white"
+      className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold transition-colors hover:border-ink"
     >
       {copied ? "Tersalin ✓" : label}
     </button>

@@ -108,26 +108,26 @@ export default async function Home() {
   const fewProducts = products.length <= 2;
 
   return (
-    <div className="min-h-screen bg-mist text-ink font-sans dark:bg-stone-950 dark:text-stone-50">
+    <div className="min-h-screen bg-mist text-ink font-sans">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-mist/85 backdrop-blur-xl dark:border-stone-800 dark:bg-stone-950/85">
+      <header className="sticky top-0 z-50 border-b border-stone-200/80 bg-mist/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px] lg:px-10">
-          <Link href="/" aria-label="Cleanova, ke beranda" className="text-plum dark:text-lavender text-[15px] sm:text-base">
+          <Link href="/" aria-label="Cleanova, ke beranda" className="text-plum text-[15px] sm:text-base">
             <Wordmark />
           </Link>
 
-          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600 dark:text-stone-300">
-            <a href="#produk" className="hover:text-ink dark:hover:text-white transition-colors">Produk</a>
-            <a href="#cara-pakai" className="hover:text-ink dark:hover:text-white transition-colors">Cara Pakai</a>
-            <a href="#komunitas" className="hover:text-ink dark:hover:text-white transition-colors">Komunitas</a>
-            <a href="#circle" className="hover:text-ink dark:hover:text-white transition-colors">Circle</a>
-            <a href="#tersedia" className="hover:text-ink dark:hover:text-white transition-colors">Tersedia Di</a>
+          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600">
+            <a href="#produk" className="hover:text-ink transition-colors">Produk</a>
+            <a href="#cara-pakai" className="hover:text-ink transition-colors">Cara Pakai</a>
+            <a href="#komunitas" className="hover:text-ink transition-colors">Komunitas</a>
+            <a href="#circle" className="hover:text-ink transition-colors">Circle</a>
+            <a href="#tersedia" className="hover:text-ink transition-colors">Tersedia Di</a>
           </nav>
 
           <div className="flex items-center gap-1 sm:gap-2">
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-200/60 dark:text-stone-200 dark:hover:bg-stone-800 transition-colors"
+              className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-200/60 transition-colors"
             >
               <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
@@ -136,7 +136,7 @@ export default async function Home() {
             </Link>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-4 sm:px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink dark:hover:bg-lavender"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-4 sm:px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-plum transition-colors"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
@@ -194,7 +194,7 @@ export default async function Home() {
         </section>
 
         {/* Marquee */}
-        <div className="overflow-hidden border-b border-amber-200/70 bg-lavender text-plum-deep dark:border-stone-800 dark:bg-amber-950 dark:text-lavender" aria-label="Keunggulan Cleanova">
+        <div className="overflow-hidden border-b border-amber-200/70 bg-lavender text-plum-deep" aria-label="Keunggulan Cleanova">
           <div className="flex w-max animate-marquee py-4">
             {[0, 1].map((dup) => (
               <ul key={dup} className="flex shrink-0 items-center" aria-hidden={dup === 1}>
@@ -213,10 +213,10 @@ export default async function Home() {
         <section className="py-16 sm:py-24">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="mb-8 sm:mb-10 flex items-end justify-between gap-6">
-              <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
-                {s.lookbook.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.lookbook.accent}</span>
+              <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink">
+                {s.lookbook.title} <span className="font-serif italic font-normal tracking-tight text-plum">{s.lookbook.accent}</span>
               </h2>
-              <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-ink dark:text-white whitespace-nowrap">
+              <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-ink whitespace-nowrap">
                 <InstagramIcon /> @cleanovaofficial
               </a>
             </div>
@@ -257,19 +257,19 @@ export default async function Home() {
         <section id="produk" className="scroll-mt-20 pb-20 sm:pb-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="flex items-end justify-between gap-6 mb-8 sm:mb-10">
-              <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
-                Produk <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">unggulan</span>
+              <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink">
+                Produk <span className="font-serif italic font-normal tracking-tight text-plum">unggulan</span>
               </h2>
-              <Link href="/shop" className="group hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-ink dark:text-white whitespace-nowrap">
+              <Link href="/shop" className="group hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-ink whitespace-nowrap">
                 Lihat semua
                 <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </Link>
             </div>
 
             {products.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-stone-300 py-20 text-center dark:border-stone-700">
-                <p className="text-stone-500 dark:text-stone-400">Produk segera hadir.</p>
-                <Link href="/shop" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-plum dark:text-lavender">
+              <div className="rounded-3xl border border-dashed border-stone-300 py-20 text-center">
+                <p className="text-stone-500">Produk segera hadir.</p>
+                <Link href="/shop" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-plum">
                   Kunjungi toko <ArrowIcon className="w-4 h-4" />
                 </Link>
               </div>
@@ -279,7 +279,7 @@ export default async function Home() {
                   const isOut = product.stock <= 0;
                   return (
                     <Link key={product.id} href={`/shop/${product.slug}`} className="group block">
-                      <div className={`relative overflow-hidden rounded-2xl bg-lavender-soft dark:bg-stone-900 aspect-square`}>
+                      <div className={`relative overflow-hidden rounded-2xl bg-lavender-soft aspect-square`}>
                         {product.imageUrl ? (
                           <Image
                             src={product.imageUrl}
@@ -302,9 +302,9 @@ export default async function Home() {
                         </span>
                       </div>
                       <div className={`mt-3 flex flex-col gap-1 sm:mt-4 ${fewProducts ? "sm:flex-row sm:items-start sm:justify-between sm:gap-4" : "xl:flex-row xl:items-start xl:justify-between xl:gap-4"}`}>
-                        <h3 className="font-semibold text-[15px] sm:text-lg text-ink dark:text-white leading-snug">{product.name}</h3>
+                        <h3 className="font-semibold text-[15px] sm:text-lg text-ink leading-snug">{product.name}</h3>
                         <div className={`flex items-baseline gap-2 ${fewProducts ? "sm:block sm:text-right" : "xl:block xl:text-right"}`}>
-                          <p className="font-semibold text-[15px] sm:text-lg text-plum dark:text-lavender whitespace-nowrap">{formatRupiah(product.price)}</p>
+                          <p className="font-semibold text-[15px] sm:text-lg text-plum whitespace-nowrap">{formatRupiah(product.price)}</p>
                           {product.compareAtPrice && product.compareAtPrice > product.price && (
                             <p className="text-xs text-stone-400 line-through">{formatRupiah(product.compareAtPrice)}</p>
                           )}
@@ -316,20 +316,20 @@ export default async function Home() {
               </div>
             )}
 
-            <Link href="/shop" className="mt-10 flex sm:hidden items-center justify-center gap-2 rounded-full border border-stone-300 py-3.5 text-sm font-semibold dark:border-stone-700">
+            <Link href="/shop" className="mt-10 flex sm:hidden items-center justify-center gap-2 rounded-full border border-stone-300 py-3.5 text-sm font-semibold">
               Lihat semua produk <ArrowIcon className="w-4 h-4" />
             </Link>
           </div>
         </section>
 
         {/* Cara Pakai: video */}
-        <section id="cara-pakai" className="scroll-mt-20 bg-white py-20 sm:py-28 dark:bg-stone-900">
+        <section id="cara-pakai" className="scroll-mt-20 bg-white py-20 sm:py-28">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
-                {s.steps.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.steps.accent}</span>
+              <h2 className="display text-4xl sm:text-5xl lg:text-6xl text-ink">
+                {s.steps.title} <span className="font-serif italic font-normal tracking-tight text-plum">{s.steps.accent}</span>
               </h2>
-              <span className="rounded-full bg-lavender-soft px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-plum dark:bg-stone-800 dark:text-lavender">{s.steps.badge}</span>
+              <span className="rounded-full bg-lavender-soft px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-plum">{s.steps.badge}</span>
             </div>
 
             <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
@@ -357,16 +357,16 @@ export default async function Home() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="mb-8 sm:mb-10 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="eyebrow text-amber-700 dark:text-amber-300">{s.reels.eyebrow}</p>
-                <h2 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
-                  {s.reels.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.reels.accent}</span>
+                <p className="eyebrow text-amber-700">{s.reels.eyebrow}</p>
+                <h2 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl text-ink">
+                  {s.reels.title} <span className="font-serif italic font-normal tracking-tight text-plum">{s.reels.accent}</span>
                 </h2>
               </div>
               <div className="flex gap-2">
-                <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink">
+                <a href={s.links.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum transition-colors">
                   <InstagramIcon /> Instagram
                 </a>
-                <a href={s.links.tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors dark:border-stone-700 dark:text-white">
+                <a href={s.links.tiktok} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors">
                   <TikTokIcon /> TikTok
                 </a>
               </div>
@@ -506,11 +506,11 @@ export default async function Home() {
         <section className="py-20 sm:py-28">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-end lg:gap-6 lg:px-10">
             <div className="lg:col-span-4 lg:pb-4">
-              <p className="eyebrow text-amber-700 dark:text-amber-300">{s.cares.eyebrow}</p>
-              <h2 className="display mt-4 text-4xl sm:text-5xl text-ink dark:text-white">
-                {s.cares.title} <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{s.cares.accent}</span>
+              <p className="eyebrow text-amber-700">{s.cares.eyebrow}</p>
+              <h2 className="display mt-4 text-4xl sm:text-5xl text-ink">
+                {s.cares.title} <span className="font-serif italic font-normal tracking-tight text-plum">{s.cares.accent}</span>
               </h2>
-              {s.cares.text && <p className="mt-5 max-w-sm text-stone-600 dark:text-stone-400">{s.cares.text}</p>}
+              {s.cares.text && <p className="mt-5 max-w-sm text-stone-600">{s.cares.text}</p>}
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-8">
               {s.cares.media.slice(0, 2).map((media, i) => (

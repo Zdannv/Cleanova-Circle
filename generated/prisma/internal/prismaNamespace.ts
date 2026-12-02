@@ -2081,6 +2081,7 @@ export const UserScalarFieldEnum = {
   password: 'password',
   role: 'role',
   acceptsMarketing: 'acceptsMarketing',
+  emailVerifiedAt: 'emailVerifiedAt',
   createdAt: 'createdAt'
 } as const
 
@@ -2206,12 +2207,17 @@ export const OrderScalarFieldEnum = {
   courierService: 'courierService',
   destinationAreaId: 'destinationAreaId',
   trackingNumber: 'trackingNumber',
+  biteshipTrackingId: 'biteshipTrackingId',
+  trackingInfo: 'trackingInfo',
+  trackingCheckedAt: 'trackingCheckedAt',
+  paymentRemindedAt: 'paymentRemindedAt',
   notes: 'notes',
   voucherCode: 'voucherCode',
   discountAmount: 'discountAmount',
   paymentUrl: 'paymentUrl',
   paidAt: 'paidAt',
   shippedAt: 'shippedAt',
+  completedAt: 'completedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

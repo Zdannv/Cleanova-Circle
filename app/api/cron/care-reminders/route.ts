@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../../../lib/prisma";
+import { rejectUnlessCron } from "../../../../lib/cron";
 import { sendMail } from "../../../../lib/mail";
 import { careReminderEmail, siteUrl, unsubscribeToken, type ReminderItem } from "../../../../lib/care-mail";
 
@@ -13,12 +14,8 @@ const MAX_USERS_PER_RUN = 150;
  * (lastRemindedAt di-reset saat member menandai "sudah dibersihkan").
  */
 export async function GET(req: NextRequest) {
-  if (!process.env.CRON_SECRET) {
-    return NextResponse.json({ error: "Server misconfiguration" }, { status: 500 });
-  }
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = rejectUnlessCron(req);
+  if (denied) return denied;
 
   const now = Date.now();
   const items = await prisma.jewelryItem.findMany({

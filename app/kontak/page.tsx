@@ -52,13 +52,13 @@ export default async function ContactPage() {
             target="_blank"
             rel="noopener noreferrer"
             className={`group flex flex-col rounded-3xl p-6 transition-colors ${
-              card.primary ? "bg-plum-deep text-white hover:bg-plum sm:col-span-2" : "border border-stone-200/80 bg-white hover:border-plum/40 dark:border-stone-800 dark:bg-stone-900"
+              card.primary ? "bg-plum-deep text-white hover:bg-plum sm:col-span-2" : "border border-stone-200/80 bg-white hover:border-plum/40"
             }`}
             style={{ textDecoration: "none" }}
           >
-            <span className={`grid h-11 w-11 place-items-center rounded-2xl ${card.primary ? "bg-white/15 text-white" : "bg-lavender-soft text-plum dark:bg-stone-800 dark:text-lavender"}`}>{card.icon}</span>
+            <span className={`grid h-11 w-11 place-items-center rounded-2xl ${card.primary ? "bg-white/15 text-white" : "bg-lavender-soft text-plum"}`}>{card.icon}</span>
             <span className={`mt-5 text-xs font-semibold uppercase tracking-[0.18em] ${card.primary ? "text-lavender" : "text-stone-400"}`}>{card.label}</span>
-            <span className={`mt-1 text-xl font-semibold ${card.primary ? "text-white" : "text-ink dark:text-white"}`}>{card.value}</span>
+            <span className={`mt-1 text-xl font-semibold ${card.primary ? "text-white" : "text-ink"}`}>{card.value}</span>
             <span className={`mt-1 text-sm ${card.primary ? "text-white/70" : "text-stone-500"}`}>{card.note}</span>
           </a>
         ))}

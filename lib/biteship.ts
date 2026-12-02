@@ -347,3 +347,45 @@ export async function createBiteshipOrder(
     return { success: false, error: "Gagal menghubungi Biteship saat membuat order." };
   }
 }
+
+
+/* ============================================================
+ * TRACKING
+ * ============================================================ */
+
+/**
+ * Ambil riwayat perjalanan paket. Pesanan yang di-pickup lewat Biteship memakai tracking id;
+ * resi manual memakai pelacakan publik (resi + kode kurir). Tiap panggilan bisa dikenai biaya
+ * (±Rp10 di paket Starter), jadi jangan dipanggil langsung dari halaman — lewat lib/tracking.ts.
+ */
+export async function fetchBiteshipTracking(input: {
+  trackingId?: string | null;
+  waybill?: string | null;
+  courier?: string | null;
+}): Promise<{ success: true; data: unknown } | { success: false; error: string }> {
+  const apiKey = getApiKey();
+  if (!apiKey) return { success: false, error: "BITESHIP_API_KEY belum diset." };
+
+  const path = input.trackingId
+    ? `/v1/trackings/${encodeURIComponent(input.trackingId)}`
+    : input.waybill && input.courier
+      ? `/v1/trackings/${encodeURIComponent(input.waybill)}/couriers/${encodeURIComponent(input.courier)}`
+      : null;
+  if (!path) return { success: false, error: "Resi atau kurir belum lengkap." };
+
+  try {
+    const res = await fetch(`${BITESHIP_BASE_URL}${path}`, {
+      headers: { authorization: apiKey },
+      cache: "no-store",
+      signal: AbortSignal.timeout(6000),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.success) {
+      return { success: false, error: data?.error || data?.message || `Biteship tracking error (${res.status}).` };
+    }
+    return { success: true, data };
+  } catch (err) {
+    console.error("[biteship] tracking error:", err instanceof Error ? err.message : err);
+    return { success: false, error: "Gagal menghubungi Biteship." };
+  }
+}

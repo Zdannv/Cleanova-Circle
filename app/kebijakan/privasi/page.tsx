@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       title="Kebijakan"
       accent="privasi."
       intro="Kami hanya mengumpulkan data yang perlu untuk mengirim pesanan dan menjalankan Cleanova Circle — dan kamu tetap memegang kendali."
-      updated="30 November 2026"
+      updated="2 Desember 2026"
       current="/kebijakan/privasi"
     >
       <h2>Data yang kami kumpulkan</h2>
@@ -53,10 +53,11 @@ export default function PrivacyPage() {
       <ul>
         <li>mengakses dan memperbaiki data akunmu (sebagian bisa langsung di halaman Profil);</li>
         <li>menarik persetujuan email promo kapan saja;</li>
-        <li>meminta salinan atau penghapusan data dan akunmu.</li>
+        <li>menghapus akunmu sendiri lewat halaman Profil, atau meminta salinan maupun penghapusan datamu.</li>
       </ul>
       <p>
-        Ajukan permintaan lewat <Link href="/kontak">kontak kami</Link>. Kami menindaklanjuti paling lambat 3 × 24 jam setelah identitasmu
+        Menghapus akun ikut menghapus Lemari, Galeri, ulasan, komentar, dan fotonya. Catatan pesanan tetap disimpan seperti dijelaskan di
+        atas. Untuk permintaan lain, ajukan lewat <Link href="/kontak">kontak kami</Link>. Kami menindaklanjuti paling lambat 3 × 24 jam setelah identitasmu
         terverifikasi.
       </p>
 

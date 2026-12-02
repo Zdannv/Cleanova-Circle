@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (session?.user) redirect(next);
 
   return (
-    <Suspense fallback={<div className="min-h-screen bg-mist dark:bg-stone-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-mist" />}>
       <LoginClient next={next} />
     </Suspense>
   );

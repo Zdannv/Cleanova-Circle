@@ -250,7 +250,7 @@ export default function VideoPlayerClient({
 
   const duration = formatDuration(video.durationSeconds);
   const inputCls =
-    "w-full rounded-2xl border border-stone-200 bg-white p-4 text-sm text-ink placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 resize-none dark:border-stone-700 dark:bg-stone-900 dark:text-white dark:focus:ring-amber-900/40";
+    "w-full rounded-2xl border border-stone-200 bg-white p-4 text-sm text-ink placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 resize-none";
 
   /* ---------- Blok tampilan ---------- */
 
@@ -296,20 +296,20 @@ export default function VideoPlayerClient({
   const header = (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-lavender-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-plum dark:bg-stone-800 dark:text-lavender">
+        <span className="rounded-full bg-lavender-soft px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-plum">
           {video.Category?.name || "Video"}
         </span>
-        {duration && <span className="text-xs font-medium text-stone-500 dark:text-stone-400">{duration}</span>}
+        {duration && <span className="text-xs font-medium text-stone-500">{duration}</span>}
         {completed ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
             <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
             Selesai ditonton
           </span>
         ) : initialWatchedSeconds > 0 ? (
-          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">Sedang ditonton</span>
+          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">Sedang ditonton</span>
         ) : null}
       </div>
-      <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl dark:text-white">{video.title}</h1>
+      <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl">{video.title}</h1>
 
       <div className="mt-5 flex flex-wrap gap-2">
         <button
@@ -317,7 +317,7 @@ export default function VideoPlayerClient({
           onClick={toggleLike}
           aria-pressed={liked}
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
-            liked ? "bg-rose-500 text-white hover:bg-rose-600" : "border border-stone-200 bg-white text-stone-700 hover:border-ink dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+            liked ? "bg-rose-500 text-white hover:bg-rose-600" : "border border-stone-200 bg-white text-stone-700 hover:border-ink"
           }`}
         >
           <svg className={`h-4 w-4 ${liked ? "fill-current" : "fill-none"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -330,7 +330,7 @@ export default function VideoPlayerClient({
           onClick={toggleBookmark}
           aria-pressed={bookmarked}
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
-            bookmarked ? "bg-ink text-white dark:bg-white dark:text-ink" : "border border-stone-200 bg-white text-stone-700 hover:border-ink dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+            bookmarked ? "bg-ink text-white" : "border border-stone-200 bg-white text-stone-700 hover:border-ink"
           }`}
         >
           <svg className={`h-4 w-4 ${bookmarked ? "fill-current" : "fill-none"}`} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
@@ -341,7 +341,7 @@ export default function VideoPlayerClient({
         <button
           type="button"
           onClick={share}
-          className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 hover:border-ink transition-colors dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+          className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white px-4 py-2.5 text-sm font-semibold text-stone-700 hover:border-ink transition-colors"
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M7.217 10.907a2.25 2.25 0 1 0 0 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186 9.566-5.314m-9.566 7.5 9.566 5.314m0 0a2.25 2.25 0 1 0 3.935 2.186 2.25 2.25 0 0 0-3.935-2.186Zm0-12.814a2.25 2.25 0 1 0 3.933-2.185 2.25 2.25 0 0 0-3.933 2.185Z" />
@@ -359,13 +359,13 @@ export default function VideoPlayerClient({
 
   const details = (
     <div className="space-y-6">
-      {video.description && <p className="whitespace-pre-wrap text-base leading-relaxed text-stone-600 dark:text-stone-300">{video.description}</p>}
+      {video.description && <p className="whitespace-pre-wrap text-base leading-relaxed text-stone-600">{video.description}</p>}
       {video.toolsNeeded.length > 0 && (
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">Yang kamu butuhkan</h2>
+        <div className="rounded-2xl border border-stone-200/80 bg-white p-5">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">Yang kamu butuhkan</h2>
           <ul className="mt-3 flex flex-wrap gap-2">
             {video.toolsNeeded.map((tool, i) => (
-              <li key={i} className="rounded-full bg-lavender-soft px-3 py-1.5 text-sm font-medium text-plum dark:bg-stone-800 dark:text-lavender">
+              <li key={i} className="rounded-full bg-lavender-soft px-3 py-1.5 text-sm font-medium text-plum">
                 {tool}
               </li>
             ))}
@@ -376,7 +376,7 @@ export default function VideoPlayerClient({
   );
 
   const notes = (
-    <section className="rounded-3xl border border-stone-200/80 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900">
+    <section className="rounded-3xl border border-stone-200/80 bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold tracking-tight">Catatan pribadi</h2>
         <span className="text-xs text-stone-400">Hanya kamu yang bisa melihat</span>
@@ -386,7 +386,7 @@ export default function VideoPlayerClient({
         <button
           type="submit"
           disabled={!newNote.trim() || isPending}
-          className="mt-2 w-full rounded-full bg-ink py-2.5 text-sm font-semibold text-white hover:bg-plum transition-colors disabled:opacity-40 dark:bg-white dark:text-ink"
+          className="mt-2 w-full rounded-full bg-ink py-2.5 text-sm font-semibold text-white hover:bg-plum transition-colors disabled:opacity-40"
         >
           Simpan catatan
         </button>
@@ -396,8 +396,8 @@ export default function VideoPlayerClient({
           <li className="py-4 text-center text-sm text-stone-400">Belum ada catatan.</li>
         ) : (
           initialNotes.map((n) => (
-            <li key={n.id} className="group relative rounded-2xl bg-mist p-4 pr-10 dark:bg-stone-950">
-              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-700 dark:text-stone-300">{n.content}</p>
+            <li key={n.id} className="group relative rounded-2xl bg-mist p-4 pr-10">
+              <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-700">{n.content}</p>
               <button
                 type="button"
                 onClick={() => deleteNote(n.id)}
@@ -415,7 +415,7 @@ export default function VideoPlayerClient({
 
   const renderComment = (c: Comment, isReply = false) => (
     <div key={c.id} className={`group relative flex gap-3 ${isReply ? "ml-10 mt-3 sm:ml-12" : ""}`}>
-      <span className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft dark:bg-stone-800">
+      <span className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft">
         {c.User.avatar ? (
           <Image src={`/avatar/${c.User.avatar}`} alt="" fill sizes="36px" className="object-contain p-0.5" />
         ) : (
@@ -423,14 +423,14 @@ export default function VideoPlayerClient({
         )}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="rounded-2xl rounded-tl-md bg-white px-4 py-3 dark:bg-stone-900">
+        <div className="rounded-2xl rounded-tl-md bg-white px-4 py-3">
           <div className="flex items-baseline justify-between gap-3">
             <p className="truncate text-sm font-semibold">{c.User.name}</p>
             <p className="whitespace-nowrap text-[11px] text-stone-400">
               {new Date(c.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
             </p>
           </div>
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-600 dark:text-stone-300">{c.content}</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-600">{c.content}</p>
         </div>
         <div className="mt-1.5 flex gap-4 px-2 text-xs font-medium text-stone-500">
           {!isReply && (
@@ -448,7 +448,7 @@ export default function VideoPlayerClient({
           <form onSubmit={(e) => { e.preventDefault(); submitComment(replyContent, c.id); }} className="mt-3">
             <textarea autoFocus className={`${inputCls} min-h-[70px]`} placeholder={`Balas ${c.User.name}…`} value={replyContent} maxLength={COMMENT_MAX} onChange={(e) => setReplyContent(e.target.value)} />
             <div className="mt-2 flex justify-end">
-              <button type="submit" disabled={!replyContent.trim() || isPending} className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-white hover:bg-plum disabled:opacity-40 dark:bg-white dark:text-ink">
+              <button type="submit" disabled={!replyContent.trim() || isPending} className="rounded-full bg-ink px-5 py-2 text-xs font-semibold text-white hover:bg-plum disabled:opacity-40">
                 Kirim balasan
               </button>
             </div>
@@ -462,19 +462,19 @@ export default function VideoPlayerClient({
     <section>
       <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
         Diskusi komunitas
-        <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-sm text-plum dark:bg-stone-800 dark:text-lavender">{initialComments.length}</span>
+        <span className="rounded-full bg-lavender-soft px-2.5 py-0.5 text-sm text-plum">{initialComments.length}</span>
       </h2>
       <form onSubmit={(e) => { e.preventDefault(); submitComment(newComment); }} className="mt-4">
         <textarea className={`${inputCls} min-h-[100px]`} placeholder="Punya pertanyaan atau tips? Tulis di sini…" value={newComment} maxLength={COMMENT_MAX} onChange={(e) => setNewComment(e.target.value)} />
         <div className="mt-2 flex justify-end">
-          <button type="submit" disabled={!newComment.trim() || isPending} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum transition-colors disabled:opacity-40 dark:bg-white dark:text-ink">
+          <button type="submit" disabled={!newComment.trim() || isPending} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum transition-colors disabled:opacity-40">
             Kirim komentar
           </button>
         </div>
       </form>
       <div className="mt-6 space-y-5">
         {topLevel.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-stone-300 py-8 text-center text-sm text-stone-500 dark:border-stone-700">Jadilah yang pertama berdiskusi.</p>
+          <p className="rounded-2xl border border-dashed border-stone-300 py-8 text-center text-sm text-stone-500">Jadilah yang pertama berdiskusi.</p>
         ) : (
           topLevel.map((c) => (
             <div key={`t-${c.id}`}>
@@ -505,7 +505,7 @@ export default function VideoPlayerClient({
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link href="/dashboard/videos" className="group mb-6 inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-ink dark:text-stone-400 dark:hover:text-white">
+      <Link href="/dashboard/videos" className="group mb-6 inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-ink">
         <svg className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" /></svg>
         Pustaka video
       </Link>
@@ -534,7 +534,7 @@ export default function VideoPlayerClient({
         </div>
       )}
 
-      {relatedBlock && <div className="mt-14 border-t border-stone-200/80 pt-10 dark:border-stone-800">{relatedBlock}</div>}
+      {relatedBlock && <div className="mt-14 border-t border-stone-200/80 pt-10">{relatedBlock}</div>}
     </div>
   );
 }

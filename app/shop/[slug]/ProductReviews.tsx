@@ -17,7 +17,7 @@ function StarRow({ value, size = "h-4 w-4" }: { value: number; size?: string }) 
   return (
     <span className="inline-flex" aria-label={`${value} dari 5 bintang`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <svg key={i} className={`${size} ${i <= Math.round(value) ? "text-amber-500" : "text-stone-300 dark:text-stone-700"}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <svg key={i} className={`${size} ${i <= Math.round(value) ? "text-amber-500" : "text-stone-300"}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path d={STAR} />
         </svg>
       ))}
@@ -48,14 +48,14 @@ export default function ProductReviews({
   const photoCount = reviews.filter((r) => r.photoUrl).length;
 
   return (
-    <section id="ulasan" className="mt-20 scroll-mt-24 border-t border-stone-200/80 pt-12 dark:border-stone-800">
+    <section id="ulasan" className="mt-20 scroll-mt-24 border-t border-stone-200/80 pt-12">
       <div className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 className="text-2xl font-semibold tracking-tight">
-            Ulasan <span className="font-serif font-normal italic text-plum dark:text-lavender">pembeli</span>
+            Ulasan <span className="font-serif font-normal italic text-plum">pembeli</span>
           </h2>
           {summary.count > 0 ? (
-            <div className="mt-5 rounded-3xl bg-white p-5 dark:bg-stone-900">
+            <div className="mt-5 rounded-3xl bg-white p-5">
               <div className="flex items-end gap-3">
                 <span className="text-5xl font-semibold tracking-tight">{summary.average.toFixed(1)}</span>
                 <span className="pb-1.5">
@@ -70,7 +70,7 @@ export default function ProductReviews({
                   return (
                     <li key={r} className="flex items-center gap-2 text-xs text-stone-500">
                       <span className="w-3 text-right">{r}</span>
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-100">
                         <span className="block h-full rounded-full bg-amber-500" style={{ width: `${pct}%` }} />
                       </span>
                       <span className="w-6 text-right tabular-nums">{n}</span>
@@ -86,20 +86,20 @@ export default function ProductReviews({
           <div className="mt-5">
             {eligible ? (
               mine && !writing ? (
-                <div className="rounded-2xl border border-stone-200/80 p-4 text-sm dark:border-stone-800">
+                <div className="rounded-2xl border border-stone-200/80 p-4 text-sm">
                   <p className="font-semibold">Ulasanmu {mine.hidden && <span className="text-xs font-normal text-rose-600">(disembunyikan admin)</span>}</p>
                   <div className="mt-1"><StarRow value={mine.rating} /></div>
-                  <button type="button" onClick={() => setWriting(true)} className="mt-2 block font-semibold text-plum hover:underline dark:text-lavender">Ubah ulasan</button>
+                  <button type="button" onClick={() => setWriting(true)} className="mt-2 block font-semibold text-plum hover:underline">Ubah ulasan</button>
                 </div>
               ) : !writing ? (
-                <button type="button" onClick={() => setWriting(true)} className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink">
+                <button type="button" onClick={() => setWriting(true)} className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-plum">
                   Tulis ulasan
                 </button>
               ) : null
             ) : !isLoggedIn ? (
               <p className="text-sm text-stone-500">
                 Sudah beli produk ini?{" "}
-                <Link href={`/login?callbackUrl=/shop/${productSlug}%23ulasan`} className="font-semibold text-plum underline underline-offset-4 dark:text-lavender">Masuk</Link> untuk menulis ulasan.
+                <Link href={`/login?callbackUrl=/shop/${productSlug}%23ulasan`} className="font-semibold text-plum underline underline-offset-4">Masuk</Link> untuk menulis ulasan.
               </p>
             ) : null}
           </div>
@@ -110,26 +110,26 @@ export default function ProductReviews({
 
           {photoCount > 0 && (
             <div className="mb-4 flex gap-2">
-              <button type="button" onClick={() => setWithPhotoOnly(false)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${!withPhotoOnly ? "bg-ink text-white dark:bg-white dark:text-ink" : "bg-white text-stone-600 dark:bg-stone-900 dark:text-stone-300"}`}>
+              <button type="button" onClick={() => setWithPhotoOnly(false)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${!withPhotoOnly ? "bg-ink text-white" : "bg-white text-stone-600"}`}>
                 Semua ({reviews.length})
               </button>
-              <button type="button" onClick={() => setWithPhotoOnly(true)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${withPhotoOnly ? "bg-ink text-white dark:bg-white dark:text-ink" : "bg-white text-stone-600 dark:bg-stone-900 dark:text-stone-300"}`}>
+              <button type="button" onClick={() => setWithPhotoOnly(true)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${withPhotoOnly ? "bg-ink text-white" : "bg-white text-stone-600"}`}>
                 Dengan foto ({photoCount})
               </button>
             </div>
           )}
 
           {shown.length > 0 && (
-            <ul className="divide-y divide-stone-200/80 dark:divide-stone-800">
+            <ul className="divide-y divide-stone-200/80">
               {shown.map((r) => (
                 <li key={r.id} className="flex gap-4 py-5 first:pt-0">
-                  <span className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft dark:bg-stone-800">
+                  <span className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft">
                     <Image src={`/avatar/${r.avatar || "1.png"}`} alt="" fill sizes="40px" className="object-contain p-1" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="text-sm font-semibold">{r.author}{r.isMine && <span className="font-normal text-stone-400"> (kamu)</span>}</span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
                         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
                         Pembelian terverifikasi
                       </span>
@@ -138,7 +138,7 @@ export default function ProductReviews({
                       <StarRow value={r.rating} size="h-3.5 w-3.5" />
                       <span className="text-xs text-stone-400">{dateID(r.createdAt)}</span>
                     </div>
-                    <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-stone-700 dark:text-stone-200">{r.text}</p>
+                    <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-stone-700">{r.text}</p>
                     {r.photoUrl && (
                       <a href={r.photoUrl} target="_blank" rel="noopener noreferrer" className="relative mt-3 block h-28 w-28 overflow-hidden rounded-xl bg-lavender-soft">
                         <Image src={r.photoUrl} alt={`Foto dari ${r.author}`} fill unoptimized sizes="112px" className="object-cover transition-transform hover:scale-105" />
@@ -191,13 +191,13 @@ function ReviewForm({ productId, initial, onDone }: { productId: string; initial
   };
 
   return (
-    <form onSubmit={submit} className="mb-8 rounded-3xl border border-stone-200/80 bg-white p-5 sm:p-6 dark:border-stone-800 dark:bg-stone-900">
+    <form onSubmit={submit} className="mb-8 rounded-3xl border border-stone-200/80 bg-white p-5 sm:p-6">
       <p className="font-semibold">{initial ? "Ubah ulasanmu" : "Bagaimana produknya?"}</p>
       <div className="mt-3 flex items-center gap-3">
         <div role="radiogroup" aria-label="Rating" className="flex" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((i) => (
             <button key={i} type="button" role="radio" aria-checked={rating === i} aria-label={`${i} bintang`} onClick={() => setRating(i)} onMouseEnter={() => setHover(i)} className="p-0.5">
-              <svg className={`h-8 w-8 transition-colors ${i <= (hover || rating) ? "text-amber-500" : "text-stone-300 dark:text-stone-700"}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <svg className={`h-8 w-8 transition-colors ${i <= (hover || rating) ? "text-amber-500" : "text-stone-300"}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path d={STAR} />
               </svg>
             </button>
@@ -213,13 +213,13 @@ function ReviewForm({ productId, initial, onDone }: { productId: string; initial
         onChange={(e) => setText(e.target.value.slice(0, 600))}
         rows={4}
         placeholder="Dipakai untuk perhiasan apa? Bagaimana hasilnya?"
-        className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm focus:border-plum/40 focus:outline-none focus:ring-2 focus:ring-lavender/50 dark:border-stone-700 dark:bg-stone-800"
+        className="mt-1.5 w-full rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-sm focus:border-plum/40 focus:outline-none focus:ring-2 focus:ring-lavender/50"
       />
       <p className="mt-1 text-right text-xs text-stone-400">{text.length}/600</p>
 
       <div className="mt-2 flex flex-wrap items-start gap-4">
         <PhotoUpload value={photo} onChange={setPhoto} folder="ulasan" label="Foto (opsional)" className="w-28" placeholder="Tambah foto" />
-        <label className="flex max-w-sm flex-1 cursor-pointer items-start gap-3 rounded-2xl bg-lavender-soft/60 p-3 text-sm dark:bg-stone-800">
+        <label className="flex max-w-sm flex-1 cursor-pointer items-start gap-3 rounded-2xl bg-lavender-soft/60 p-3 text-sm">
           <input type="checkbox" checked={shareGlow} onChange={(e) => setShareGlow(e.target.checked)} className="mt-0.5 h-4 w-4 accent-plum" />
           <span>
             <span className="font-semibold">Bagikan juga ke Galeri Kilau</span>
@@ -229,12 +229,12 @@ function ReviewForm({ productId, initial, onDone }: { productId: string; initial
       </div>
 
       {shareGlow && (
-        <div className="mt-4 grid gap-4 rounded-2xl border border-dashed border-stone-300 p-4 sm:grid-cols-3 dark:border-stone-700">
+        <div className="mt-4 grid gap-4 rounded-2xl border border-dashed border-stone-300 p-4 sm:grid-cols-3">
           <PhotoUpload value={before} onChange={setBefore} folder="galeri" label="Sebelum" />
           <PhotoUpload value={after} onChange={setAfter} folder="galeri" label="Sesudah" />
           <label className="text-sm">
             <span className="font-medium">Jenis barang</span>
-            <select value={type} onChange={(e) => setType(e.target.value)} className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm dark:border-stone-700 dark:bg-stone-900">
+            <select value={type} onChange={(e) => setType(e.target.value)} className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm">
               {CARE_PROFILES.map((p) => (
                 <option key={p.key} value={p.key}>{p.label}</option>
               ))}
@@ -265,8 +265,8 @@ function ReviewForm({ productId, initial, onDone }: { productId: string; initial
           <span />
         )}
         <div className="flex gap-2">
-          <button type="button" onClick={onDone} className="rounded-full px-5 py-2.5 text-sm font-semibold text-stone-500 hover:text-ink dark:hover:text-white">Batal</button>
-          <button type="submit" disabled={pending} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-50 dark:bg-white dark:text-ink">
+          <button type="button" onClick={onDone} className="rounded-full px-5 py-2.5 text-sm font-semibold text-stone-500 hover:text-ink">Batal</button>
+          <button type="submit" disabled={pending} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-50">
             {pending ? "Menyimpan…" : "Kirim ulasan"}
           </button>
         </div>

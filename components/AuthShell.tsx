@@ -12,7 +12,7 @@ type AuthShellProps = {
 /** Tata letak bersama halaman masuk & daftar: foto brand di kiri, form di kanan. */
 export default function AuthShell({ title, accent, subtitle, children }: AuthShellProps) {
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-mist text-ink font-sans dark:bg-stone-950 dark:text-white">
+    <div className="min-h-screen grid lg:grid-cols-2 bg-mist text-ink font-sans">
       <aside className="relative hidden lg:block overflow-hidden bg-plum-deep">
         <Image
           src="/landing-page/671129876_17900392704423715_6523539329292204971_n..jpg"
@@ -36,21 +36,21 @@ export default function AuthShell({ title, accent, subtitle, children }: AuthShe
 
       <main className="flex min-h-screen flex-col px-4 py-6 sm:px-10 sm:py-8">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" aria-label="Cleanova, ke beranda" className="text-[15px] text-plum dark:text-lavender">
+          <Link href="/" aria-label="Cleanova, ke beranda" className="text-[15px] text-plum">
             <Wordmark />
           </Link>
-          <Link href="/" className="text-sm text-stone-500 hover:text-ink dark:text-stone-400 dark:hover:text-white transition-colors">
+          <Link href="/" className="text-sm text-stone-500 hover:text-ink transition-colors">
             &larr; Beranda
           </Link>
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10">
           <div className="w-full max-w-md animate-rise">
-            <h1 className="display text-4xl sm:text-5xl text-ink dark:text-white">
+            <h1 className="display text-4xl sm:text-5xl text-ink">
               {title}{" "}
-              <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{accent}</span>
+              <span className="font-serif italic font-normal tracking-tight text-plum">{accent}</span>
             </h1>
-            <p className="mt-4 text-stone-500 dark:text-stone-400 leading-relaxed">{subtitle}</p>
+            <p className="mt-4 text-stone-500 leading-relaxed">{subtitle}</p>
             <div className="mt-10">{children}</div>
           </div>
         </div>

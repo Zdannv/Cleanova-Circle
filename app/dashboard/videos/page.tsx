@@ -60,8 +60,8 @@ export default async function VideosPage({
   const chip = (active: boolean) =>
     `inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
       active
-        ? "bg-ink text-white dark:bg-white dark:text-ink"
-        : "border border-stone-200 bg-white text-stone-700 hover:border-ink dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+        ? "bg-ink text-white"
+        : "border border-stone-200 bg-white text-stone-700 hover:border-ink"
     }`;
   const withQuery = (cat?: string) => {
     const params = new URLSearchParams();
@@ -91,7 +91,7 @@ export default async function VideosPage({
               name="q"
               defaultValue={query}
               placeholder="Cari judul atau topik…"
-              className="w-full rounded-full border border-stone-200 bg-white py-3 pl-11 pr-4 text-sm placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-900"
+              className="w-full rounded-full border border-stone-200 bg-white py-3 pl-11 pr-4 text-sm placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
             />
           </label>
         </form>
@@ -108,7 +108,7 @@ export default async function VideosPage({
             <li key={c.id}>
               <Link href={withQuery(c.id)} className={chip(category === c.id)}>
                 {c.name}
-                <span className={category === c.id ? "text-white/60 dark:text-ink/50" : "text-stone-400"}>{c._count.videos}</span>
+                <span className={category === c.id ? "text-white/60" : "text-stone-400"}>{c._count.videos}</span>
               </Link>
             </li>
           ))}

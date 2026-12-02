@@ -4,12 +4,14 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createPasswordLinkAction, createUserAction, deleteUserAction, setUserRoleAction, type ActionResult } from "../actions";
-import { AdminPageHeader, Badge, EmptyRow, Field, StatCard, btn, inputCls } from "../ui";
+import { AdminPageHeader, Badge, EmptyRow, Field, Pager, StatCard, btn, inputCls } from "../ui";
+import { useListParams, useSearchBox } from "../useListParams";
 
 type Member = {
   id: string;
   name: string;
   email: string | null;
+  emailVerified: boolean;
   phone: string | null;
   role: "USER" | "ADMIN";
   avatar: string | null;
@@ -26,11 +28,22 @@ const handle = (res: ActionResult, ok: string) => {
   return res.ok;
 };
 
-export default function MembersManager({ users, currentUserId }: { users: Member[]; currentUserId: string }) {
+type Props = {
+  users: Member[];
+  currentUserId: string;
+  stats: { all: number; admins: number; subscribers: number; thisMonth: number };
+  query: string;
+  role: "" | "USER" | "ADMIN";
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export default function MembersManager({ users, currentUserId, stats, query, role, page, pageSize, total }: Props) {
   const router = useRouter();
+  const { href, go, pending: loading } = useListParams();
+  const [search, setSearch] = useSearchBox(go, query);
   const [isPending, startTransition] = useTransition();
-  const [query, setQuery] = useState("");
-  const [role, setRole] = useState<"" | "USER" | "ADMIN">("");
   const [open, setOpen] = useState(false);
   const [resetFor, setResetFor] = useState<Member | null>(null);
   const [resetLink, setResetLink] = useState<{ url: string; emailed: boolean } | null>(null);
@@ -42,18 +55,6 @@ export default function MembersManager({ users, currentUserId }: { users: Member
       setResetLink({ url: res.url, emailed: res.emailed });
       if (sendEmail) toast[res.emailed ? "success" : "error"](res.emailed ? `Link dikirim ke ${u.email}.` : "Email gagal terkirim — salin link dan kirim lewat WA.");
     });
-
-  const q = query.trim().toLowerCase();
-  const filtered = users.filter(
-    (u) => (!role || u.role === role) && (!q || u.name.toLowerCase().includes(q) || (u.email ?? "").includes(q) || (u.phone ?? "").includes(q))
-  );
-  const admins = users.filter((u) => u.role === "ADMIN").length;
-  const subscribers = users.filter((u) => u.acceptsMarketing && u.email).length;
-  const thisMonth = users.filter((u) => {
-    const d = new Date(u.createdAt);
-    const n = new Date();
-    return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear();
-  }).length;
 
   const create = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -77,29 +78,29 @@ export default function MembersManager({ users, currentUserId }: { users: Member
       />
 
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Total akun" value={users.length} />
-        <StatCard label="Baru bulan ini" value={thisMonth} />
-        <StatCard label="Admin" value={admins} />
-        <StatCard label="Terima email promo" value={subscribers} href="/admin/marketing" />
+        <StatCard label="Total akun" value={stats.all} />
+        <StatCard label="Baru bulan ini" value={stats.thisMonth} />
+        <StatCard label="Admin" value={stats.admins} />
+        <StatCard label="Terima email promo" value={stats.subscribers} href="/admin/marketing" />
       </div>
 
       <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama, email, atau telepon…" className={`${inputCls} sm:max-w-xs`} aria-label="Cari member" />
-        <select value={role} onChange={(e) => setRole(e.target.value as typeof role)} className={`${inputCls} sm:max-w-[180px]`} aria-label="Filter role">
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Cari nama, email, atau telepon…" className={`${inputCls} sm:max-w-xs`} aria-label="Cari member" />
+        <select value={role} onChange={(e) => go({ role: e.target.value || null, hal: null })} className={`${inputCls} sm:max-w-[180px]`} aria-label="Filter role">
           <option value="">Semua role</option>
           <option value="USER">Member</option>
           <option value="ADMIN">Admin</option>
         </select>
-        <p className="self-center text-sm text-stone-500 sm:ml-auto">{filtered.length} akun</p>
+        <p className="self-center text-sm text-stone-500 sm:ml-auto">{total} akun</p>
       </div>
 
-      {filtered.length === 0 ? (
+      {users.length === 0 ? (
         <EmptyRow>Tidak ada akun yang cocok.</EmptyRow>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+        <div className={`overflow-hidden rounded-2xl border border-stone-200/80 bg-white transition-opacity ${loading ? "opacity-60" : ""}`}>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
-              <thead className="border-b border-stone-100 bg-mist/60 text-xs uppercase tracking-wider text-stone-500 dark:border-stone-800 dark:bg-stone-950/40">
+              <thead className="border-b border-stone-100 bg-mist/60 text-xs uppercase tracking-wider text-stone-500">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Nama</th>
                   <th className="px-5 py-3 font-semibold">Kontak</th>
@@ -108,8 +109,8 @@ export default function MembersManager({ users, currentUserId }: { users: Member
                   <th className="px-5 py-3 text-right font-semibold">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 dark:divide-stone-800">
-                {filtered.map((u) => {
+              <tbody className="divide-y divide-stone-100">
+                {users.map((u) => {
                   const isSelf = u.id === currentUserId;
                   return (
                     <tr key={u.id} className="align-middle">
@@ -126,8 +127,9 @@ export default function MembersManager({ users, currentUserId }: { users: Member
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-stone-600 dark:text-stone-300">
+                      <td className="px-5 py-3.5 text-stone-600">
                         <p>{u.email || "—"}</p>
+                        {u.email && !u.emailVerified && <p className="text-xs text-stone-400">Email belum diverifikasi</p>}
                         <p className="text-xs text-stone-400">{u.phone || ""}</p>
                       </td>
                       <td className="px-5 py-3.5 text-xs text-stone-500">
@@ -165,7 +167,7 @@ export default function MembersManager({ users, currentUserId }: { users: Member
                             disabled={isSelf || isPending}
                             className={`${btn.ghost} hover:text-rose-600`}
                             onClick={() => {
-                              if (!confirm(`Hapus akun ${u.name}? Progres, catatan, komentar, dan bookmark-nya ikut terhapus.`)) return;
+                              if (!confirm(`Hapus akun ${u.name}? Lemari, Galeri, ulasan, komentar, progres, dan fotonya ikut terhapus. Catatan pesanannya tetap disimpan.`)) return;
                               startTransition(async () => { if (handle(await deleteUserAction(u.id), "Akun dihapus.")) router.refresh(); });
                             }}
                           >
@@ -182,11 +184,13 @@ export default function MembersManager({ users, currentUserId }: { users: Member
         </div>
       )}
 
+      <Pager page={page} pageSize={pageSize} total={total} unit="akun" hrefFor={(p) => href({ hal: p > 1 ? String(p) : null })} />
+
       {open && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Buat akun">
           <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <form onSubmit={create} className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-mist shadow-2xl dark:bg-stone-950">
-            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+          <form onSubmit={create} className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-mist shadow-2xl">
+            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4">
               <h2 className="text-lg font-semibold">Buat akun</h2>
               <button type="button" onClick={() => setOpen(false)} className={btn.icon} aria-label="Tutup panel">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
@@ -206,7 +210,7 @@ export default function MembersManager({ users, currentUserId }: { users: Member
                 </select>
               </Field>
             </div>
-            <div className="flex justify-end gap-2 border-t border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+            <div className="flex justify-end gap-2 border-t border-stone-200 bg-white px-5 py-4">
               <button type="button" onClick={() => setOpen(false)} className={btn.secondary}>Batal</button>
               <button type="submit" disabled={isPending} className={btn.primary}>{isPending ? "Membuat…" : "Buat akun"}</button>
             </div>
@@ -216,7 +220,7 @@ export default function MembersManager({ users, currentUserId }: { users: Member
       {resetFor && (
         <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label="Reset password member">
           <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={() => setResetFor(null)} />
-          <div className="relative w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl animate-rise [animation-duration:300ms] sm:rounded-3xl dark:bg-stone-900">
+          <div className="relative w-full max-w-md rounded-t-3xl bg-white p-6 shadow-2xl animate-rise [animation-duration:300ms] sm:rounded-3xl">
             <h2 className="text-lg font-semibold">Reset password {resetFor.name}</h2>
             <p className="mt-1 text-sm text-stone-500">
               Buat link sekali pakai (berlaku 3 hari) supaya member membuat password baru sendiri. Password lama tetap berlaku sampai link dipakai.

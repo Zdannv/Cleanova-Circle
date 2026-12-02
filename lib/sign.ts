@@ -69,6 +69,15 @@ export function verifyPasswordResetToken(token: string, user: { id: string; pass
 
 export const passwordResetUrl = (token: string) => `${siteUrl()}/reset-password?token=${encodeURIComponent(token)}`;
 
+/* -------------------------- Verifikasi email ------------------------- */
+
+/** Terikat ke id + alamat email: link lama otomatis tidak berlaku begitu email akun diganti. */
+export const emailVerifyToken = (userId: string, email: string) => sign("verify-email", `${userId}.${email}`);
+export const verifyEmailToken = (userId: string, email: string, token: string | null | undefined) =>
+  verifySigned("verify-email", `${userId}.${email}`, token);
+export const emailVerifyUrl = (userId: string, email: string) =>
+  `${siteUrl()}/verifikasi-email?u=${encodeURIComponent(userId)}&t=${emailVerifyToken(userId, email)}`;
+
 /* --------------------------- Redirect aman --------------------------- */
 
 /**

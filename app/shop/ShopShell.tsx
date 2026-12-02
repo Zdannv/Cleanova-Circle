@@ -10,16 +10,16 @@ export default function ShopShell({ children, footer }: { children: React.ReactN
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-mist text-ink dark:bg-stone-950 dark:text-stone-50 font-sans flex flex-col">
+    <div className="min-h-screen bg-mist text-ink font-sans flex flex-col">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 bg-mist/85 dark:bg-stone-950/85 backdrop-blur-xl border-b border-stone-200/80 dark:border-stone-800">
+      <header className="sticky top-0 z-40 bg-mist/85 backdrop-blur-xl border-b border-stone-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 lg:h-[72px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 sm:gap-4">
-            <Link href="/" aria-label="Cleanova, ke beranda" className="text-[15px] text-plum dark:text-lavender">
+            <Link href="/" aria-label="Cleanova, ke beranda" className="text-[15px] text-plum">
               <Wordmark />
             </Link>
-            <span className="hidden sm:block h-5 w-px bg-stone-300 dark:bg-stone-700" aria-hidden="true" />
-            <Link href="/shop" className="hidden sm:block font-serif italic text-lg text-stone-600 hover:text-ink dark:text-stone-300 dark:hover:text-white">
+            <span className="hidden sm:block h-5 w-px bg-stone-300" aria-hidden="true" />
+            <Link href="/shop" className="hidden sm:block font-serif italic text-lg text-stone-600 hover:text-ink">
               Shop
             </Link>
           </div>
@@ -29,8 +29,8 @@ export default function ShopShell({ children, footer }: { children: React.ReactN
               href="/shop"
               className={`text-sm font-medium px-3 py-2 rounded-full transition-colors ${
                 pathname === "/shop" || (pathname.startsWith("/shop/") && pathname !== "/shop/cart" && !pathname.startsWith("/shop/pesanan"))
-                  ? "text-ink bg-stone-200/70 dark:text-white dark:bg-stone-800"
-                  : "text-stone-600 hover:text-stone-900 dark:text-stone-400"
+                  ? "text-ink bg-stone-200/70"
+                  : "text-stone-600 hover:text-stone-900"
               }`}
             >
               Produk
@@ -38,12 +38,12 @@ export default function ShopShell({ children, footer }: { children: React.ReactN
             <Link
               href="/shop/pesanan"
               className={`text-sm font-medium px-3 py-2 rounded-full transition-colors ${
-                pathname.startsWith("/shop/pesanan") ? "text-ink bg-stone-200/70 dark:text-white dark:bg-stone-800" : "text-stone-600 hover:text-stone-900 dark:text-stone-400"
+                pathname.startsWith("/shop/pesanan") ? "text-ink bg-stone-200/70" : "text-stone-600 hover:text-stone-900"
               }`}
             >
               Pesanan
             </Link>
-            <Link href="/dashboard" className="hidden sm:inline-flex text-sm font-medium px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 dark:text-stone-400 transition-colors">
+            <Link href="/dashboard" className="hidden sm:inline-flex text-sm font-medium px-3 py-2 rounded-full text-stone-600 hover:text-stone-900 transition-colors">
               Circle
             </Link>
             <Link
@@ -51,8 +51,8 @@ export default function ShopShell({ children, footer }: { children: React.ReactN
               aria-label={totalQty > 0 ? `Keranjang, ${totalQty} barang` : "Keranjang"}
               className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${
                 pathname === "/shop/cart"
-                  ? "bg-plum text-white dark:bg-lavender dark:text-ink"
-                  : "bg-ink hover:bg-plum text-white dark:bg-white dark:text-ink dark:hover:bg-lavender"
+                  ? "bg-plum text-white"
+                  : "bg-ink hover:bg-plum text-white"
               }`}
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">

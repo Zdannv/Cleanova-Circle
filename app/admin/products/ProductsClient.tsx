@@ -174,22 +174,22 @@ export default function ProductsClient({ products }: { products: Product[]; admi
       {filtered.length === 0 ? (
         <EmptyRow>{products.length === 0 ? "Belum ada produk." : "Tidak ada produk yang cocok."}</EmptyRow>
       ) : (
-        <ul className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+        <ul className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
           {filtered.map((p) => {
             const pct = discountPercent(p.price, p.compareAtPrice);
             return (
-              <li key={p.id} className={`flex items-center gap-4 border-b border-stone-100 p-3 last:border-0 dark:border-stone-800 sm:p-4 ${p.isActive ? "" : "opacity-60"}`}>
+              <li key={p.id} className={`flex items-center gap-4 border-b border-stone-100 p-3 last:border-0 sm:p-4 ${p.isActive ? "" : "opacity-60"}`}>
                 <button type="button" onClick={() => openEdit(p)} className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft" aria-label={`Edit ${p.name}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.imageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
                 </button>
                 <div className="min-w-0 flex-1">
                   <button type="button" onClick={() => openEdit(p)} className="block max-w-full text-left">
-                    <p className="line-clamp-1 font-semibold hover:text-plum dark:hover:text-lavender">{p.name}</p>
+                    <p className="line-clamp-1 font-semibold hover:text-plum">{p.name}</p>
                   </button>
                   <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
                     <Badge tone="brand">{p.category}</Badge>
-                    <span className="font-semibold text-ink dark:text-white">{formatRupiah(p.price)}</span>
+                    <span className="font-semibold text-ink">{formatRupiah(p.price)}</span>
                     {pct && <span className="text-rose-600">-{pct}%</span>}
                     <span className={p.stock <= 5 ? "font-semibold text-rose-600" : ""}>Stok {p.stock}</span>
                     {p.soldCount > 0 && <span>{p.soldCount.toLocaleString("id-ID")} terjual</span>}
@@ -200,7 +200,7 @@ export default function ProductsClient({ products }: { products: Product[]; admi
                     type="button"
                     disabled={isPending}
                     onClick={() => startTransition(async () => { if (handle(await setProductActiveAction(p.id, !p.isActive), p.isActive ? "Produk disembunyikan." : "Produk ditampilkan.")) router.refresh(); })}
-                    className={`hidden rounded-full px-3 py-1.5 text-xs font-semibold sm:inline-flex ${p.isActive ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400" : "border border-stone-200 text-stone-500 dark:border-stone-700"}`}
+                    className={`hidden rounded-full px-3 py-1.5 text-xs font-semibold sm:inline-flex ${p.isActive ? "bg-emerald-50 text-emerald-700" : "border border-stone-200 text-stone-500"}`}
                   >
                     {p.isActive ? "● Aktif" : "○ Nonaktif"}
                   </button>
@@ -219,8 +219,8 @@ export default function ProductsClient({ products }: { products: Product[]; admi
       {open && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={editing ? "Edit produk" : "Tambah produk"}>
           <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <form onSubmit={save} className="absolute inset-y-0 right-0 flex w-full max-w-3xl flex-col bg-mist shadow-2xl dark:bg-stone-950">
-            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+          <form onSubmit={save} className="absolute inset-y-0 right-0 flex w-full max-w-3xl flex-col bg-mist shadow-2xl">
+            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4">
               <h2 className="text-lg font-semibold">{editing ? "Edit produk" : "Tambah produk"}</h2>
               <button type="button" onClick={() => setOpen(false)} className={btn.icon} aria-label="Tutup panel">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
@@ -233,9 +233,9 @@ export default function ProductsClient({ products }: { products: Product[]; admi
                   <MediaUploadField label="Foto utama" accept="image" folder="products" aspect="aspect-square" value={d.imageUrl} onChange={(v) => set("imageUrl", v)} />
                   <div>
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="text-sm font-medium text-stone-700 dark:text-stone-300">Foto tambahan</span>
+                      <span className="text-sm font-medium text-stone-700">Foto tambahan</span>
                       {d.gallery.length < 8 && (
-                        <button type="button" onClick={() => set("gallery", [...d.gallery, ""])} className="text-xs font-semibold text-plum dark:text-lavender">+ Tambah</button>
+                        <button type="button" onClick={() => set("gallery", [...d.gallery, ""])} className="text-xs font-semibold text-plum">+ Tambah</button>
                       )}
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -303,7 +303,7 @@ export default function ProductsClient({ products }: { products: Product[]; admi
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+            <div className="flex items-center justify-between gap-3 border-t border-stone-200 bg-white px-5 py-4">
               {editing ? <button type="button" onClick={() => remove(editing)} className={btn.danger} disabled={isPending}>Hapus</button> : <span />}
               <div className="flex gap-2">
                 <button type="button" onClick={() => setOpen(false)} className={btn.secondary}>Batal</button>

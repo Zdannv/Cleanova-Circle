@@ -76,26 +76,26 @@ export default async function PublicArticlePage({ params, searchParams }: { para
     <PublicShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <article className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-6 lg:px-10">
-        <Link href="/artikel" className="group mb-6 inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-ink dark:text-stone-400 dark:hover:text-white">
+        <Link href="/artikel" className="group mb-6 inline-flex items-center gap-2 text-sm font-medium text-stone-500 hover:text-ink">
           <span aria-hidden="true" className="transition-transform group-hover:-translate-x-0.5">←</span> Semua artikel
         </Link>
         <header className="mx-auto max-w-3xl text-center">
-          <p className="eyebrow text-plum dark:text-lavender">{article.tag}</p>
+          <p className="eyebrow text-plum">{article.tag}</p>
           <h1 className="display mt-4 text-balance text-4xl sm:text-5xl">{article.title}</h1>
-          <p className="mt-5 text-sm text-stone-500 dark:text-stone-400">
+          <p className="mt-5 text-sm text-stone-500">
             Cleanova Team · {article.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })} · {minutes} menit baca
           </p>
         </header>
 
         {article.coverImage && (
-          <div className="relative mt-10 aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-lavender-soft sm:aspect-[21/9] dark:bg-stone-800">
+          <div className="relative mt-10 aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-lavender-soft sm:aspect-[21/9]">
             <Image src={article.coverImage} alt={article.title} fill unoptimized priority sizes="100vw" className="object-cover" />
           </div>
         )}
 
         <div className="relative mx-auto mt-12 max-w-3xl">
           <MarkdownContent content={preview} />
-          {truncated && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-mist to-transparent dark:from-stone-950" />}
+          {truncated && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-mist to-transparent" />}
         </div>
 
         <aside className="paywalled mx-auto mt-6 max-w-3xl overflow-hidden rounded-[2rem] bg-plum-deep p-7 text-white sm:p-10">

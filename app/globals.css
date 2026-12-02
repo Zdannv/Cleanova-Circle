@@ -65,7 +65,9 @@
   }
 }
 
+/* Situs hanya punya tampilan terang. `only light` juga mencegah browser menggelapkan halaman otomatis. */
 :root {
+  color-scheme: only light;
   --background: var(--color-mist);
   --foreground: var(--color-ink);
 }
@@ -73,13 +75,6 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: var(--color-stone-950);
-    --foreground: #ecebf3;
-  }
 }
 
 html {
@@ -163,18 +158,6 @@ body {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-@media (prefers-color-scheme: dark) {
-  .info-prose {
-    color: var(--color-stone-300);
-  }
-  .info-prose h2,
-  .info-prose strong {
-    color: #fff;
-  }
-  .info-prose :where(p, li) a {
-    color: var(--color-lavender);
-  }
 }
 
 /* Zoom tidak lagi dikunci; input 16px di HP mencegah iOS auto-zoom saat fokus. */

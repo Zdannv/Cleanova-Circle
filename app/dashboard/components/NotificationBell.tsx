@@ -83,27 +83,27 @@ export default function NotificationBell() {
         onClick={toggle}
         aria-label={unread ? `Notifikasi, ${unread} baru` : "Notifikasi"}
         aria-expanded={open}
-        className="relative grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 md:h-10 md:w-10 dark:text-stone-300 dark:hover:bg-stone-800"
+        className="relative grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 md:h-10 md:w-10"
       >
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d={BELL} />
         </svg>
         {unread > 0 && (
-          <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-mist dark:ring-stone-950">
+          <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-mist">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-2xl animate-rise [animation-duration:250ms] md:absolute md:inset-x-auto md:right-0 md:top-12 md:w-[380px] dark:border-stone-800 dark:bg-stone-900">
-          <div className="flex items-center justify-between border-b border-stone-100 px-5 py-3.5 dark:border-stone-800">
+        <div className="fixed inset-x-3 top-16 z-50 overflow-hidden rounded-3xl border border-stone-200/80 bg-white shadow-2xl animate-rise [animation-duration:250ms] md:absolute md:inset-x-auto md:right-0 md:top-12 md:w-[380px]">
+          <div className="flex items-center justify-between border-b border-stone-100 px-5 py-3.5">
             <p className="font-semibold">Notifikasi</p>
             {data && <p className="text-xs text-stone-400">{items.length ? `${items.length} terbaru` : ""}</p>}
           </div>
           <div className="max-h-[min(70svh,480px)] overflow-y-auto">
             {data && data.due > 0 && (
-              <Link href="/dashboard/lemari" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-stone-100 bg-lavender-soft/60 px-5 py-3.5 hover:bg-lavender-soft dark:border-stone-800 dark:bg-plum/20">
+              <Link href="/dashboard/lemari" onClick={() => setOpen(false)} className="flex items-center gap-3 border-b border-stone-100 bg-lavender-soft/60 px-5 py-3.5 hover:bg-lavender-soft">
                 <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-plum text-white">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d={BELL} /></svg>
                 </span>
@@ -121,27 +121,27 @@ export default function NotificationBell() {
                 <p className="mt-1 text-xs text-stone-500">Kabar Galeri Kilau, balasan komentar, dan status pesanan akan muncul di sini.</p>
               </div>
             ) : (
-              <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+              <ul className="divide-y divide-stone-100">
                 {items.map((n) => {
                   const body = (
                     <>
-                      <span className={`grid h-9 w-9 flex-shrink-0 place-items-center rounded-full ${n.read ? "bg-stone-100 text-stone-500 dark:bg-stone-800" : "bg-lavender-soft text-plum dark:bg-plum/30 dark:text-lavender"}`}>
+                      <span className={`grid h-9 w-9 flex-shrink-0 place-items-center rounded-full ${n.read ? "bg-stone-100 text-stone-500" : "bg-lavender-soft text-plum"}`}>
                         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" d={ICON[n.type] ?? BELL} />
                         </svg>
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block text-sm leading-snug ${n.read ? "text-stone-600 dark:text-stone-300" : "font-semibold text-ink dark:text-white"}`}>{n.title}</span>
+                        <span className={`block text-sm leading-snug ${n.read ? "text-stone-600" : "font-semibold text-ink"}`}>{n.title}</span>
                         {n.body && <span className="mt-0.5 block text-xs leading-relaxed text-stone-500 line-clamp-2">{n.body}</span>}
                         <span className="mt-1 block text-[11px] text-stone-400">{ago(n.createdAt, data.now)}</span>
                       </span>
-                      {!n.read && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-plum dark:bg-lavender" aria-label="Baru" />}
+                      {!n.read && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-plum" aria-label="Baru" />}
                     </>
                   );
                   return (
                     <li key={n.id}>
                       {n.href ? (
-                        <Link href={n.href} onClick={() => setOpen(false)} className="flex gap-3 px-5 py-3.5 hover:bg-mist dark:hover:bg-stone-800/60">{body}</Link>
+                        <Link href={n.href} onClick={() => setOpen(false)} className="flex gap-3 px-5 py-3.5 hover:bg-mist">{body}</Link>
                       ) : (
                         <div className="flex gap-3 px-5 py-3.5">{body}</div>
                       )}

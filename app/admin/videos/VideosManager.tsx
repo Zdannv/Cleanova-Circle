@@ -203,12 +203,12 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
       {filtered.length === 0 ? (
         <EmptyRow>{videos.length === 0 ? "Belum ada video. Klik “Tambah video” untuk mulai." : "Tidak ada video yang cocok."}</EmptyRow>
       ) : (
-        <ul className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+        <ul className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
           {filtered.map((v) => {
             const thumb = getVideoThumbnail(v);
             return (
-              <li key={v.id} className="flex items-center gap-4 border-b border-stone-100 p-3 last:border-0 dark:border-stone-800 sm:p-4">
-                <button type="button" onClick={() => openEdit(v)} className={`relative flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft dark:bg-stone-800 ${v.isVertical ? "h-24 w-[54px]" : "h-[54px] w-24"}`} aria-label={`Edit ${v.title}`}>
+              <li key={v.id} className="flex items-center gap-4 border-b border-stone-100 p-3 last:border-0 sm:p-4">
+                <button type="button" onClick={() => openEdit(v)} className={`relative flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft ${v.isVertical ? "h-24 w-[54px]" : "h-[54px] w-24"}`} aria-label={`Edit ${v.title}`}>
                   {thumb && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -216,7 +216,7 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
                 </button>
                 <div className="min-w-0 flex-1">
                   <button type="button" onClick={() => openEdit(v)} className="block max-w-full text-left">
-                    <p className="line-clamp-2 font-semibold leading-snug hover:text-plum dark:hover:text-lavender">{v.title}</p>
+                    <p className="line-clamp-2 font-semibold leading-snug hover:text-plum">{v.title}</p>
                   </button>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-500">
                     {v.categoryName ? <Badge tone="brand">{v.categoryName}</Badge> : <Badge>Tanpa kategori</Badge>}
@@ -232,7 +232,7 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
                     disabled={isPending}
                     title={v.isFeatured ? "Hapus dari spotlight" : "Tampilkan di spotlight"}
                     aria-pressed={v.isFeatured}
-                    className={`hidden rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:inline-flex ${v.isFeatured ? "bg-plum text-white" : "border border-stone-200 text-stone-500 hover:border-plum hover:text-plum dark:border-stone-700"}`}
+                    className={`hidden rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:inline-flex ${v.isFeatured ? "bg-plum text-white" : "border border-stone-200 text-stone-500 hover:border-plum hover:text-plum"}`}
                   >
                     ★ Spotlight
                   </button>
@@ -253,7 +253,7 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
           <input value={newCategory} onChange={(e) => setNewCategory(e.target.value)} placeholder="Nama kategori baru, mis. Tutorial" className={inputCls} aria-label="Nama kategori baru" />
           <button type="submit" disabled={!newCategory.trim() || isPending} className={btn.primary}>Tambah</button>
         </form>
-        <ul className="mt-4 divide-y divide-stone-100 dark:divide-stone-800">
+        <ul className="mt-4 divide-y divide-stone-100">
           {categories.length === 0 && <li className="py-3 text-sm text-stone-500">Belum ada kategori.</li>}
           {categories.map((c) => (
             <li key={c.id} className="flex items-center gap-3 py-2.5">
@@ -303,8 +303,8 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
       {panelOpen && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={editing ? "Edit video" : "Tambah video"}>
           <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={() => setPanelOpen(false)} />
-          <form onSubmit={save} className="absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col bg-mist shadow-2xl dark:bg-stone-950">
-            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+          <form onSubmit={save} className="absolute inset-y-0 right-0 flex w-full max-w-2xl flex-col bg-mist shadow-2xl">
+            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4">
               <h2 className="text-lg font-semibold">{editing ? "Edit video" : "Tambah video"}</h2>
               <button type="button" onClick={() => setPanelOpen(false)} className={btn.icon} aria-label="Tutup panel">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
@@ -314,7 +314,7 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
             <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
               {/* Sumber */}
               <div>
-                <div className="inline-flex rounded-full bg-stone-200/70 p-1 dark:bg-stone-800" role="tablist" aria-label="Sumber video">
+                <div className="inline-flex rounded-full bg-stone-200/70 p-1" role="tablist" aria-label="Sumber video">
                   {(["upload", "youtube"] as const).map((s) => (
                     <button
                       key={s}
@@ -322,7 +322,7 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
                       role="tab"
                       aria-selected={draft.source === s}
                       onClick={() => setDraft((d) => ({ ...d, source: s, url: d.source === s ? d.url : "", thumbnailUrl: d.source === s ? d.thumbnailUrl : "", isVertical: s === "upload" ? d.isVertical : false }))}
-                      className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${draft.source === s ? "bg-white text-ink shadow-sm dark:bg-stone-900 dark:text-white" : "text-stone-500"}`}
+                      className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${draft.source === s ? "bg-white text-ink shadow-sm" : "text-stone-500"}`}
                     >
                       {s === "upload" ? "Upload MP4" : "Link YouTube"}
                     </button>
@@ -373,8 +373,8 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
                 </div>
 
                 <div className="space-y-2">
-                  <span className="block text-sm font-medium text-stone-700 dark:text-stone-300">Pratinjau</span>
-                  <div className={`relative overflow-hidden rounded-2xl bg-lavender-soft dark:bg-stone-800 ${draft.isVertical ? "aspect-[9/16]" : "aspect-video"}`}>
+                  <span className="block text-sm font-medium text-stone-700">Pratinjau</span>
+                  <div className={`relative overflow-hidden rounded-2xl bg-lavender-soft ${draft.isVertical ? "aspect-[9/16]" : "aspect-video"}`}>
                     {previewThumb && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={previewThumb} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -423,7 +423,7 @@ export default function VideosManager({ videos, categories, openNew }: { videos:
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+            <div className="flex items-center justify-between gap-3 border-t border-stone-200 bg-white px-5 py-4">
               {editing ? (
                 <button type="button" onClick={() => remove(editing)} className={btn.danger} disabled={isPending}>Hapus</button>
               ) : (

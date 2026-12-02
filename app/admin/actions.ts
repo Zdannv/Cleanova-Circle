@@ -5,6 +5,7 @@ import { requireAdmin } from "../../lib/auth-guards";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { promoEmail, sendMail, sendPasswordLinkEmail } from "../../lib/mail";
+import { deleteUserAccount } from "../../lib/account";
 import { passwordResetToken, passwordResetUrl, promoUnsubscribeUrl } from "../../lib/sign";
 import { BroadcastSchema } from "../../lib/validations";
 import { LANDING_TEXT_KEYS, resolveSections, resolveWhatsappUrl, type LandingSections, type LandingTextKey } from "../../lib/landing";
@@ -194,7 +195,7 @@ export async function setUserRoleAction(id: string, role: "USER" | "ADMIN"): Pro
 export async function deleteUserAction(id: string): Promise<ActionResult> {
   const session = await requireAdmin();
   if (session.user.id === id) return { ok: false, error: "Tidak bisa menghapus akun sendiri." };
-  await prisma.user.delete({ where: { id } });
+  await deleteUserAccount(id);
   revalidatePath("/admin", "layout");
   return { ok: true };
 }

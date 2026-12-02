@@ -1,13 +1,13 @@
 /** Gaya bersama input & tombol di halaman akun (masuk, daftar, lupa/reset password). */
 export const authInputCls =
-  "w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all";
+  "w-full px-4 py-3.5 rounded-xl bg-white border border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all";
 
 export function AuthSubmit({ loading, label, loadingLabel, disabled }: { loading: boolean; label: string; loadingLabel: string; disabled?: boolean }) {
   return (
     <button
       type="submit"
       disabled={loading || disabled}
-      className="flex w-full items-center justify-center rounded-full bg-ink px-4 py-4 font-semibold text-white transition-colors duration-150 hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-ink dark:hover:bg-lavender"
+      className="flex w-full items-center justify-center rounded-full bg-ink px-4 py-4 font-semibold text-white transition-colors duration-150 hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {loading ? (
         <span className="flex items-center gap-3">

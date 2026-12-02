@@ -17,7 +17,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
   if (!valid) {
     return (
       <AuthShell title="Link" accent="kedaluwarsa." subtitle="Link ini sudah tidak berlaku — mungkin lebih dari 1 jam atau sudah dipakai.">
-        <Link href="/lupa-password" className="flex w-full items-center justify-center rounded-full bg-ink px-4 py-4 font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink">
+        <Link href="/lupa-password" className="flex w-full items-center justify-center rounded-full bg-ink px-4 py-4 font-semibold text-white hover:bg-plum">
           Minta link baru
         </Link>
       </AuthShell>

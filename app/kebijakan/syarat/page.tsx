@@ -14,14 +14,14 @@ export default function TermsPage() {
       title="Syarat"
       accent="& ketentuan."
       intro="Dengan berbelanja di Cleanova Shop atau memakai Cleanova Circle, kamu menyetujui ketentuan berikut."
-      updated="30 November 2026"
+      updated="2 Desember 2026"
       current="/kebijakan/syarat"
     >
       <h2>Akun Cleanova Circle</h2>
       <ul>
         <li>Pendaftaran gratis. Isi data yang benar dan jaga kerahasiaan password-mu.</li>
         <li>Satu akun untuk satu orang. Kami boleh menonaktifkan akun yang menyalahgunakan layanan (spam, konten melanggar, atau upaya meretas).</li>
-        <li>Kamu bisa meminta akun dihapus kapan saja lewat <Link href="/kontak">kontak kami</Link>.</li>
+        <li>Kamu bisa menghapus akun kapan saja dari halaman Profil, atau lewat <Link href="/kontak">kontak kami</Link>.</li>
       </ul>
 
       <h2>Konten yang kamu unggah</h2>

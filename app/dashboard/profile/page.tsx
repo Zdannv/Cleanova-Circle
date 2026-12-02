@@ -18,7 +18,7 @@ export default async function ProfilePage() {
   const [user, orderCount, badges] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { id: true, name: true, phone: true, email: true, avatar: true, role: true, acceptsMarketing: true, password: true },
+      select: { id: true, name: true, phone: true, email: true, avatar: true, role: true, acceptsMarketing: true, password: true, emailVerifiedAt: true },
     }),
     prisma.order.count({ where: { userId: session.user.id } }),
     userBadges(session.user.id),
@@ -29,7 +29,7 @@ export default async function ProfilePage() {
   }
 
   const avatars = Array.from({ length: 12 }, (_, i) => `${i + 1}.png`);
-  const { password, role, ...safe } = user;
+  const { password, role, emailVerifiedAt, ...safe } = user;
 
-  return <ProfileClient user={{ ...safe, hasPassword: !!password }} avatars={avatars} isAdmin={role === "ADMIN"} orderCount={orderCount} badges={badges} />;
+  return <ProfileClient user={{ ...safe, hasPassword: !!password, emailVerified: !!emailVerifiedAt }} avatars={avatars} isAdmin={role === "ADMIN"} orderCount={orderCount} badges={badges} />;
 }

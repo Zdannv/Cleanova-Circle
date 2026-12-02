@@ -10,11 +10,11 @@ export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: "muted" | 
 };
 
 export const TONE_BADGE: Record<(typeof ORDER_STATUS)[OrderStatus]["tone"], string> = {
-  muted: "bg-stone-100 text-stone-600 dark:bg-stone-800 dark:text-stone-300",
-  plum: "bg-lavender-soft text-plum dark:bg-plum/30 dark:text-lavender",
-  violet: "bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200",
-  green: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
-  rose: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-200",
+  muted: "bg-stone-100 text-stone-600",
+  plum: "bg-lavender-soft text-plum",
+  violet: "bg-violet-100 text-violet-800",
+  green: "bg-emerald-100 text-emerald-800",
+  rose: "bg-rose-100 text-rose-700",
 };
 
 /** Nomor pesanan pendek yang ditampilkan ke pembeli (8 karakter terakhir id). */

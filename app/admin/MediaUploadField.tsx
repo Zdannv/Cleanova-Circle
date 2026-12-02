@@ -123,13 +123,13 @@ export default function MediaUploadField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="block text-sm font-medium text-stone-700 dark:text-stone-300">{label}</span>
+        <span className="block text-sm font-medium text-stone-700">{label}</span>
         <button type="button" onClick={() => setShowUrl((v) => !v)} className="text-xs font-medium text-stone-400 hover:text-plum">
           {showUrl ? "Tutup URL" : "Pakai URL"}
         </button>
       </div>
 
-      <div className={`group relative w-full overflow-hidden rounded-xl border border-stone-200 bg-mist dark:border-stone-700 dark:bg-stone-950 ${aspect} ${compact ? "max-h-56" : ""}`}>
+      <div className={`group relative w-full overflow-hidden rounded-xl border border-stone-200 bg-mist ${aspect} ${compact ? "max-h-56" : ""}`}>
         {value ? (
           isVideoValue ? (
             <video key={value} src={value} muted loop playsInline autoPlay className="absolute inset-0 h-full w-full object-cover" />
@@ -142,7 +142,7 @@ export default function MediaUploadField({
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-stone-500 hover:bg-stone-100/60 dark:hover:bg-stone-900"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 text-stone-500 hover:bg-stone-100/60"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
@@ -163,8 +163,8 @@ export default function MediaUploadField({
         )}
 
         {busy && (
-          <div className="absolute inset-0 grid place-items-center bg-white/80 backdrop-blur-sm dark:bg-stone-950/80">
-            <span className="flex items-center gap-2 text-xs font-semibold text-plum dark:text-lavender">
+          <div className="absolute inset-0 grid place-items-center bg-white/80 backdrop-blur-sm">
+            <span className="flex items-center gap-2 text-xs font-semibold text-plum">
               <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
@@ -181,7 +181,7 @@ export default function MediaUploadField({
           value={value}
           onChange={(e) => onChange(e.target.value.trim())}
           placeholder="https://… atau /media/…"
-          className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-ink focus:border-amber-400 focus:outline-none dark:border-stone-700 dark:bg-stone-900 dark:text-white"
+          className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-xs text-ink focus:border-amber-400 focus:outline-none"
         />
       )}
 

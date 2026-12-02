@@ -1,13 +1,16 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { AdminPageHeader, EmptyRow, btn, inputCls } from "../ui";
-import { updateOrderStatusAction, pickupBiteshipAction } from "./actions";
+import { AdminPageHeader, EmptyRow, Pager, btn, inputCls } from "../ui";
+import { useListParams, useSearchBox } from "../useListParams";
+import { updateOrderStatusAction, pickupBiteshipAction, refreshTrackingAction } from "./actions";
+import TrackingTimeline from "../../../components/TrackingTimeline";
+import type { OrderFilter } from "../../../lib/admin-orders";
 import { ORDER_STATUS, TONE_BADGE, orderNumber } from "../../../lib/order-status";
-
-type OrderStatus = "PENDING" | "PAID" | "PACKED" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+import { isTrackingProblem, trackingLabel, type TrackingInfo } from "../../../lib/tracking-info";
+import type { OrderStatus } from "../../../generated/prisma/enums";
 
 export type AdminOrder = {
   id: string;
@@ -23,11 +26,15 @@ export type AdminOrder = {
   courier: string | null;
   courierService: string | null;
   trackingNumber: string | null;
+  tracking: TrackingInfo | null;
+  trackingCheckedAt: string | null;
   notes: string | null;
   isMember: boolean;
   createdAt: string;
   paidAt: string | null;
   shippedAt: string | null;
+  completedAt: string | null;
+  paymentRemindedAt: string | null;
   customerUrl: string;
   items: { id: string; name: string; price: number; quantity: number; imageUrl: string }[];
 };
@@ -37,7 +44,7 @@ const dateTime = (iso: string) =>
   new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" }).format(new Date(iso));
 const waNumber = (phone: string) => phone.replace(/\D/g, "").replace(/^0/, "62");
 
-const FILTERS: { key: "TODO" | "ALL" | OrderStatus; label: string }[] = [
+const FILTERS: { key: OrderFilter; label: string }[] = [
   { key: "TODO", label: "Perlu dikirim" },
   { key: "SHIPPED", label: "Dikirim" },
   { key: "COMPLETED", label: "Selesai" },
@@ -45,36 +52,35 @@ const FILTERS: { key: "TODO" | "ALL" | OrderStatus; label: string }[] = [
   { key: "CANCELLED", label: "Batal" },
   { key: "ALL", label: "Semua" },
 ];
-const isTodo = (s: OrderStatus) => s === "PAID" || s === "PACKED";
 
-export default function OrdersClient({ orders, initialOpenId = null }: { orders: AdminOrder[]; initialOpenId?: string | null }) {
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>(() => (orders.some((o) => isTodo(o.status)) ? "TODO" : "ALL"));
-  const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(() => (initialOpenId && orders.some((o) => o.id === initialOpenId) ? initialOpenId : null));
+type Props = {
+  orders: AdminOrder[];
+  /** Pesanan dari ?buka=<id>, walau tidak ada di halaman daftar ini. */
+  opened: AdminOrder | null;
+  counts: Record<string, number>;
+  filter: OrderFilter;
+  query: string;
+  page: number;
+  pageSize: number;
+  total: number;
+};
+
+export default function OrdersClient({ orders, opened, counts, filter, query, page, pageSize, total }: Props) {
+  const { params, href, go, pending } = useListParams();
+  const [search, setSearch] = useSearchBox(go, query);
+  // Pilihan label bertahan saat pindah halaman, dan dikosongkan saat ganti tab.
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Salinan terakhir: panel tetap terisi sampai data server untuk ?buka= datang.
+  const [lastOpen, setLastOpen] = useState<AdminOrder | null>(opened);
 
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { ALL: orders.length, TODO: 0 };
-    for (const o of orders) {
-      c[o.status] = (c[o.status] || 0) + 1;
-      if (isTodo(o.status)) c.TODO++;
-    }
-    return c;
-  }, [orders]);
+  // Panel yang terbuka dicatat di URL tanpa memuat ulang daftar, jadi datanya ikut segar setelah aksi.
+  const openId = params.get("buka");
+  const open = openId ? ([...orders, opened, lastOpen].find((o) => o?.id === openId) ?? null) : null;
+  const setOpen = (o: AdminOrder | null) => {
+    setLastOpen(o);
+    window.history.replaceState(null, "", href({ buka: o?.id ?? null }));
+  };
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase().replace(/^#/, "");
-    return orders.filter((o) => {
-      if (filter === "TODO" ? !isTodo(o.status) : filter !== "ALL" && o.status !== filter) return false;
-      if (!q) return true;
-      return [o.id, orderNumber(o.id), o.shippingName, o.shippingPhone, o.shippingEmail ?? "", o.trackingNumber ?? "", o.voucherCode ?? ""].some((f) =>
-        f.toLowerCase().includes(q)
-      );
-    });
-  }, [orders, filter, query]);
-
-  const open = orders.find((o) => o.id === openId) ?? null;
-  const visibleSelected = filtered.filter((o) => selected.has(o.id));
   const toggle = (id: string) =>
     setSelected((prev) => {
       const next = new Set(prev);
@@ -82,7 +88,17 @@ export default function OrdersClient({ orders, initialOpenId = null }: { orders:
       else next.add(id);
       return next;
     });
-  const allVisibleSelected = filtered.length > 0 && visibleSelected.length === filtered.length;
+  const allVisibleSelected = orders.length > 0 && orders.every((o) => selected.has(o.id));
+  const toggleAll = () =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const o of orders) {
+        if (allVisibleSelected) next.delete(o.id);
+        else next.add(o.id);
+      }
+      return next;
+    });
+  const exportQuery = new URLSearchParams({ status: filter, ...(query ? { q: query } : {}) });
 
   return (
     <div>
@@ -91,30 +107,33 @@ export default function OrdersClient({ orders, initialOpenId = null }: { orders:
         description="Kemas, kirim, dan pantau pembayaran. Klik pesanan untuk detail & aksi."
         actions={
           <>
-            {visibleSelected.length > 0 && (
-              <a href={`/cetak-label?ids=${visibleSelected.map((o) => o.id).join(",")}`} target="_blank" className={btn.primary}>
-                Cetak {visibleSelected.length} label
+            {selected.size > 0 && (
+              <a href={`/cetak-label?ids=${[...selected].join(",")}`} target="_blank" className={btn.primary}>
+                Cetak {selected.size} label
               </a>
             )}
-            <a href={`/admin/orders/export${filter !== "ALL" && filter !== "TODO" ? `?status=${filter}` : ""}`} className={btn.secondary}>
+            <a href={`/admin/orders/export?${exportQuery}`} className={btn.secondary}>
               Ekspor CSV
             </a>
           </>
         }
       />
 
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
-          <div role="tablist" aria-label="Status pesanan" className="flex w-max gap-1 rounded-full bg-white p-1 shadow-sm dark:bg-stone-900">
+      <div className="mb-5 flex flex-col gap-3 xl:flex-row xl:items-center">
+        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0 xl:flex-shrink-0 [&::-webkit-scrollbar]:hidden">
+          <div role="tablist" aria-label="Status pesanan" className="flex w-max gap-1 rounded-full bg-white p-1 shadow-sm">
             {FILTERS.map((f) => (
               <button
                 key={f.key}
                 type="button"
                 role="tab"
                 aria-selected={filter === f.key}
-                onClick={() => setFilter(f.key)}
+                onClick={() => {
+                  setSelected(new Set());
+                  go({ status: f.key, hal: null });
+                }}
                 className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
-                  filter === f.key ? "bg-ink text-white dark:bg-white dark:text-ink" : "text-stone-500 hover:text-ink dark:hover:text-white"
+                  filter === f.key ? "bg-ink text-white" : "text-stone-500 hover:text-ink"
                 }`}
               >
                 {f.label}
@@ -125,24 +144,24 @@ export default function OrdersClient({ orders, initialOpenId = null }: { orders:
         </div>
         <input
           type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari no. pesanan, nama, HP, email, resi…"
           aria-label="Cari pesanan"
-          className={`${inputCls} lg:ml-auto lg:max-w-sm`}
+          className={`${inputCls} xl:ml-auto xl:max-w-sm`}
         />
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyRow>{orders.length === 0 ? "Belum ada pesanan." : "Tidak ada pesanan yang cocok."}</EmptyRow>
+      {orders.length === 0 ? (
+        <EmptyRow>{counts.ALL === 0 ? "Belum ada pesanan." : "Tidak ada pesanan yang cocok."}</EmptyRow>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
-          <div className="hidden items-center gap-4 border-b border-stone-100 bg-mist/60 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500 md:flex dark:border-stone-800 dark:bg-stone-950/40">
+        <div className={`overflow-hidden rounded-2xl border border-stone-200/80 bg-white transition-opacity ${pending ? "opacity-60" : ""}`}>
+          <div className="hidden items-center gap-4 border-b border-stone-100 bg-mist/60 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-500 md:flex">
             <input
               type="checkbox"
-              aria-label="Pilih semua untuk cetak label"
+              aria-label="Pilih semua di halaman ini untuk cetak label"
               checked={allVisibleSelected}
-              onChange={() => setSelected(allVisibleSelected ? new Set() : new Set(filtered.map((o) => o.id)))}
+              onChange={toggleAll}
               className="h-4 w-4 accent-plum"
             />
             <span className="w-32">Pesanan</span>
@@ -150,14 +169,14 @@ export default function OrdersClient({ orders, initialOpenId = null }: { orders:
             <span className="w-28 text-right">Total</span>
             <span className="w-32 text-center">Status</span>
           </div>
-          <ul className="divide-y divide-stone-100 dark:divide-stone-800">
-            {filtered.map((o) => {
+          <ul className="divide-y divide-stone-100">
+            {orders.map((o) => {
               const meta = ORDER_STATUS[o.status];
               const qty = o.items.reduce((a, it) => a + it.quantity, 0);
               return (
-                <li key={o.id} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-mist/60 dark:hover:bg-stone-800/40">
+                <li key={o.id} className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-mist/60">
                   <input type="checkbox" aria-label={`Pilih pesanan ${orderNumber(o.id)}`} checked={selected.has(o.id)} onChange={() => toggle(o.id)} className="h-4 w-4 flex-shrink-0 accent-plum" />
-                  <button type="button" onClick={() => setOpenId(o.id)} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-left md:flex-nowrap">
+                  <button type="button" onClick={() => setOpen(o)} className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1 text-left md:flex-nowrap">
                     <span className="w-32 flex-shrink-0">
                       <span className="block font-mono text-sm font-semibold">#{orderNumber(o.id)}</span>
                       <span className="block text-xs text-stone-400">{dateTime(o.createdAt)}</span>
@@ -165,7 +184,7 @@ export default function OrdersClient({ orders, initialOpenId = null }: { orders:
                     <span className="min-w-0 flex-1 basis-48">
                       <span className="flex items-center gap-1.5 text-sm font-medium">
                         <span className="truncate">{o.shippingName}</span>
-                        {o.isMember && <span className="rounded-full bg-lavender-soft px-1.5 text-[10px] font-bold text-plum dark:bg-stone-800 dark:text-lavender">Member</span>}
+                        {o.isMember && <span className="rounded-full bg-lavender-soft px-1.5 text-[10px] font-bold text-plum">Member</span>}
                       </span>
                       <span className="block truncate text-xs text-stone-500">
                         {qty} barang · {o.items.map((it) => it.name).join(", ")}
@@ -174,6 +193,9 @@ export default function OrdersClient({ orders, initialOpenId = null }: { orders:
                     <span className="w-28 text-sm font-semibold tabular-nums md:text-right">{rupiah(o.totalAmount)}</span>
                     <span className="md:w-32 md:text-center">
                       <span className={`inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${TONE_BADGE[meta.tone]}`}>{meta.label}</span>
+                      {o.status === "SHIPPED" && o.tracking && (
+                        <span className={`mt-1 block text-[11px] ${isTrackingProblem(o.tracking.status) ? "font-semibold text-rose-600" : "text-stone-500"}`}>{trackingLabel(o.tracking.status)}</span>
+                      )}
                     </span>
                   </button>
                 </li>
@@ -183,7 +205,9 @@ export default function OrdersClient({ orders, initialOpenId = null }: { orders:
         </div>
       )}
 
-      {open && <OrderDrawer key={open.id} order={open} onClose={() => setOpenId(null)} />}
+      <Pager page={page} pageSize={pageSize} total={total} unit="pesanan" hrefFor={(p) => href({ hal: p > 1 ? String(p) : null, buka: null })} />
+
+      {open && <OrderDrawer key={open.id} order={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -214,11 +238,11 @@ function OrderDrawer({ order: o, onClose }: { order: AdminOrder; onClose: () => 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Pesanan ${orderNumber(o.id)}`}>
       <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <aside className="absolute inset-y-0 right-0 flex w-full max-w-lg flex-col bg-mist shadow-2xl dark:bg-stone-950">
-        <header className="flex items-start justify-between gap-3 border-b border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+      <aside className="absolute inset-y-0 right-0 flex w-full max-w-lg flex-col bg-mist shadow-2xl">
+        <header className="flex items-start justify-between gap-3 border-b border-stone-200 bg-white px-5 py-4">
           <div>
             <p className="font-mono text-lg font-bold">#{orderNumber(o.id)}</p>
-            <p className="text-xs text-stone-500">Dibuat {dateTime(o.createdAt)}{o.paidAt ? ` · dibayar ${dateTime(o.paidAt)}` : ""}</p>
+            <p className="text-xs text-stone-500">Dibuat {dateTime(o.createdAt)}{o.paidAt ? ` · dibayar ${dateTime(o.paidAt)}` : ""}{o.status === "PENDING" && o.paymentRemindedAt ? ` · diingatkan ${dateTime(o.paymentRemindedAt)}` : ""}</p>
           </div>
           <div className="flex items-center gap-2">
             <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${TONE_BADGE[meta.tone]}`}>{meta.label}</span>
@@ -301,11 +325,43 @@ function OrderDrawer({ order: o, onClose }: { order: AdminOrder; onClose: () => 
             </section>
           )}
 
-          <section className="rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
-            <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+          {(o.status === "SHIPPED" || o.tracking) && (
+            <section className="rounded-2xl border border-stone-200/80 bg-white p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold">Perjalanan paket</p>
+                  <p className="text-xs text-stone-500">
+                    {o.completedAt ? `Selesai ${dateTime(o.completedAt)}` : o.trackingCheckedAt ? `Dicek ${dateTime(o.trackingCheckedAt)}` : "Belum pernah dicek"}
+                  </p>
+                </div>
+                {o.status === "SHIPPED" && (
+                  <button
+                    type="button"
+                    disabled={pending}
+                    className={btn.mini}
+                    onClick={() =>
+                      start(async () => {
+                        const r = await refreshTrackingAction(o.id).catch(() => ({ ok: false as const, error: "Gagal mengecek paket." }));
+                        if (!r.ok) return void toast.error(r.error);
+                        toast.success(r.completed ? "Paket sudah diterima. Pesanan ditandai selesai." : "Posisi paket diperbarui.");
+                      })
+                    }
+                  >
+                    {pending ? "Mengecek…" : "Cek sekarang"}
+                  </button>
+                )}
+              </div>
+              <div className="mt-4">
+                {o.tracking ? <TrackingTimeline info={o.tracking} /> : <p className="text-sm text-stone-500">Dicek otomatis tiap sore. Pesanan selesai sendiri begitu paket diterima.</p>}
+              </div>
+            </section>
+          )}
+
+          <section className="rounded-2xl border border-stone-200/80 bg-white">
+            <ul className="divide-y divide-stone-100">
               {o.items.map((it) => (
                 <li key={it.id} className="flex items-center gap-3 p-3">
-                  <span className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft dark:bg-stone-800">
+                  <span className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft">
                     {it.imageUrl && <Image src={it.imageUrl} alt="" fill sizes="48px" className="object-cover" unoptimized />}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -316,7 +372,7 @@ function OrderDrawer({ order: o, onClose }: { order: AdminOrder; onClose: () => 
                 </li>
               ))}
             </ul>
-            <dl className="space-y-1.5 border-t border-stone-100 p-3 text-sm dark:border-stone-800">
+            <dl className="space-y-1.5 border-t border-stone-100 p-3 text-sm">
               <div className="flex justify-between"><dt className="text-stone-500">Subtotal</dt><dd className="tabular-nums">{rupiah(subtotal)}</dd></div>
               {o.discountAmount > 0 && <div className="flex justify-between"><dt className="text-stone-500">Voucher {o.voucherCode}</dt><dd className="tabular-nums">−{rupiah(o.discountAmount)}</dd></div>}
               <div className="flex justify-between"><dt className="text-stone-500">Ongkir</dt><dd className="tabular-nums">{rupiah(o.shippingCost)}</dd></div>
@@ -324,11 +380,11 @@ function OrderDrawer({ order: o, onClose }: { order: AdminOrder; onClose: () => 
             </dl>
           </section>
 
-          <section className="space-y-2 rounded-2xl border border-stone-200/80 bg-white p-4 text-sm dark:border-stone-800 dark:bg-stone-900">
+          <section className="space-y-2 rounded-2xl border border-stone-200/80 bg-white p-4 text-sm">
             <p className="font-semibold">{o.shippingName}</p>
             <p className="text-stone-500">{o.shippingPhone}{o.shippingEmail ? ` · ${o.shippingEmail}` : ""}</p>
-            <p className="leading-relaxed text-stone-600 dark:text-stone-300">{o.shippingAddress}</p>
-            {o.notes && <p className="rounded-xl bg-mist px-3 py-2 text-stone-600 dark:bg-stone-800 dark:text-stone-300">Catatan: {o.notes}</p>}
+            <p className="leading-relaxed text-stone-600">{o.shippingAddress}</p>
+            {o.notes && <p className="rounded-xl bg-mist px-3 py-2 text-stone-600">Catatan: {o.notes}</p>}
             <div className="flex flex-wrap gap-2 pt-2">
               <a href={`https://wa.me/${waNumber(o.shippingPhone)}?text=${encodeURIComponent(`Halo ${o.shippingName.split(" ")[0]}, ini admin Cleanova soal pesanan #${orderNumber(o.id)}.`)}`} target="_blank" rel="noopener noreferrer" className={btn.secondary}>
                 WhatsApp pembeli
@@ -338,10 +394,10 @@ function OrderDrawer({ order: o, onClose }: { order: AdminOrder; onClose: () => 
           </section>
 
           {canCancel && (
-            <section className="rounded-2xl border border-rose-200/70 p-4 text-sm dark:border-rose-900/40">
+            <section className="rounded-2xl border border-rose-200/70 p-4 text-sm">
               {confirm === "cancel" ? (
                 <div className="space-y-3">
-                  <p className="text-rose-700 dark:text-rose-300">
+                  <p className="text-rose-700">
                     {o.status === "PENDING"
                       ? "Batalkan pesanan yang belum dibayar ini?"
                       : "Pesanan ini sudah dibayar. Stok akan dikembalikan, tapi refund dana harus dilakukan manual di dashboard Midtrans."}

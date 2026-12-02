@@ -18,7 +18,7 @@ export default function VideoHub({ groups }: { groups: HubGroup[] }) {
   return (
     <div>
       <div className="-mx-4 mb-5 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-        <div role="tablist" aria-label="Kategori video" className="flex w-max gap-1 rounded-full bg-white p-1 shadow-sm dark:bg-stone-900">
+        <div role="tablist" aria-label="Kategori video" className="flex w-max gap-1 rounded-full bg-white p-1 shadow-sm">
           {usable.map((g) => (
             <button
               key={g.key}
@@ -27,11 +27,11 @@ export default function VideoHub({ groups }: { groups: HubGroup[] }) {
               aria-selected={g.key === current.key}
               onClick={() => setActive(g.key)}
               className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                g.key === current.key ? "bg-ink text-white dark:bg-white dark:text-ink" : "text-stone-500 hover:text-ink dark:hover:text-white"
+                g.key === current.key ? "bg-ink text-white" : "text-stone-500 hover:text-ink"
               }`}
             >
               {g.label}
-              <span className={`text-xs ${g.key === current.key ? "text-white/60 dark:text-ink/50" : "text-stone-400"}`}>{g.entries.length}</span>
+              <span className={`text-xs ${g.key === current.key ? "text-white/60" : "text-stone-400"}`}>{g.entries.length}</span>
             </button>
           ))}
         </div>

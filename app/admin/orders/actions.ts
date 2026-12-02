@@ -7,6 +7,8 @@ import { sendOrderStatusEmail } from "../../../lib/mail";
 import { createBiteshipOrder } from "../../../lib/biteship";
 import { notify } from "../../../lib/notify";
 import { orderNumber } from "../../../lib/order-status";
+import { completeShippedOrder, refreshTracking } from "../../../lib/tracking";
+import { Prisma } from "../../../generated/prisma/client";
 import type { OrderStatus } from "../../../generated/prisma/enums";
 
 const ALL_STATUSES: OrderStatus[] = [
@@ -68,6 +70,13 @@ export async function updateOrderStatusAction(
     }
   }
 
+  if (target === "COMPLETED" && order.status === "SHIPPED") {
+    await completeShippedOrder(orderId);
+    revalidatePath("/admin/orders");
+    revalidatePath(`/shop/pesanan/${orderId}`);
+    return;
+  }
+
   // Membatalkan pesanan yang sudah lunas: kembalikan stok & kuota voucher (refund dana dilakukan manual di dashboard Midtrans).
   if (target === "CANCELLED" && (order.status === "PAID" || order.status === "PACKED")) {
     const full = await prisma.order.findUnique({ where: { id: orderId }, select: { voucherCode: true, OrderItem: { select: { productId: true, quantity: true } } } });
@@ -81,7 +90,10 @@ export async function updateOrderStatusAction(
     where: { id: orderId },
     data: {
       status: target,
-      ...(trimmedTracking ? { trackingNumber: trimmedTracking } : {}),
+      // Resi baru = riwayat paket lama tidak berlaku lagi.
+      ...(trimmedTracking && trimmedTracking !== order.trackingNumber
+        ? { trackingNumber: trimmedTracking, biteshipTrackingId: null, trackingInfo: Prisma.DbNull, trackingCheckedAt: null }
+        : {}),
       ...(target === "SHIPPED" && !order.shippedAt ? { shippedAt: new Date() } : {}),
     },
   });
@@ -91,18 +103,13 @@ export async function updateOrderStatusAction(
     const no = orderNumber(order.id);
     if (target === "SHIPPED") {
       await notify(order.userId, { type: "order", title: `Pesanan #${no} sudah dikirim`, body: `Resi: ${trimmedTracking || order.trackingNumber || "-"}`, href: `/shop/pesanan/${order.id}` });
-    } else if (target === "COMPLETED") {
-      await notify(order.userId, { type: "review-request", title: `Pesanan #${no} sudah sampai. Bagaimana produknya?`, body: "Tulis ulasan singkat — bantu member lain memilih.", href: `/shop/pesanan/${order.id}` });
     } else if (target === "CANCELLED") {
       await notify(order.userId, { type: "order", title: `Pesanan #${no} dibatalkan`, body: "Hubungi admin bila ada pertanyaan soal pengembalian dana.", href: `/shop/pesanan/${order.id}` });
     }
   }
 
   // Kirim email notifikasi untuk tahap fulfillment (best-effort).
-  if (
-    order.shippingEmail &&
-    (target === "PACKED" || target === "SHIPPED" || target === "COMPLETED")
-  ) {
+  if (order.shippingEmail && (target === "PACKED" || target === "SHIPPED")) {
     try {
       await sendOrderStatusEmail(order.shippingEmail, target, {
         orderId: order.id,
@@ -177,6 +184,21 @@ export async function pickupBiteshipAction(orderId: string): Promise<{
 
   // Set status SHIPPED + simpan resi + kirim email resi ke pembeli.
   await updateOrderStatusAction(orderId, "SHIPPED", waybill);
+  // Disimpan setelah resi, karena mengganti resi mengosongkan data pelacakan lama.
+  if (result.trackingId) {
+    await prisma.order.update({ where: { id: orderId }, data: { biteshipTrackingId: result.trackingId } });
+  }
 
   return { success: true, waybill };
+}
+
+/** Tanya posisi paket ke Biteship sekarang (paling sering tiap 5 menit per pesanan — tiap cek berbayar). */
+export async function refreshTrackingAction(orderId: string): Promise<{ ok: true; completed: boolean } | { ok: false; error: string }> {
+  await requireAdmin();
+  const r = await refreshTracking(orderId, 5 * 60 * 1000);
+  revalidatePath("/admin/orders");
+  if (r.error) return { ok: false, error: r.error };
+  if (!r.checked) return { ok: false, error: "Baru saja dicek. Coba lagi beberapa menit lagi." };
+  revalidatePath(`/shop/pesanan/${orderId}`);
+  return { ok: true, completed: r.completed };
 }

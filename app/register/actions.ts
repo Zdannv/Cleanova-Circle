@@ -3,8 +3,11 @@
 import prisma from "../../lib/prisma";
 import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { RegisterSchema } from "../../lib/validations";
 import { clientIp, hitRateLimit, waitText } from "../../lib/rate-limit";
+import { sendVerifyEmail } from "../../lib/mail";
+import { emailVerifyUrl } from "../../lib/sign";
 
 type RegisterInput = {
   name: string;
@@ -46,7 +49,7 @@ export async function registerUserAction(input: RegisterInput): Promise<Register
   const hashedPassword = await bcrypt.hash(password, 10);
 
   try {
-    await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         name,
@@ -55,7 +58,10 @@ export async function registerUserAction(input: RegisterInput): Promise<Register
         role: "USER",
         acceptsMarketing,
       },
+      select: { id: true },
     });
+    // Dikirim setelah respons, supaya pendaftaran tidak menunggu server email.
+    after(() => sendVerifyEmail(email, { name, url: emailVerifyUrl(user.id, email) }));
     return { success: true };
   } catch (err) {
     // Tangani race condition unique constraint (P2002).

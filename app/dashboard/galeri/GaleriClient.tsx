@@ -47,9 +47,9 @@ function timeAgo(iso: string, now: number) {
 }
 
 const STATUS_BADGE: Record<MyPostDTO["status"], { label: string; cls: string }> = {
-  PENDING: { label: "Menunggu ditinjau", cls: "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-200" },
-  APPROVED: { label: "Tampil di galeri", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" },
-  REJECTED: { label: "Tidak ditampilkan", cls: "bg-stone-200 text-stone-700 dark:bg-stone-800 dark:text-stone-300" },
+  PENDING: { label: "Menunggu ditinjau", cls: "bg-amber-100 text-amber-800" },
+  APPROVED: { label: "Tampil di galeri", cls: "bg-emerald-100 text-emerald-800" },
+  REJECTED: { label: "Tidak ditampilkan", cls: "bg-stone-200 text-stone-700" },
 };
 
 export default function GaleriClient({
@@ -109,20 +109,20 @@ export default function GaleriClient({
     <div className="mx-auto max-w-6xl space-y-8">
       <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
-          <p className="eyebrow text-amber-700 dark:text-amber-300">Galeri Kilau</p>
-          <h1 className="display mt-3 text-4xl sm:text-5xl text-ink dark:text-white">
-            Bukti <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">kinclongnya.</span>
+          <p className="eyebrow text-amber-700">Galeri Kilau</p>
+          <h1 className="display mt-3 text-4xl sm:text-5xl text-ink">
+            Bukti <span className="font-serif italic font-normal tracking-tight text-plum">kinclongnya.</span>
           </h1>
-          <p className="mt-3 leading-relaxed text-stone-500 dark:text-stone-400">Hasil sebelum dan sesudah dari sesama member Circle. Geser fotonya untuk melihat bedanya.</p>
+          <p className="mt-3 leading-relaxed text-stone-500">Hasil sebelum dan sesudah dari sesama member Circle. Geser fotonya untuk melihat bedanya.</p>
         </div>
-        <button type="button" onClick={() => setUploading(true)} className="inline-flex items-center gap-2 self-start rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink sm:self-auto">
+        <button type="button" onClick={() => setUploading(true)} className="inline-flex items-center gap-2 self-start rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum sm:self-auto">
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
           Unggah hasilmu
         </button>
       </header>
 
       {myPosts.some((p) => p.status !== "APPROVED") && (
-        <section aria-label="Kirimanmu" className="rounded-3xl border border-stone-200/80 bg-white p-4 dark:border-stone-800 dark:bg-stone-900 sm:p-5">
+        <section aria-label="Kirimanmu" className="rounded-3xl border border-stone-200/80 bg-white p-4 sm:p-5">
           <h2 className="text-sm font-semibold">Kirimanmu</h2>
           <ul className="mt-3 space-y-2">
             {myPosts
@@ -134,11 +134,11 @@ export default function GaleriClient({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_BADGE[p.status].cls}`}>{STATUS_BADGE[p.status].label}</span>
-                    <span className="mt-0.5 block truncate text-xs text-stone-500 dark:text-stone-400">
+                    <span className="mt-0.5 block truncate text-xs text-stone-500">
                       {p.status === "REJECTED" && p.rejectReason ? `Alasan: ${p.rejectReason}` : p.caption || `Dikirim ${timeAgo(p.createdAt, now)}`}
                     </span>
                   </span>
-                  <button type="button" onClick={() => removeMine(p.id)} className="rounded-full px-3 py-1.5 text-xs font-semibold text-stone-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40">
+                  <button type="button" onClick={() => removeMine(p.id)} className="rounded-full px-3 py-1.5 text-xs font-semibold text-stone-500 hover:bg-rose-50 hover:text-rose-600">
                     Hapus
                   </button>
                 </li>
@@ -148,22 +148,22 @@ export default function GaleriClient({
       )}
 
       {posts.length === 0 ? (
-        <section className="overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+        <section className="overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white">
           <div className="grid items-center gap-8 p-6 sm:p-10 md:grid-cols-2">
             <div>
               <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-                Jadilah yang <span className="font-serif italic font-normal text-plum dark:text-lavender">pertama.</span>
+                Jadilah yang <span className="font-serif italic font-normal text-plum">pertama.</span>
               </h2>
-              <p className="mt-3 leading-relaxed text-stone-500 dark:text-stone-400">Foto perhiasanmu sebelum dibersihkan, rawat dengan Cleanova, lalu foto lagi dari sudut yang sama. Kirimanmu tampil setelah ditinjau tim Cleanova.</p>
-              <ol className="mt-5 space-y-2 text-sm text-stone-600 dark:text-stone-300">
+              <p className="mt-3 leading-relaxed text-stone-500">Foto perhiasanmu sebelum dibersihkan, rawat dengan Cleanova, lalu foto lagi dari sudut yang sama. Kirimanmu tampil setelah ditinjau tim Cleanova.</p>
+              <ol className="mt-5 space-y-2 text-sm text-stone-600">
                 {["Foto sebelum, di tempat yang terang", "Rendam, sikat, bilas", "Foto sesudah dari sudut yang sama"].map((t, i) => (
                   <li key={t} className="flex items-center gap-3">
-                    <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-lavender-soft font-serif italic text-plum dark:bg-stone-800 dark:text-lavender">{i + 1}</span>
+                    <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-lavender-soft font-serif italic text-plum">{i + 1}</span>
                     {t}
                   </li>
                 ))}
               </ol>
-              <button type="button" onClick={() => setUploading(true)} className="mt-7 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink">
+              <button type="button" onClick={() => setUploading(true)} className="mt-7 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-plum">
                 Unggah hasilmu
               </button>
             </div>
@@ -194,7 +194,7 @@ export default function GaleriClient({
                     aria-pressed={filter === c.key}
                     onClick={() => setFilter(c.key)}
                     className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                      filter === c.key ? "bg-ink text-white dark:bg-white dark:text-ink" : "bg-white text-stone-600 hover:text-ink dark:bg-stone-900 dark:text-stone-300"
+                      filter === c.key ? "bg-ink text-white" : "bg-white text-stone-600 hover:text-ink"
                     }`}
                   >
                     {c.label} <span className="ml-1 text-xs opacity-60">{c.n}</span>
@@ -202,14 +202,14 @@ export default function GaleriClient({
                 ))}
               </div>
             </div>
-            <div className="inline-flex self-start rounded-full bg-white p-1 text-sm dark:bg-stone-900" role="group" aria-label="Urutkan">
+            <div className="inline-flex self-start rounded-full bg-white p-1 text-sm" role="group" aria-label="Urutkan">
               {(
                 [
                   ["baru", "Terbaru"],
                   ["populer", "Paling kinclong"],
                 ] as const
               ).map(([k, label]) => (
-                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`rounded-full px-4 py-1.5 font-medium transition-colors ${sort === k ? "bg-lavender-soft text-plum dark:bg-stone-800 dark:text-lavender" : "text-stone-500"}`}>
+                <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)} className={`rounded-full px-4 py-1.5 font-medium transition-colors ${sort === k ? "bg-lavender-soft text-plum" : "text-stone-500"}`}>
                   {label}
                 </button>
               ))}
@@ -218,7 +218,7 @@ export default function GaleriClient({
 
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((p) => (
-              <li key={p.id} className="overflow-hidden rounded-3xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+              <li key={p.id} className="overflow-hidden rounded-3xl border border-stone-200/80 bg-white">
                 <div className="relative">
                   <BeforeAfter before={p.beforeUrl} after={p.afterUrl} alt={p.caption || careLabel(p.jewelryType)} />
                   {p.isFeatured && (
@@ -230,7 +230,7 @@ export default function GaleriClient({
                 </div>
                 <div className="p-4">
                   <div className="flex items-center gap-3">
-                    <span className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft dark:bg-stone-800">
+                    <span className="relative h-9 w-9 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft">
                       {p.isTeam ? (
                         <span className="grid h-full w-full place-items-center bg-plum text-xs font-semibold text-white">C</span>
                       ) : p.avatar ? (
@@ -242,7 +242,7 @@ export default function GaleriClient({
                         {p.author}
                         {p.isMine && <span className="ml-1.5 text-xs font-normal text-stone-400">(kamu)</span>}
                       </span>
-                      <span className="block text-xs text-stone-500 dark:text-stone-400">
+                      <span className="block text-xs text-stone-500">
                         {careLabel(p.jewelryType, true)} · {timeAgo(p.createdAt, now)}
                       </span>
                     </span>
@@ -252,14 +252,14 @@ export default function GaleriClient({
                       aria-pressed={p.reacted}
                       aria-label={p.reacted ? "Batal kinclong" : "Kinclong!"}
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition-all active:scale-90 ${
-                        p.reacted ? "bg-plum text-white dark:bg-lavender dark:text-ink" : "bg-lavender-soft text-plum hover:bg-lavender dark:bg-stone-800 dark:text-lavender"
+                        p.reacted ? "bg-plum text-white" : "bg-lavender-soft text-plum hover:bg-lavender"
                       }`}
                     >
                       <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" /></svg>
                       {p.reactions > 0 ? p.reactions : "Kinclong"}
                     </button>
                   </div>
-                  {p.caption && <p className="mt-3 text-sm leading-relaxed text-stone-600 dark:text-stone-300">{p.caption}</p>}
+                  {p.caption && <p className="mt-3 text-sm leading-relaxed text-stone-600">{p.caption}</p>}
                 </div>
               </li>
             ))}
@@ -313,10 +313,10 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (statu
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="upload-title">
       <button type="button" aria-label="Tutup" onClick={onClose} className="absolute inset-0 bg-ink/50 backdrop-blur-sm" />
-      <div className="relative flex max-h-[92svh] w-full max-w-xl flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-2xl dark:bg-stone-900 sm:rounded-[1.75rem]">
-        <div className="flex items-center justify-between border-b border-stone-200/80 px-6 py-4 dark:border-stone-800">
+      <div className="relative flex max-h-[92svh] w-full max-w-xl flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-2xl sm:rounded-[1.75rem]">
+        <div className="flex items-center justify-between border-b border-stone-200/80 px-6 py-4">
           <h2 id="upload-title" className="text-lg font-semibold">Unggah hasil before–after</h2>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="grid h-9 w-9 place-items-center rounded-full hover:bg-stone-100 dark:hover:bg-stone-800">
+          <button type="button" onClick={onClose} aria-label="Tutup" className="grid h-9 w-9 place-items-center rounded-full hover:bg-stone-100">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
           </button>
         </div>
@@ -326,10 +326,10 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (statu
             <PhotoUpload value={beforeUrl} onChange={setBeforeUrl} folder="galeri" label="Sebelum" aspect="aspect-[4/5]" placeholder="Foto sebelum dibersihkan" />
             <PhotoUpload value={afterUrl} onChange={setAfterUrl} folder="galeri" label="Sesudah" aspect="aspect-[4/5]" placeholder="Foto sesudah dibersihkan" />
           </div>
-          <p className="-mt-3 text-xs text-stone-500 dark:text-stone-400">Tips: foto dari sudut dan cahaya yang sama supaya perbedaannya terlihat jelas.</p>
+          <p className="-mt-3 text-xs text-stone-500">Tips: foto dari sudut dan cahaya yang sama supaya perbedaannya terlihat jelas.</p>
 
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-stone-600 dark:text-stone-300">Jenis</legend>
+            <legend className="mb-2 text-sm font-medium text-stone-600">Jenis</legend>
             <div className="flex flex-wrap gap-2">
               {CARE_PROFILES.map((p) => (
                 <button
@@ -338,7 +338,7 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (statu
                   aria-pressed={type === p.key}
                   onClick={() => setType(p.key)}
                   className={`inline-flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm font-medium transition-colors ${
-                    type === p.key ? "border-plum bg-lavender-soft/70 dark:border-lavender dark:bg-stone-800" : "border-stone-200 hover:border-stone-300 dark:border-stone-700"
+                    type === p.key ? "border-plum bg-lavender-soft/70" : "border-stone-200 hover:border-stone-300"
                   }`}
                 >
                   <Swatch type={p.key} size={20} />
@@ -349,7 +349,7 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (statu
           </fieldset>
 
           <label className="block">
-            <span className="mb-1.5 flex justify-between text-sm font-medium text-stone-600 dark:text-stone-300">
+            <span className="mb-1.5 flex justify-between text-sm font-medium text-stone-600">
               Cerita singkat (opsional)
               <span className="text-xs font-normal text-stone-400">{caption.length}/280</span>
             </span>
@@ -359,22 +359,22 @@ function UploadDialog({ onClose, onDone }: { onClose: () => void; onDone: (statu
               maxLength={280}
               rows={3}
               placeholder="mis. Cincin perak warisan nenek yang sudah hitam, direndam 10 menit langsung putih lagi!"
-              className="w-full resize-none rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-950 dark:focus:ring-amber-900/40"
+              className="w-full resize-none rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
             />
           </label>
 
-          <label className="flex cursor-pointer items-start gap-3 text-sm text-stone-600 dark:text-stone-300">
+          <label className="flex cursor-pointer items-start gap-3 text-sm text-stone-600">
             <input type="checkbox" checked={allowRepost} onChange={(e) => setAllowRepost(e.target.checked)} className="mt-0.5 h-4 w-4 rounded accent-plum" />
             <span>Boleh dibagikan ulang di Instagram & TikTok Cleanova (namamu akan dicantumkan).</span>
           </label>
-          <p className="rounded-2xl bg-mist px-4 py-3 text-xs leading-relaxed text-stone-500 dark:bg-stone-800/60 dark:text-stone-400">
+          <p className="rounded-2xl bg-mist px-4 py-3 text-xs leading-relaxed text-stone-500">
             Kiriman tampil setelah ditinjau tim Cleanova. Pastikan foto tidak memuat wajah orang lain atau informasi pribadi.
           </p>
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-stone-200/80 px-6 py-4 dark:border-stone-800">
-          <button type="button" onClick={onClose} className="rounded-full px-5 py-2.5 text-sm font-semibold text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">Batal</button>
-          <button type="button" onClick={submit} disabled={pending || !beforeUrl || !afterUrl || !type} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-40 dark:bg-white dark:text-ink">
+        <div className="flex justify-end gap-2 border-t border-stone-200/80 px-6 py-4">
+          <button type="button" onClick={onClose} className="rounded-full px-5 py-2.5 text-sm font-semibold text-stone-600 hover:bg-stone-100">Batal</button>
+          <button type="button" onClick={submit} disabled={pending || !beforeUrl || !afterUrl || !type} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-40">
             {pending ? "Mengirim…" : "Kirim"}
           </button>
         </div>

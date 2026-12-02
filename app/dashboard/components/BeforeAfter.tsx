@@ -30,7 +30,7 @@ export default function BeforeAfter({
   return (
     <div
       ref={ref}
-      className={`group relative cursor-ew-resize touch-pan-y select-none overflow-hidden bg-lavender-soft dark:bg-stone-800 ${className}`}
+      className={`group relative cursor-ew-resize touch-pan-y select-none overflow-hidden bg-lavender-soft ${className}`}
       onPointerDown={(e) => {
         dragging.current = true;
         e.currentTarget.setPointerCapture(e.pointerId);

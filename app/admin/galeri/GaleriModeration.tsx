@@ -65,7 +65,7 @@ export default function GaleriModeration({ posts }: { posts: ModPost[] }) {
     <div className="mx-auto max-w-6xl">
       <AdminPageHeader title="Galeri Kilau" description="Tinjau foto before–after kiriman member sebelum tampil di komunitas. Sematkan yang terbaik supaya muncul paling atas." />
 
-      <div className="mb-6 inline-flex rounded-full bg-white p-1 shadow-sm dark:bg-stone-900" role="tablist" aria-label="Status kiriman">
+      <div className="mb-6 inline-flex rounded-full bg-white p-1 shadow-sm" role="tablist" aria-label="Status kiriman">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -73,22 +73,22 @@ export default function GaleriModeration({ posts }: { posts: ModPost[] }) {
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${tab === t.key ? "bg-ink text-white dark:bg-white dark:text-ink" : "text-stone-500 hover:text-ink"}`}
+            className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${tab === t.key ? "bg-ink text-white" : "text-stone-500 hover:text-ink"}`}
           >
             {t.label}
-            <span className={`rounded-full px-1.5 text-[11px] ${tab === t.key ? "bg-white/20" : t.key === "PENDING" && counts.PENDING > 0 ? "bg-rose-500 text-white" : "bg-stone-100 dark:bg-stone-800"}`}>{counts[t.key]}</span>
+            <span className={`rounded-full px-1.5 text-[11px] ${tab === t.key ? "bg-white/20" : t.key === "PENDING" && counts.PENDING > 0 ? "bg-rose-500 text-white" : "bg-stone-100"}`}>{counts[t.key]}</span>
           </button>
         ))}
       </div>
 
       {shown.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-stone-300 bg-white/60 px-6 py-16 text-center text-sm text-stone-500 dark:border-stone-700 dark:bg-stone-900/40">
+        <div className="rounded-3xl border border-dashed border-stone-300 bg-white/60 px-6 py-16 text-center text-sm text-stone-500">
           {tab === "PENDING" ? "Tidak ada kiriman yang menunggu. Semua sudah ditinjau 🎉" : tab === "APPROVED" ? "Belum ada postingan yang tampil." : "Belum ada kiriman yang ditolak."}
         </div>
       ) : (
         <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((p) => (
-            <li key={p.id} className={`overflow-hidden rounded-3xl border bg-white dark:bg-stone-900 ${busy === p.id ? "opacity-60" : ""} ${p.isFeatured ? "border-plum/40 ring-2 ring-plum/10" : "border-stone-200/80 dark:border-stone-800"}`}>
+            <li key={p.id} className={`overflow-hidden rounded-3xl border bg-white ${busy === p.id ? "opacity-60" : ""} ${p.isFeatured ? "border-plum/40 ring-2 ring-plum/10" : "border-stone-200/80"}`}>
               <BeforeAfter before={p.beforeUrl} after={p.afterUrl} alt={p.caption || careLabel(p.jewelryType)} className="aspect-[4/5]" />
               <div className="space-y-3 p-4">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -103,14 +103,14 @@ export default function GaleriModeration({ posts }: { posts: ModPost[] }) {
                     {p.contact} · {formatDateID(p.createdAt, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 </div>
-                {p.caption && <p className="text-sm leading-relaxed text-stone-600 dark:text-stone-300">{p.caption}</p>}
+                {p.caption && <p className="text-sm leading-relaxed text-stone-600">{p.caption}</p>}
                 {p.status === "REJECTED" && p.rejectReason && <p className="text-xs text-rose-600">Alasan: {p.rejectReason}</p>}
 
                 {rejecting === p.id ? (
-                  <div className="space-y-2 rounded-2xl bg-mist p-3 dark:bg-stone-800/60">
+                  <div className="space-y-2 rounded-2xl bg-mist p-3">
                     <div className="flex flex-wrap gap-1.5">
                       {QUICK_REASONS.map((r) => (
-                        <button key={r} type="button" onClick={() => setReason(r)} className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${reason === r ? "border-ink bg-ink text-white" : "border-stone-200 bg-white dark:border-stone-700 dark:bg-stone-900"}`}>
+                        <button key={r} type="button" onClick={() => setReason(r)} className={`rounded-full border px-2.5 py-1 text-[11px] font-medium ${reason === r ? "border-ink bg-ink text-white" : "border-stone-200 bg-white"}`}>
                           {r}
                         </button>
                       ))}
@@ -131,9 +131,9 @@ export default function GaleriModeration({ posts }: { posts: ModPost[] }) {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-1 border-t border-stone-100 pt-3 dark:border-stone-800">
+                  <div className="flex flex-wrap items-center gap-1 border-t border-stone-100 pt-3">
                     {p.status !== "APPROVED" && (
-                      <button type="button" disabled={busy === p.id} onClick={() => run(p.id, () => approveGlowAction(p.id), "Kiriman tampil di galeri")} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink">
+                      <button type="button" disabled={busy === p.id} onClick={() => run(p.id, () => approveGlowAction(p.id), "Kiriman tampil di galeri")} className="rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-plum">
                         Setujui
                       </button>
                     )}

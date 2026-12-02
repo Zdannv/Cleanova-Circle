@@ -7,6 +7,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import HeroCarouselClient, { type SpotlightItem } from "./HeroCarouselClient";
 import VideoCard, { type CardVideo } from "./components/VideoCard";
+import VerifyEmailButton from "./components/VerifyEmailButton";
 import VideoHub, { type HubGroup } from "./components/VideoHub";
 import { ArticleCard, EmptyState, Rail, SectionHeader } from "./components/ui";
 import { Swatch, typePhoto } from "./components/Swatch";
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
   if (!session?.user) redirect("/login");
   const userId = session.user.id as string;
 
-  const [videos, progressRecords, articles, categories, likeGroups, jewelry, glowPosts] = await Promise.all([
+  const [videos, progressRecords, articles, categories, likeGroups, jewelry, glowPosts, account] = await Promise.all([
     prisma.video.findMany({ orderBy: { createdAt: "desc" }, include: { Category: true } }),
     prisma.progress.findMany({ where: { userId } }),
     prisma.article.findMany({ orderBy: { createdAt: "desc" } }),
@@ -54,6 +55,7 @@ export default async function DashboardPage() {
       take: 10,
       select: { id: true, afterUrl: true, caption: true },
     }),
+    prisma.user.findUnique({ where: { id: userId }, select: { email: true, emailVerifiedAt: true } }),
   ]);
 
   type V = (typeof videos)[number];
@@ -159,12 +161,21 @@ export default async function DashboardPage() {
     <div className="mx-auto max-w-6xl space-y-12 sm:space-y-14">
       {/* Sapaan + aksi cepat */}
       <header className="flex flex-col gap-6">
+        {account?.email && !account.emailVerifiedAt && (
+          <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-amber-900">
+              <b className="font-semibold">Verifikasi emailmu.</b> Invoice, resi, dan pengingat rawat dikirim ke <span className="break-all font-medium">{account.email}</span>. Salah ketik?{" "}
+              <Link href="/dashboard/profile" className="font-semibold underline underline-offset-2">Ganti di Profil</Link>
+            </p>
+            <VerifyEmailButton label="Kirim link verifikasi" className="flex-shrink-0 self-start rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-plum disabled:opacity-50 sm:self-auto" />
+          </div>
+        )}
         <div>
-          <p className="eyebrow text-amber-700 dark:text-amber-300">{formatDateID(now, { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1 className="display mt-3 text-4xl text-ink sm:text-5xl dark:text-white">
-            {greeting}, <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">{firstName}.</span>
+          <p className="eyebrow text-amber-700">{formatDateID(now, { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1 className="display mt-3 text-4xl text-ink sm:text-5xl">
+            {greeting}, <span className="font-serif italic font-normal tracking-tight text-plum">{firstName}.</span>
           </h1>
-          <p className="mt-3 flex items-center gap-2 text-stone-500 dark:text-stone-400">
+          <p className="mt-3 flex items-center gap-2 text-stone-500">
             {dueCare.length > 0 && <span aria-hidden="true" className="h-2 w-2 flex-shrink-0 animate-pulse rounded-full bg-amber-500" />}
             {contextLine}
           </p>
@@ -175,14 +186,14 @@ export default async function DashboardPage() {
               <li key={a.href}>
                 <Link
                   href={a.href}
-                  className="group flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-white py-2.5 pl-2.5 pr-4 transition-all hover:-translate-y-0.5 hover:border-plum/30 hover:shadow-lg hover:shadow-plum/5 dark:border-stone-800 dark:bg-stone-900"
+                  className="group flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-white py-2.5 pl-2.5 pr-4 transition-all hover:-translate-y-0.5 hover:border-plum/30 hover:shadow-lg hover:shadow-plum/5"
                 >
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-lavender-soft text-plum transition-colors group-hover:bg-plum group-hover:text-white dark:bg-stone-800 dark:text-lavender">
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-lavender-soft text-plum transition-colors group-hover:bg-plum group-hover:text-white">
                     <Icon d={a.icon} />
                   </span>
                   <span>
                     <span className="block text-sm font-semibold">{a.label}</span>
-                    <span className="block text-xs text-stone-500 dark:text-stone-400">{a.hint}</span>
+                    <span className="block text-xs text-stone-500">{a.hint}</span>
                   </span>
                 </Link>
               </li>
@@ -230,18 +241,18 @@ export default async function DashboardPage() {
             </BoxShell>
           </Link>
 
-          <article className="relative flex flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
+          <article className="relative flex flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white p-5">
             <div className="flex items-center gap-3">
               <span className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-2xl">
                 <Image src={typePhoto(tipType)} alt="" fill sizes="48px" className="object-cover" />
               </span>
               <div>
-                <p className="eyebrow text-amber-700 dark:text-amber-300">Tip kilau hari ini</p>
+                <p className="eyebrow text-amber-700">Tip kilau hari ini</p>
                 <p className="text-sm font-semibold">{tipProfile.label}</p>
               </div>
             </div>
-            <p className="mt-4 flex-1 font-serif text-lg italic leading-snug text-ink dark:text-white">“{tipText}”</p>
-            <Link href="/dashboard/cek-kilau" className="mt-4 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-plum hover:underline dark:text-lavender">
+            <p className="mt-4 flex-1 font-serif text-lg italic leading-snug text-ink">“{tipText}”</p>
+            <Link href="/dashboard/cek-kilau" className="mt-4 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-plum hover:underline">
               Cek kondisi {tipProfile.short.toLowerCase()}-mu <span aria-hidden="true">→</span>
             </Link>
           </article>
@@ -318,13 +329,13 @@ export default async function DashboardPage() {
           <div className="w-[44vw] max-w-[200px] snap-start sm:w-[190px]">
             <Link
               href="/dashboard/galeri?unggah=1"
-              className="group flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-plum/25 bg-lavender-soft/50 p-4 text-center transition-colors hover:border-plum/60 hover:bg-lavender-soft dark:border-lavender/25 dark:bg-stone-900 dark:hover:border-lavender/60"
+              className="group flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-plum/25 bg-lavender-soft/50 p-4 text-center transition-colors hover:border-plum/60 hover:bg-lavender-soft"
             >
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-plum text-white transition-transform group-hover:scale-110 dark:bg-lavender dark:text-ink">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-plum text-white transition-transform group-hover:scale-110">
                 <Icon d={ICON.camera} />
               </span>
-              <span className="text-sm font-semibold text-plum dark:text-lavender">Unggah hasilmu</span>
-              <span className="text-xs text-stone-500 dark:text-stone-400">Foto sebelum &amp; sesudah</span>
+              <span className="text-sm font-semibold text-plum">Unggah hasilmu</span>
+              <span className="text-xs text-stone-500">Foto sebelum &amp; sesudah</span>
             </Link>
           </div>
           {glowPosts.map((g) => (
@@ -336,9 +347,9 @@ export default async function DashboardPage() {
             </Link>
           ))}
           {glowPosts.length === 0 && (
-            <div className="flex w-[64vw] max-w-[320px] snap-start flex-col justify-center rounded-2xl bg-white p-5 dark:bg-stone-900 sm:w-[300px]">
+            <div className="flex w-[64vw] max-w-[320px] snap-start flex-col justify-center rounded-2xl bg-white p-5 sm:w-[300px]">
               <p className="font-serif text-xl italic leading-snug">Jadilah yang pertama tampil di galeri.</p>
-              <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">Foto sebelum dibersihkan, rawat, lalu foto lagi dari sudut yang sama.</p>
+              <p className="mt-2 text-sm text-stone-500">Foto sebelum dibersihkan, rawat, lalu foto lagi dari sudut yang sama.</p>
             </div>
           )}
         </Rail>

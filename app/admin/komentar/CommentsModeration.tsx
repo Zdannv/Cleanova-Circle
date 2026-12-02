@@ -59,8 +59,8 @@ export default function CommentsModeration({ comments }: { comments: CommentRow[
       ) : (
         <ul className="space-y-2">
           {filtered.map((c) => (
-            <li key={c.id} className="flex gap-4 rounded-2xl border border-stone-200/80 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
-              <span className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft dark:bg-stone-800">
+            <li key={c.id} className="flex gap-4 rounded-2xl border border-stone-200/80 bg-white p-4">
+              <span className="relative h-10 w-10 flex-shrink-0 overflow-hidden rounded-full bg-lavender-soft">
                 <Image src={`/avatar/${c.avatar || "1.png"}`} alt="" fill sizes="40px" className="object-contain p-1" />
               </span>
               <div className="min-w-0 flex-1">
@@ -71,8 +71,8 @@ export default function CommentsModeration({ comments }: { comments: CommentRow[
                   {c.replies > 0 && <Badge tone="info">{c.replies} balasan</Badge>}
                   <span className="text-xs text-stone-400">· {ago(c.createdAt)}</span>
                 </div>
-                <p className="mt-1 whitespace-pre-line break-words text-sm text-stone-700 dark:text-stone-200">{c.content}</p>
-                <Link href={`/dashboard/videos/${c.videoId}`} target="_blank" className="mt-2 inline-block max-w-full truncate text-xs font-medium text-plum hover:underline dark:text-lavender">
+                <p className="mt-1 whitespace-pre-line break-words text-sm text-stone-700">{c.content}</p>
+                <Link href={`/dashboard/videos/${c.videoId}`} target="_blank" className="mt-2 inline-block max-w-full truncate text-xs font-medium text-plum hover:underline">
                   di: {c.videoTitle}
                 </Link>
               </div>

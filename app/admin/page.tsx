@@ -92,7 +92,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       {lowStock.length > 0 && (
-        <Link href="/admin/products" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-900 hover:border-rose-300 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200">
+        <Link href="/admin/products" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-900 hover:border-rose-300">
           <span>
             <b>Stok menipis:</b>{" "}
             {lowStock.slice(0, 4).map((p, i) => (
@@ -108,7 +108,7 @@ export default async function AdminOverviewPage() {
       )}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-5">
-        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 lg:col-span-3 dark:border-stone-800 dark:bg-stone-900">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 lg:col-span-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-sm text-stone-500">Penjualan 8 minggu terakhir</p>
@@ -120,7 +120,7 @@ export default async function AdminOverviewPage() {
             <TrendChart data={salesTrend} unit="rupiah" title="Penjualan per minggu, 8 minggu terakhir" />
           </div>
         </section>
-        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 lg:col-span-2 dark:border-stone-800 dark:bg-stone-900">
+        <section className="rounded-2xl border border-stone-200/80 bg-white p-5 sm:p-6 lg:col-span-2">
           <p className="text-sm text-stone-500">Akun baru 8 minggu terakhir</p>
           <p className="mt-1 text-3xl font-semibold tracking-tight">{members8w}</p>
           <div className="mt-5">
@@ -130,7 +130,7 @@ export default async function AdminOverviewPage() {
       </div>
 
       {glowPending > 0 && (
-        <Link href="/admin/galeri" className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold text-amber-900 hover:border-amber-300 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+        <Link href="/admin/galeri" className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold text-amber-900 hover:border-amber-300">
           <span>{glowPending} foto before–after menunggu ditinjau di Galeri Kilau</span>
           <span aria-hidden="true">Tinjau →</span>
         </Link>
@@ -145,23 +145,23 @@ export default async function AdminOverviewPage() {
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-stone-500">Aksi cepat</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {quick.map((q) => (
-            <Link key={q.href} href={q.href} className="group rounded-2xl border border-stone-200/80 bg-white p-5 transition-colors hover:border-plum/40 dark:border-stone-800 dark:bg-stone-900">
+            <Link key={q.href} href={q.href} className="group rounded-2xl border border-stone-200/80 bg-white p-5 transition-colors hover:border-plum/40">
               <p className="flex items-center justify-between font-semibold">
                 {q.label}
-                <span className="text-plum transition-transform group-hover:translate-x-0.5 dark:text-lavender">→</span>
+                <span className="text-plum transition-transform group-hover:translate-x-0.5">→</span>
               </p>
-              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{q.text}</p>
+              <p className="mt-1 text-sm text-stone-500">{q.text}</p>
             </Link>
           ))}
         </div>
       </section>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <Card title="Member terbaru" actions={<Link href="/admin/members" className="text-sm font-semibold text-plum dark:text-lavender">Semua</Link>}>
+        <Card title="Member terbaru" actions={<Link href="/admin/members" className="text-sm font-semibold text-plum">Semua</Link>}>
           {recentMembers.length === 0 ? (
             <p className="text-sm text-stone-500">Belum ada member.</p>
           ) : (
-            <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+            <ul className="divide-y divide-stone-100">
               {recentMembers.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="min-w-0">
@@ -175,11 +175,11 @@ export default async function AdminOverviewPage() {
           )}
         </Card>
 
-        <Card title="Pesanan terbaru" actions={<Link href="/admin/orders" className="text-sm font-semibold text-plum dark:text-lavender">Semua</Link>}>
+        <Card title="Pesanan terbaru" actions={<Link href="/admin/orders" className="text-sm font-semibold text-plum">Semua</Link>}>
           {recentOrders.length === 0 ? (
             <p className="text-sm text-stone-500">Belum ada pesanan.</p>
           ) : (
-            <ul className="divide-y divide-stone-100 dark:divide-stone-800">
+            <ul className="divide-y divide-stone-100">
               {recentOrders.map((o) => {
                 const s = STATUS_LABEL[o.status] ?? { label: o.status, tone: "neutral" as const };
                 return (

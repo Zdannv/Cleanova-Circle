@@ -9,7 +9,7 @@ export default function MarkdownContent({ content }: { content: string }) {
   return (
     <div className="article-markdown-body">
       <style dangerouslySetInnerHTML={{ __html: `
-        /* We use inheritance and currentcolor to support both dark/light mode automatically */
+        /* Warna mengikuti induk (currentColor) */
         .article-markdown-body {
           line-height: 1.8 !important;
           font-size: 1.125rem !important;

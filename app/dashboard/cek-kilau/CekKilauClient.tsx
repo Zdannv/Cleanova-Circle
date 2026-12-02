@@ -84,28 +84,28 @@ export default function CekKilauClient({ videos, products }: { videos: QuizVideo
   return (
     <div className="mx-auto max-w-4xl">
       <header className="text-center">
-        <p className="eyebrow text-amber-700 dark:text-amber-300">Cek Kilau</p>
-        <h1 className="display mt-3 text-4xl sm:text-5xl text-ink dark:text-white">
-          Seberapa kinclong <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">koleksimu?</span>
+        <p className="eyebrow text-amber-700">Cek Kilau</p>
+        <h1 className="display mt-3 text-4xl sm:text-5xl text-ink">
+          Seberapa kinclong <span className="font-serif italic font-normal tracking-tight text-plum">koleksimu?</span>
         </h1>
-        <p className="mx-auto mt-3 max-w-lg text-stone-500 dark:text-stone-400">Perhiasan, jam tangan, atau gelang kesayangan. Pilih jenis dan kondisinya, lalu dapatkan cara rawat dan jadwal yang pas.</p>
+        <p className="mx-auto mt-3 max-w-lg text-stone-500">Perhiasan, jam tangan, atau gelang kesayangan. Pilih jenis dan kondisinya, lalu dapatkan cara rawat dan jadwal yang pas.</p>
       </header>
 
       {/* Progres */}
       <div className="mx-auto mt-10 max-w-md">
-        <div className="flex items-center justify-between text-xs font-medium text-stone-500 dark:text-stone-400">
+        <div className="flex items-center justify-between text-xs font-medium text-stone-500">
           <span>
-            Langkah {step + 1} dari 3 · <span className="text-ink dark:text-white">{STEP_TITLES[step]}</span>
+            Langkah {step + 1} dari 3 · <span className="text-ink">{STEP_TITLES[step]}</span>
           </span>
           {step > 0 && (
-            <button type="button" onClick={() => setStep((s) => s - 1)} className="font-semibold text-plum hover:underline dark:text-lavender">
+            <button type="button" onClick={() => setStep((s) => s - 1)} className="font-semibold text-plum hover:underline">
               ← Kembali
             </button>
           )}
         </div>
         <div className="mt-2 grid grid-cols-3 gap-1.5" aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <span key={i} className={`h-1.5 rounded-full transition-colors duration-500 ${i <= step ? "bg-plum dark:bg-lavender" : "bg-stone-200 dark:bg-stone-800"}`} />
+            <span key={i} className={`h-1.5 rounded-full transition-colors duration-500 ${i <= step ? "bg-plum" : "bg-stone-200"}`} />
           ))}
         </div>
       </div>
@@ -127,7 +127,7 @@ export default function CekKilauClient({ videos, products }: { videos: QuizVideo
                       setStep(1);
                     }}
                     className={`group relative aspect-[4/3] overflow-hidden rounded-2xl text-left transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-plum/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300 ${
-                      active ? "ring-2 ring-plum ring-offset-2 ring-offset-mist dark:ring-lavender dark:ring-offset-stone-950" : ""
+                      active ? "ring-2 ring-plum ring-offset-2 ring-offset-mist" : ""
                     }`}
                     style={{ background: SWATCH[p.key] }}
                   >
@@ -147,7 +147,7 @@ export default function CekKilauClient({ videos, products }: { videos: QuizVideo
         {step === 1 && type && (
           <fieldset>
             <legend className="mb-1 w-full text-center text-xl font-semibold tracking-tight">Bagaimana kondisi {CARE_MAP[type].short.toLowerCase()}-mu?</legend>
-            <p className="mb-5 text-center text-sm text-stone-500 dark:text-stone-400">Boleh pilih lebih dari satu.</p>
+            <p className="mb-5 text-center text-sm text-stone-500">Boleh pilih lebih dari satu.</p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {CONDITIONS.map((c) => {
                 const active = conditions.includes(c.key);
@@ -159,17 +159,17 @@ export default function CekKilauClient({ videos, products }: { videos: QuizVideo
                     aria-checked={active}
                     onClick={() => toggleCondition(c.key)}
                     className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${
-                      active ? "border-plum bg-lavender-soft/70 dark:border-lavender dark:bg-stone-800" : "border-stone-200/80 bg-white hover:border-stone-300 dark:border-stone-800 dark:bg-stone-900"
+                      active ? "border-plum bg-lavender-soft/70" : "border-stone-200/80 bg-white hover:border-stone-300"
                     }`}
                   >
-                    <span className={`mt-0.5 grid h-5 w-5 flex-shrink-0 place-items-center rounded-md border-2 transition-colors ${active ? "border-plum bg-plum text-white dark:border-lavender dark:bg-lavender dark:text-ink" : "border-stone-300 dark:border-stone-600"}`}>
+                    <span className={`mt-0.5 grid h-5 w-5 flex-shrink-0 place-items-center rounded-md border-2 transition-colors ${active ? "border-plum bg-plum text-white" : "border-stone-300"}`}>
                       {active && (
                         <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={4} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" /></svg>
                       )}
                     </span>
                     <span>
                       <span className="block font-semibold">{c.label}</span>
-                      <span className="mt-0.5 block text-xs text-stone-500 dark:text-stone-400">{c.hint}</span>
+                      <span className="mt-0.5 block text-xs text-stone-500">{c.hint}</span>
                     </span>
                   </button>
                 );
@@ -180,7 +180,7 @@ export default function CekKilauClient({ videos, products }: { videos: QuizVideo
                 type="button"
                 disabled={conditions.length === 0}
                 onClick={() => setStep(2)}
-                className="rounded-full bg-ink px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-plum disabled:cursor-not-allowed disabled:opacity-30 dark:bg-white dark:text-ink"
+                className="rounded-full bg-ink px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-plum disabled:cursor-not-allowed disabled:opacity-30"
               >
                 Lanjut
               </button>
@@ -201,10 +201,10 @@ export default function CekKilauClient({ videos, products }: { videos: QuizVideo
                     setStep(3);
                     document.querySelector("main")?.scrollTo({ top: 0 });
                   }}
-                  className="rounded-2xl border border-stone-200/80 bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-plum hover:shadow-lg hover:shadow-plum/5 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-lavender"
+                  className="rounded-2xl border border-stone-200/80 bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-plum hover:shadow-lg hover:shadow-plum/5"
                 >
                   <span className="block text-lg font-semibold">{f.label}</span>
-                  <span className="mt-1 block text-sm text-stone-500 dark:text-stone-400">{f.hint}</span>
+                  <span className="mt-1 block text-sm text-stone-500">{f.hint}</span>
                 </button>
               ))}
             </div>
@@ -306,19 +306,19 @@ function Result({
           <h2 className="text-2xl font-semibold tracking-tight">Cara merawatnya</h2>
           <ol className="mt-5 space-y-3">
             {result.steps.map((s, i) => (
-              <li key={s.title} className="flex gap-4 rounded-2xl border border-stone-200/80 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
-                <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-lavender-soft font-serif text-lg italic text-plum dark:bg-stone-800 dark:text-lavender">{i + 1}</span>
+              <li key={s.title} className="flex gap-4 rounded-2xl border border-stone-200/80 bg-white p-5">
+                <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-lavender-soft font-serif text-lg italic text-plum">{i + 1}</span>
                 <span>
                   <span className="block font-semibold">{s.title}</span>
-                  <span className="mt-1 block text-sm leading-relaxed text-stone-600 dark:text-stone-300">{s.text}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-stone-600">{s.text}</span>
                 </span>
               </li>
             ))}
           </ol>
 
-          <div className="mt-6 rounded-2xl border border-rose-200/70 bg-rose-50/60 p-5 dark:border-rose-500/20 dark:bg-rose-500/5">
-            <h3 className="text-sm font-semibold text-rose-700 dark:text-rose-300">Yang sebaiknya dihindari</h3>
-            <ul className="mt-2 space-y-1.5 text-sm text-stone-600 dark:text-stone-300">
+          <div className="mt-6 rounded-2xl border border-rose-200/70 bg-rose-50/60 p-5">
+            <h3 className="text-sm font-semibold text-rose-700">Yang sebaiknya dihindari</h3>
+            <ul className="mt-2 space-y-1.5 text-sm text-stone-600">
               {result.avoid.map((a) => (
                 <li key={a} className="flex gap-2">
                   <span aria-hidden="true" className="mt-2 h-1 w-1 flex-shrink-0 rounded-full bg-rose-400" />
@@ -331,39 +331,39 @@ function Result({
 
         {/* Jadwal + simpan */}
         <aside className="lg:sticky lg:top-6 lg:self-start">
-          <div className="rounded-3xl border border-stone-200/80 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+          <div className="rounded-3xl border border-stone-200/80 bg-white p-6">
             <div className="flex items-center gap-4">
               <Swatch type={type} size={52} />
               <div>
-                <p className="text-xs font-medium text-stone-500 dark:text-stone-400">Jadwal ideal</p>
+                <p className="text-xs font-medium text-stone-500">Jadwal ideal</p>
                 <p className="text-2xl font-semibold tracking-tight">
-                  Setiap <span className="font-serif italic font-normal text-plum dark:text-lavender">{result.intervalDays} hari</span>
+                  Setiap <span className="font-serif italic font-normal text-plum">{result.intervalDays} hari</span>
                 </p>
               </div>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-stone-500 dark:text-stone-400">Simpan ke Lemari Perhiasan, nanti kami kirim email pengingat saat waktunya dibersihkan.</p>
+            <p className="mt-4 text-sm leading-relaxed text-stone-500">Simpan ke Lemari Perhiasan, nanti kami kirim email pengingat saat waktunya dibersihkan.</p>
 
             {saved ? (
-              <div className="mt-5 rounded-2xl bg-lavender-soft p-4 text-sm dark:bg-stone-800">
-                <p className="font-semibold text-plum dark:text-lavender">Tersimpan ✓</p>
-                <p className="mt-1 text-stone-600 dark:text-stone-300">“{name}” sudah masuk lemarimu.</p>
-                <Link href="/dashboard/lemari" className="mt-3 inline-flex rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink">
+              <div className="mt-5 rounded-2xl bg-lavender-soft p-4 text-sm">
+                <p className="font-semibold text-plum">Tersimpan ✓</p>
+                <p className="mt-1 text-stone-600">“{name}” sudah masuk lemarimu.</p>
+                <Link href="/dashboard/lemari" className="mt-3 inline-flex rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-plum">
                   Buka Lemari Perhiasan
                 </Link>
               </div>
             ) : (
               <div className="mt-5 space-y-3">
                 <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-stone-600 dark:text-stone-300">Nama perhiasan</span>
+                  <span className="mb-1.5 block text-sm font-medium text-stone-600">Nama perhiasan</span>
                   <input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     maxLength={60}
                     placeholder={type === "jam" ? "mis. Jam tangan kerja" : "mis. Cincin perak dari Ibu"}
-                    className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-950 dark:focus:ring-amber-900/40"
+                    className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
                   />
                 </label>
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-stone-600 dark:text-stone-300">
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm text-stone-600">
                   <input type="checkbox" checked={cleanedToday} onChange={(e) => setCleanedToday(e.target.checked)} className="h-4 w-4 rounded accent-plum" />
                   Sudah saya bersihkan hari ini
                 </label>
@@ -371,7 +371,7 @@ function Result({
                   type="button"
                   onClick={save}
                   disabled={pending || !name.trim()}
-                  className="w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-white transition-colors hover:bg-plum disabled:opacity-50 dark:bg-white dark:text-ink dark:hover:bg-lavender"
+                  className="w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-white transition-colors hover:bg-plum disabled:opacity-50"
                 >
                   {pending ? "Menyimpan…" : "Simpan ke Lemari Perhiasan"}
                 </button>
@@ -385,15 +385,15 @@ function Result({
         <section>
           <div className="mb-5 flex items-end justify-between gap-4">
             <h2 className="text-2xl font-semibold tracking-tight">
-              Yang kamu <span className="font-serif italic font-normal text-plum dark:text-lavender">butuhkan</span>
+              Yang kamu <span className="font-serif italic font-normal text-plum">butuhkan</span>
             </h2>
-            <Link href="/shop" className="text-sm font-semibold text-plum dark:text-lavender">Lihat toko →</Link>
+            <Link href="/shop" className="text-sm font-semibold text-plum">Lihat toko →</Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             {recProducts.map((p) => {
               const off = discountPercent(p.price, p.compareAtPrice);
               return (
-                <div key={p.id} className="group flex flex-col rounded-2xl border border-stone-200/80 bg-white p-3 transition-shadow hover:shadow-lg hover:shadow-plum/5 dark:border-stone-800 dark:bg-stone-900">
+                <div key={p.id} className="group flex flex-col rounded-2xl border border-stone-200/80 bg-white p-3 transition-shadow hover:shadow-lg hover:shadow-plum/5">
                   <Link href={`/shop/${p.slug}`} className="flex items-center gap-4">
                     <span className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-xl bg-lavender-soft">
                       <Image src={p.imageUrl} alt="" fill unoptimized={p.imageUrl.startsWith("http")} sizes="80px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
@@ -408,7 +408,7 @@ function Result({
                   </Link>
                   <Link
                     href={`/shop/tambah/${p.slug}`}
-                    className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-plum dark:bg-white dark:text-ink dark:hover:bg-lavender"
+                    className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-plum"
                   >
                     + Keranjang
                   </Link>
@@ -422,7 +422,7 @@ function Result({
       {recVideos.length > 0 && (
         <section>
           <h2 className="mb-5 text-2xl font-semibold tracking-tight">
-            Tonton <span className="font-serif italic font-normal text-plum dark:text-lavender">caranya</span>
+            Tonton <span className="font-serif italic font-normal text-plum">caranya</span>
           </h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:max-w-3xl">
             {recVideos.map((v) => (

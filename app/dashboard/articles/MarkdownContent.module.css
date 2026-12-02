@@ -7,10 +7,6 @@
   padding: 1rem 0;
 }
 
-:global(.dark) .content {
-  color: #d1d5db;
-}
-
 /* Ensure headings are blocks and have space */
 .content :global(h1),
 .content :global(h2),
@@ -27,19 +23,10 @@
   font-weight: 700;
 }
 
-:global(.dark) .content :global(h1),
-:global(.dark) .content :global(h2),
-:global(.dark) .content :global(h3),
-:global(.dark) .content :global(h4) {
-  color: #f9fafb;
-}
-
 .content :global(h1) { font-size: 2.5rem; margin-top: 0; }
 .content :global(h2) { font-size: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.5rem; }
 .content :global(h3) { font-size: 1.5rem; }
 .content :global(h4) { font-size: 1.25rem; }
-
-:global(.dark) .content :global(h2) { border-bottom-color: #374151; }
 
 .content :global(p) {
   display: block;
@@ -50,10 +37,6 @@
 .content :global(strong) {
   font-weight: 700;
   color: #111827;
-}
-
-:global(.dark) .content :global(strong) {
-  color: #ffffff;
 }
 
 .content :global(ul),
@@ -82,11 +65,6 @@
   color: #92400e;
 }
 
-:global(.dark) .content :global(blockquote) {
-  background: #111827;
-  color: #fde68a;
-}
-
 .content :global(blockquote p) {
   margin-bottom: 0;
 }
@@ -99,20 +77,12 @@
   margin: 3rem 0;
 }
 
-:global(.dark) .content :global(hr) {
-  border-top-color: #374151;
-}
-
 .content :global(code) {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   background: #f3f4f6;
   padding: 0.2rem 0.4rem;
   border-radius: 0.375rem;
   font-size: 0.9em;
-}
-
-:global(.dark) .content :global(code) {
-  background: #1f2937;
 }
 
 .content :global(a) {

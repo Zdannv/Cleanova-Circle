@@ -57,11 +57,11 @@ function Icon({ d, className = "h-5 w-5" }: { d: string; className?: string }) {
 
 function Avatar({ avatar, size = 40 }: { avatar?: string | null; size?: number }) {
   return (
-    <span className="relative block overflow-hidden rounded-full bg-lavender-soft ring-2 ring-white dark:bg-stone-800 dark:ring-stone-900" style={{ width: size, height: size }}>
+    <span className="relative block overflow-hidden rounded-full bg-lavender-soft ring-2 ring-white" style={{ width: size, height: size }}>
       {avatar ? (
         <Image src={`/avatar/${avatar}`} alt="Profil" fill sizes={`${size}px`} className="object-contain p-0.5" />
       ) : (
-        <span className="absolute inset-0 grid place-items-center text-plum dark:text-lavender">
+        <span className="absolute inset-0 grid place-items-center text-plum">
           <Icon d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" className="h-1/2 w-1/2" />
         </span>
       )}
@@ -79,17 +79,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const isActive = (href: string) => (href === "/dashboard" ? pathname === href : pathname.startsWith(href));
 
   return (
-    <div className="flex h-screen overflow-hidden bg-mist text-ink font-sans dark:bg-stone-950 dark:text-stone-50">
+    <div className="flex h-screen overflow-hidden bg-mist text-ink font-sans">
       {/* Sidebar desktop */}
       <aside
-        className={`relative z-20 hidden flex-col border-r border-stone-200/80 bg-white transition-[width] duration-300 dark:border-stone-800 dark:bg-stone-900 md:flex ${
+        className={`relative z-20 hidden flex-col border-r border-stone-200/80 bg-white transition-[width] duration-300 md:flex ${
           collapsed ? "w-[76px]" : "w-64"
         }`}
       >
-        <div className={`flex h-[72px] items-center border-b border-stone-200/80 dark:border-stone-800 ${collapsed ? "justify-center" : "px-6"}`}>
-          <Link href="/" aria-label="Cleanova, ke beranda" className="text-plum dark:text-lavender">
+        <div className={`flex h-[72px] items-center border-b border-stone-200/80 ${collapsed ? "justify-center" : "px-6"}`}>
+          <Link href="/" aria-label="Cleanova, ke beranda" className="text-plum">
             {collapsed ? (
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-lavender-soft text-sm font-semibold dark:bg-stone-800">C</span>
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-lavender-soft text-sm font-semibold">C</span>
             ) : (
               <Wordmark className="text-[15px]" suffix="Circle" />
             )}
@@ -100,7 +100,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           type="button"
           onClick={() => setCollapsed((c) => !c)}
           aria-label={collapsed ? "Lebarkan sidebar" : "Ciutkan sidebar"}
-          className="absolute -right-3.5 top-[58px] z-30 grid h-7 w-7 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 shadow-sm hover:text-plum dark:border-stone-700 dark:bg-stone-800"
+          className="absolute -right-3.5 top-[58px] z-30 grid h-7 w-7 place-items-center rounded-full border border-stone-200 bg-white text-stone-500 shadow-sm hover:text-plum"
         >
           <svg className={`h-3.5 w-3.5 transition-transform ${collapsed ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
@@ -111,7 +111,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {NAV_GROUPS.map((group, gi) => (
             <div key={group.title} className={gi > 0 ? "pt-5" : ""}>
           {!collapsed && <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">{group.title}</p>}
-          {collapsed && gi > 0 && <div className="mb-4 border-t border-stone-200 dark:border-stone-800" />}
+          {collapsed && gi > 0 && <div className="mb-4 border-t border-stone-200" />}
           {group.links.map((link) => {
             const active = isActive(link.href);
             return (
@@ -122,8 +122,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${collapsed ? "justify-center" : "gap-3 px-3"} ${
                   active
-                    ? "bg-ink text-white dark:bg-white dark:text-ink"
-                    : "text-stone-600 hover:bg-stone-100 hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white"
+                    ? "bg-ink text-white"
+                    : "text-stone-600 hover:bg-stone-100 hover:text-ink"
                 }`}
               >
                 <Icon d={link.icon} />
@@ -135,11 +135,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           ))}
 
           {!collapsed && <p className="px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">Lainnya</p>}
-          {collapsed && <div className="my-4 border-t border-stone-200 dark:border-stone-800" />}
+          {collapsed && <div className="my-4 border-t border-stone-200" />}
           <Link
             href="/shop"
             title={collapsed ? "Toko" : undefined}
-            className={`flex items-center rounded-xl py-2.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-ink dark:text-stone-300 dark:hover:bg-stone-800 ${collapsed ? "justify-center" : "gap-3 px-3"}`}
+            className={`flex items-center rounded-xl py-2.5 text-sm font-medium text-stone-600 hover:bg-stone-100 hover:text-ink ${collapsed ? "justify-center" : "gap-3 px-3"}`}
           >
             <Icon d={SHOP_ICON} />
             {!collapsed && "Toko Cleanova"}
@@ -148,7 +148,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <Link
               href="/admin"
               title={collapsed ? "Admin Panel" : undefined}
-              className={`flex items-center rounded-xl py-2.5 text-sm font-medium text-plum hover:bg-lavender-soft dark:text-lavender dark:hover:bg-stone-800 ${collapsed ? "justify-center" : "gap-3 px-3"}`}
+              className={`flex items-center rounded-xl py-2.5 text-sm font-medium text-plum hover:bg-lavender-soft ${collapsed ? "justify-center" : "gap-3 px-3"}`}
             >
               <Icon d={ADMIN_ICON} />
               {!collapsed && "Admin Panel"}
@@ -156,16 +156,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
         </nav>
 
-        <div className="border-t border-stone-200/80 p-3 dark:border-stone-800">
+        <div className="border-t border-stone-200/80 p-3">
           <Link
             href="/dashboard/profile"
-            className={`flex items-center rounded-xl p-2 hover:bg-stone-100 dark:hover:bg-stone-800 ${collapsed ? "justify-center" : "gap-3"}`}
+            className={`flex items-center rounded-xl p-2 hover:bg-stone-100 ${collapsed ? "justify-center" : "gap-3"}`}
           >
             <Avatar avatar={user?.avatar} size={36} />
             {!collapsed && (
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold">{user?.name || "Member"}</span>
-                <span className="block text-xs text-stone-500 dark:text-stone-400">{isAdmin ? "Admin" : "Member Circle"}</span>
+                <span className="block text-xs text-stone-500">{isAdmin ? "Admin" : "Member Circle"}</span>
               </span>
             )}
           </Link>
@@ -173,7 +173,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             type="button"
             onClick={() => signOut({ callbackUrl: "/" })}
             title={collapsed ? "Keluar" : undefined}
-            className={`mt-1 flex w-full items-center rounded-xl py-2.5 text-sm font-medium text-stone-500 hover:bg-rose-50 hover:text-rose-600 dark:text-stone-400 dark:hover:bg-rose-950/40 ${collapsed ? "justify-center" : "gap-3 px-3"}`}
+            className={`mt-1 flex w-full items-center rounded-xl py-2.5 text-sm font-medium text-stone-500 hover:bg-rose-50 hover:text-rose-600 ${collapsed ? "justify-center" : "gap-3 px-3"}`}
           >
             <Icon d={LOGOUT_ICON} />
             {!collapsed && "Keluar"}
@@ -183,9 +183,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       <div className="relative z-10 flex h-full min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-mist/85 backdrop-blur-xl dark:border-stone-800 dark:bg-stone-950/85">
+        <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-mist/85 backdrop-blur-xl">
           <div className="flex h-16 items-center gap-3 px-4 md:h-[72px] md:px-10">
-            <Link href="/dashboard" aria-label="Beranda komunitas" className="text-plum dark:text-lavender md:hidden">
+            <Link href="/dashboard" aria-label="Beranda komunitas" className="text-plum md:hidden">
               <Wordmark className="text-[14px]" />
             </Link>
 
@@ -199,27 +199,27 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   type="search"
                   name="q"
                   placeholder="Cari video: perak, jam tangan, mutiara…"
-                  className="w-full rounded-full border border-stone-200 bg-white py-2.5 pl-11 pr-4 text-sm placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-900 dark:focus:ring-amber-900/40"
+                  className="w-full rounded-full border border-stone-200 bg-white py-2.5 pl-11 pr-4 text-sm placeholder:text-stone-400 focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
                 />
               </label>
             </form>
 
             <div className="ml-auto flex items-center gap-1.5">
-              <Link href="/dashboard/videos" aria-label="Cari video" className="grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
+              <Link href="/dashboard/videos" aria-label="Cari video" className="grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 md:hidden">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
                 </svg>
               </Link>
-              <Link href="/dashboard/bookmarks" aria-label="Video tersimpan" className="grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 md:hidden">
+              <Link href="/dashboard/bookmarks" aria-label="Video tersimpan" className="grid h-9 w-9 place-items-center rounded-full text-stone-600 hover:bg-stone-200/60 md:hidden">
                 <Icon d={ICONS.bookmark} />
               </Link>
               {isAdmin && (
-                <Link href="/admin" aria-label="Admin Panel" className="grid h-9 w-9 place-items-center rounded-full text-plum hover:bg-lavender-soft dark:text-lavender md:hidden">
+                <Link href="/admin" aria-label="Admin Panel" className="grid h-9 w-9 place-items-center rounded-full text-plum hover:bg-lavender-soft md:hidden">
                   <Icon d={ADMIN_ICON} />
                 </Link>
               )}
               <NotificationBell />
-              <Link href="/shop" className="hidden items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink lg:inline-flex">
+              <Link href="/shop" className="hidden items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-plum transition-colors lg:inline-flex">
                 <Icon d={SHOP_ICON} className="h-4 w-4" />
                 Toko
               </Link>
@@ -233,7 +233,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <main className="w-full flex-1 overflow-y-auto scroll-smooth px-4 pb-28 pt-6 md:px-10 md:pb-12 md:pt-8">{children}</main>
 
         {/* Bottom nav mobile */}
-        <nav aria-label="Menu komunitas" className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl dark:border-stone-800 dark:bg-stone-900/90 md:hidden">
+        <nav aria-label="Menu komunitas" className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200/80 bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
           <div className="flex justify-around px-1">
             {MOBILE_NAV.map((link) => {
               const active = isActive(link.href);
@@ -242,9 +242,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   key={link.href}
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${active ? "text-plum dark:text-lavender" : "text-stone-500 dark:text-stone-400"}`}
+                  className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors ${active ? "text-plum" : "text-stone-500"}`}
                 >
-                  <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-lavender-soft dark:bg-stone-800" : ""}`}>
+                  <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-lavender-soft" : ""}`}>
                     <Icon d={link.icon} />
                   </span>
                   <span className="truncate">{link.short ?? link.label}</span>

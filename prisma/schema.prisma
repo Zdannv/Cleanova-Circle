@@ -70,6 +70,8 @@ model User {
   password         String?
   role             Role            @default(USER)
   acceptsMarketing Boolean         @default(true)
+  // Diisi saat member mengonfirmasi link verifikasi dari emailnya; kosong lagi bila email diganti
+  emailVerifiedAt  DateTime?
   createdAt        DateTime        @default(now())
   Bookmark         Bookmark[]
   Comment          Comment[]
@@ -223,29 +225,34 @@ enum OrderStatus {
 }
 
 model Order {
-  id                String      @id @default(cuid())
-  userId            String?
-  status            OrderStatus @default(PENDING)
-  totalAmount       Int // total dalam Rupiah (produk + ongkir)
-  shippingName      String
-  shippingPhone     String
-  shippingEmail     String?
-  shippingAddress   String
-  shippingCost      Int         @default(0) // ongkir dari Biteship
-  courier           String? // contoh: 'jne'
-  courierService    String? // contoh: 'reg'
-  destinationAreaId String? // Biteship area id tujuan (untuk create order/pickup)
-  trackingNumber    String? // nomor resi
-  notes             String?
-  voucherCode       String? // kode voucher yang dipakai (snapshot)
-  discountAmount    Int         @default(0) // potongan voucher dalam Rupiah
-  paymentUrl        String? // redirect_url Snap Midtrans, untuk lanjutkan pembayaran
-  paidAt            DateTime?
-  shippedAt         DateTime?
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
-  User              User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  OrderItem         OrderItem[]
+  id                 String      @id @default(cuid())
+  userId             String?
+  status             OrderStatus @default(PENDING)
+  totalAmount        Int // total dalam Rupiah (produk + ongkir)
+  shippingName       String
+  shippingPhone      String
+  shippingEmail      String?
+  shippingAddress    String
+  shippingCost       Int         @default(0) // ongkir dari Biteship
+  courier            String? // contoh: 'jne'
+  courierService     String? // contoh: 'reg'
+  destinationAreaId  String? // Biteship area id tujuan (untuk create order/pickup)
+  trackingNumber     String? // nomor resi
+  biteshipTrackingId String? // id pelacakan Biteship (hanya pesanan yang di-pickup lewat Biteship)
+  trackingInfo       Json? // riwayat perjalanan paket terakhir dari Biteship (lib/tracking.ts)
+  trackingCheckedAt  DateTime? // kapan terakhir bertanya ke Biteship (tiap cek berbayar)
+  paymentRemindedAt  DateTime? // email pengingat bayar sudah dikirim
+  notes              String?
+  voucherCode        String? // kode voucher yang dipakai (snapshot)
+  discountAmount     Int         @default(0) // potongan voucher dalam Rupiah
+  paymentUrl         String? // redirect_url Snap Midtrans, untuk lanjutkan pembayaran
+  paidAt             DateTime?
+  shippedAt          DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  User               User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  OrderItem          OrderItem[]
 
   @@index([userId])
   @@index([status])

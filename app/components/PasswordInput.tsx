@@ -34,7 +34,7 @@ export default function PasswordInput({
         onChange={(e) => onChange(e.target.value)}
         required={required}
         autoComplete={autoComplete}
-        className="w-full px-4 py-3.5 pr-12 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+        className="w-full px-4 py-3.5 pr-12 rounded-xl bg-white border border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
         placeholder={placeholder}
       />
       <button
@@ -42,7 +42,7 @@ export default function PasswordInput({
         onClick={() => setShow((s) => !s)}
         aria-label={show ? "Sembunyikan password" : "Lihat password"}
         tabIndex={-1}
-        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-amber-600 dark:hover:text-amber-500 transition-colors"
+        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-amber-600 transition-colors"
       >
         {show ? (
           <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>

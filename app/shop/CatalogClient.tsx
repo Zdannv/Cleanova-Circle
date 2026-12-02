@@ -61,33 +61,33 @@ export default function CatalogClient({ products, shopeeUrl, tiktokShopUrl }: { 
 
   const chip = (active: boolean) =>
     `inline-flex items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-      active ? "bg-ink text-white dark:bg-white dark:text-ink" : "border border-stone-200 bg-white text-stone-700 hover:border-ink dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200"
+      active ? "bg-ink text-white" : "border border-stone-200 bg-white text-stone-700 hover:border-ink"
     }`;
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-10">
       {/* Banner */}
-      <section className="relative overflow-hidden rounded-[1.75rem] bg-lavender-soft dark:bg-stone-900">
+      <section className="relative overflow-hidden rounded-[1.75rem] bg-lavender-soft">
         <div className="grid items-center gap-6 md:grid-cols-2">
           <div className="relative z-10 p-6 sm:p-10 lg:p-14">
-            <p className="eyebrow text-amber-700 dark:text-amber-300">Cleanova Official Store</p>
-            <h1 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl text-ink dark:text-white">
+            <p className="eyebrow text-amber-700">Cleanova Official Store</p>
+            <h1 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl text-ink">
               Rawat perhiasan,
-              <span className="block font-serif italic font-normal tracking-tight text-plum dark:text-lavender">kinclong dalam 10 menit.</span>
+              <span className="block font-serif italic font-normal tracking-tight text-plum">kinclong dalam 10 menit.</span>
             </h1>
-            <p className="mt-4 max-w-md text-stone-600 dark:text-stone-300">Pembersih plant-based, paket hemat, gift box, dan aksesori perawatan — langsung dari brand-nya.</p>
+            <p className="mt-4 max-w-md text-stone-600">Pembersih plant-based, paket hemat, gift box, dan aksesori perawatan — langsung dari brand-nya.</p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <a href="#katalog" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-plum transition-colors dark:bg-white dark:text-ink">
+              <a href="#katalog" className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-plum transition-colors">
                 Belanja sekarang
               </a>
-              <button type="button" onClick={() => { setCategory("Paket Hemat"); document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-6 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors dark:border-stone-700 dark:bg-transparent dark:text-white">
+              <button type="button" onClick={() => { setCategory("Paket Hemat"); document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-6 py-3 text-sm font-semibold text-ink hover:border-ink transition-colors">
                 Lihat paket hemat
               </button>
             </div>
           </div>
           <div className="relative h-64 md:h-full md:min-h-[420px]">
             <Image src="/media/still-silver-chain.jpg" alt="Natural Jewelry Wash bersama perhiasan perak" fill priority sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-lavender-soft/70 via-transparent to-transparent md:bg-gradient-to-r md:from-lavender-soft md:via-lavender-soft/20 md:to-transparent dark:from-stone-900" />
+            <div className="absolute inset-0 bg-gradient-to-t from-lavender-soft/70 via-transparent to-transparent md:bg-gradient-to-r md:from-lavender-soft md:via-lavender-soft/20 md:to-transparent" />
           </div>
         </div>
       </section>
@@ -95,13 +95,13 @@ export default function CatalogClient({ products, shopeeUrl, tiktokShopUrl }: { 
       {/* Jaminan */}
       <ul className="mt-4 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {TRUST.map((t) => (
-          <li key={t.title} className="flex items-center gap-3 rounded-2xl border border-stone-200/70 bg-white p-3 sm:p-4 dark:border-stone-800 dark:bg-stone-900">
-            <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-lavender-soft text-plum dark:bg-stone-800 dark:text-lavender">
+          <li key={t.title} className="flex items-center gap-3 rounded-2xl border border-stone-200/70 bg-white p-3 sm:p-4">
+            <span className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full bg-lavender-soft text-plum">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d={t.icon} /></svg>
             </span>
             <span className="min-w-0">
               <span className="block text-sm font-semibold leading-tight">{t.title}</span>
-              <span className="block text-xs text-stone-500 dark:text-stone-400">{t.text}</span>
+              <span className="block text-xs text-stone-500">{t.text}</span>
             </span>
           </li>
         ))}
@@ -110,18 +110,18 @@ export default function CatalogClient({ products, shopeeUrl, tiktokShopUrl }: { 
       {/* Katalog */}
       <section id="katalog" className="scroll-mt-24 pt-12">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <h2 className="display text-3xl sm:text-4xl text-ink dark:text-white">
-            Semua <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">produk</span>
+          <h2 className="display text-3xl sm:text-4xl text-ink">
+            Semua <span className="font-serif italic font-normal tracking-tight text-plum">produk</span>
           </h2>
           <div className="flex flex-col gap-2 sm:flex-row">
             <label className="relative block sm:w-72">
               <span className="sr-only">Cari produk</span>
               <svg className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" /></svg>
-              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari produk…" className="w-full rounded-full border border-stone-200 bg-white py-2.5 pl-11 pr-4 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-900" />
+              <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari produk…" className="w-full rounded-full border border-stone-200 bg-white py-2.5 pl-11 pr-4 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60" />
             </label>
             <label className="relative">
               <span className="sr-only">Urutkan</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="w-full appearance-none rounded-full border border-stone-200 bg-white py-2.5 pl-4 pr-10 text-sm font-medium focus:border-amber-400 focus:outline-none dark:border-stone-700 dark:bg-stone-900 sm:w-auto">
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="w-full appearance-none rounded-full border border-stone-200 bg-white py-2.5 pl-4 pr-10 text-sm font-medium focus:border-amber-400 focus:outline-none sm:w-auto">
                 {SORTS.map((s) => (
                   <option key={s.value} value={s.value}>{s.label}</option>
                 ))}
@@ -135,13 +135,13 @@ export default function CatalogClient({ products, shopeeUrl, tiktokShopUrl }: { 
           <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
             <li>
               <button type="button" onClick={() => setCategory("")} className={chip(!category)}>
-                Semua <span className={!category ? "text-white/60 dark:text-ink/50" : "text-stone-400"}>{products.length}</span>
+                Semua <span className={!category ? "text-white/60" : "text-stone-400"}>{products.length}</span>
               </button>
             </li>
             {categories.map((c) => (
               <li key={c}>
                 <button type="button" onClick={() => setCategory(c)} className={chip(category === c)}>
-                  {c} <span className={category === c ? "text-white/60 dark:text-ink/50" : "text-stone-400"}>{counts[c]}</span>
+                  {c} <span className={category === c ? "text-white/60" : "text-stone-400"}>{counts[c]}</span>
                 </button>
               </li>
             ))}
@@ -149,10 +149,10 @@ export default function CatalogClient({ products, shopeeUrl, tiktokShopUrl }: { 
         </nav>
 
         {visible.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-dashed border-stone-300 py-16 text-center dark:border-stone-700">
+          <div className="mt-8 rounded-3xl border border-dashed border-stone-300 py-16 text-center">
             <p className="font-semibold">Produk tidak ditemukan</p>
             <p className="mt-1 text-sm text-stone-500">Coba kata kunci lain atau pilih kategori “Semua”.</p>
-            <button type="button" onClick={() => { setQuery(""); setCategory(""); }} className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white dark:bg-white dark:text-ink">
+            <button type="button" onClick={() => { setQuery(""); setCategory(""); }} className="mt-5 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white">
               Reset filter
             </button>
           </div>
@@ -167,19 +167,19 @@ export default function CatalogClient({ products, shopeeUrl, tiktokShopUrl }: { 
 
       {/* Marketplace lain */}
       <section className="mt-16 grid gap-3 sm:grid-cols-2">
-        <a href={shopeeUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl bg-white p-5 transition-colors hover:bg-lavender-soft dark:bg-stone-900 dark:hover:bg-stone-800">
+        <a href={shopeeUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl bg-white p-5 transition-colors hover:bg-lavender-soft">
           <span>
             <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-[#ee4d2d]">Shopee Mall</span>
             <span className="mt-1 block font-semibold">Belanja juga di Official Shopee Store</span>
           </span>
-          <span className="text-plum transition-transform group-hover:translate-x-1 dark:text-lavender">↗</span>
+          <span className="text-plum transition-transform group-hover:translate-x-1">↗</span>
         </a>
-        <a href={tiktokShopUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl bg-white p-5 transition-colors hover:bg-lavender-soft dark:bg-stone-900 dark:hover:bg-stone-800">
+        <a href={tiktokShopUrl} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 rounded-2xl bg-white p-5 transition-colors hover:bg-lavender-soft">
           <span>
             <span className="block text-xs font-semibold uppercase tracking-[0.16em] text-stone-500">TikTok Shop</span>
             <span className="mt-1 block font-semibold">Ikuti live & promo di TikTok Shop</span>
           </span>
-          <span className="text-plum transition-transform group-hover:translate-x-1 dark:text-lavender">↗</span>
+          <span className="text-plum transition-transform group-hover:translate-x-1">↗</span>
         </a>
       </section>
 

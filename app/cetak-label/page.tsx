@@ -17,7 +17,7 @@ export default async function PrintLabelsPage({ searchParams }: { searchParams: 
   if (session?.user?.role !== "ADMIN") redirect("/dashboard");
 
   const { ids = "" } = await searchParams;
-  const idList = ids.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 60);
+  const idList = ids.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 200);
   const [orders, contact] = await Promise.all([
     prisma.order.findMany({ where: { id: { in: idList } }, include: { OrderItem: true }, orderBy: { createdAt: "asc" } }),
     getContact(),

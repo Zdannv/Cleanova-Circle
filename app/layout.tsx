@@ -45,10 +45,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f5fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#110f1b" },
-  ],
+  themeColor: "#f6f5fb",
+  colorScheme: "only light",
 };
 
 export default function RootLayout({
@@ -63,7 +61,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>
-        <Toaster richColors position="top-right" closeButton />
+        <Toaster theme="light" richColors position="top-right" closeButton />
         <Analytics />
       </body>
     </html>

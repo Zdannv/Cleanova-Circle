@@ -45,6 +45,19 @@ function isFailedStatus(transactionStatus?: string): boolean {
   );
 }
 
+/** Batalkan pesanan yang belum dibayar dan kabari pemilik akunnya. False bila statusnya sudah bukan PENDING. */
+export async function cancelUnpaidOrder(orderId: string, userId: string | null): Promise<boolean> {
+  const res = await prisma.order.updateMany({ where: { id: orderId, status: "PENDING" }, data: { status: "CANCELLED" } });
+  if (res.count === 0) return false;
+  await notify(userId, {
+    type: "order",
+    title: `Pesanan #${orderNumber(orderId)} dibatalkan`,
+    body: "Pembayarannya tidak berhasil atau batas waktunya sudah lewat. Produknya masih bisa kamu pesan lagi.",
+    href: `/shop/pesanan/${orderId}`,
+  });
+  return true;
+}
+
 export async function syncOrderPaymentStatus(orderId: string): Promise<SyncResult> {
   if (!orderId) return { ok: false, reason: "no orderId" };
 
@@ -145,8 +158,7 @@ export async function syncOrderPaymentStatus(orderId: string): Promise<SyncResul
 
   // GAGAL -> CANCELLED (stok tidak perlu dikembalikan: stok baru dikurangi saat lunas).
   if (isFailedStatus(txStatus)) {
-    const res = await prisma.order.updateMany({ where: { id: orderId, status: "PENDING" }, data: { status: "CANCELLED" } });
-    return { ok: true, status: "CANCELLED", changed: res.count > 0 };
+    return { ok: true, status: "CANCELLED", changed: await cancelUnpaidOrder(orderId, order.userId) };
   }
 
   // Masih pending — tidak ada perubahan.

@@ -52,12 +52,16 @@ export type OrderMinAggregateOutputType = {
   courierService: string | null
   destinationAreaId: string | null
   trackingNumber: string | null
+  biteshipTrackingId: string | null
+  trackingCheckedAt: Date | null
+  paymentRemindedAt: Date | null
   notes: string | null
   voucherCode: string | null
   discountAmount: number | null
   paymentUrl: string | null
   paidAt: Date | null
   shippedAt: Date | null
+  completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -76,12 +80,16 @@ export type OrderMaxAggregateOutputType = {
   courierService: string | null
   destinationAreaId: string | null
   trackingNumber: string | null
+  biteshipTrackingId: string | null
+  trackingCheckedAt: Date | null
+  paymentRemindedAt: Date | null
   notes: string | null
   voucherCode: string | null
   discountAmount: number | null
   paymentUrl: string | null
   paidAt: Date | null
   shippedAt: Date | null
+  completedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -100,12 +108,17 @@ export type OrderCountAggregateOutputType = {
   courierService: number
   destinationAreaId: number
   trackingNumber: number
+  biteshipTrackingId: number
+  trackingInfo: number
+  trackingCheckedAt: number
+  paymentRemindedAt: number
   notes: number
   voucherCode: number
   discountAmount: number
   paymentUrl: number
   paidAt: number
   shippedAt: number
+  completedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -138,12 +151,16 @@ export type OrderMinAggregateInputType = {
   courierService?: true
   destinationAreaId?: true
   trackingNumber?: true
+  biteshipTrackingId?: true
+  trackingCheckedAt?: true
+  paymentRemindedAt?: true
   notes?: true
   voucherCode?: true
   discountAmount?: true
   paymentUrl?: true
   paidAt?: true
   shippedAt?: true
+  completedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -162,12 +179,16 @@ export type OrderMaxAggregateInputType = {
   courierService?: true
   destinationAreaId?: true
   trackingNumber?: true
+  biteshipTrackingId?: true
+  trackingCheckedAt?: true
+  paymentRemindedAt?: true
   notes?: true
   voucherCode?: true
   discountAmount?: true
   paymentUrl?: true
   paidAt?: true
   shippedAt?: true
+  completedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -186,12 +207,17 @@ export type OrderCountAggregateInputType = {
   courierService?: true
   destinationAreaId?: true
   trackingNumber?: true
+  biteshipTrackingId?: true
+  trackingInfo?: true
+  trackingCheckedAt?: true
+  paymentRemindedAt?: true
   notes?: true
   voucherCode?: true
   discountAmount?: true
   paymentUrl?: true
   paidAt?: true
   shippedAt?: true
+  completedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -297,12 +323,17 @@ export type OrderGroupByOutputType = {
   courierService: string | null
   destinationAreaId: string | null
   trackingNumber: string | null
+  biteshipTrackingId: string | null
+  trackingInfo: runtime.JsonValue | null
+  trackingCheckedAt: Date | null
+  paymentRemindedAt: Date | null
   notes: string | null
   voucherCode: string | null
   discountAmount: number
   paymentUrl: string | null
   paidAt: Date | null
   shippedAt: Date | null
+  completedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: OrderCountAggregateOutputType | null
@@ -344,12 +375,17 @@ export type OrderWhereInput = {
   courierService?: Prisma.StringNullableFilter<"Order"> | string | null
   destinationAreaId?: Prisma.StringNullableFilter<"Order"> | string | null
   trackingNumber?: Prisma.StringNullableFilter<"Order"> | string | null
+  biteshipTrackingId?: Prisma.StringNullableFilter<"Order"> | string | null
+  trackingInfo?: Prisma.JsonNullableFilter<"Order">
+  trackingCheckedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  paymentRemindedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"Order"> | string | null
   voucherCode?: Prisma.StringNullableFilter<"Order"> | string | null
   discountAmount?: Prisma.IntFilter<"Order"> | number
   paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   User?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -370,12 +406,17 @@ export type OrderOrderByWithRelationInput = {
   courierService?: Prisma.SortOrderInput | Prisma.SortOrder
   destinationAreaId?: Prisma.SortOrderInput | Prisma.SortOrder
   trackingNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  biteshipTrackingId?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingInfo?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentRemindedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   voucherCode?: Prisma.SortOrderInput | Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   User?: Prisma.UserOrderByWithRelationInput
@@ -399,12 +440,17 @@ export type OrderWhereUniqueInput = Prisma.AtLeast<{
   courierService?: Prisma.StringNullableFilter<"Order"> | string | null
   destinationAreaId?: Prisma.StringNullableFilter<"Order"> | string | null
   trackingNumber?: Prisma.StringNullableFilter<"Order"> | string | null
+  biteshipTrackingId?: Prisma.StringNullableFilter<"Order"> | string | null
+  trackingInfo?: Prisma.JsonNullableFilter<"Order">
+  trackingCheckedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  paymentRemindedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"Order"> | string | null
   voucherCode?: Prisma.StringNullableFilter<"Order"> | string | null
   discountAmount?: Prisma.IntFilter<"Order"> | number
   paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   User?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
@@ -425,12 +471,17 @@ export type OrderOrderByWithAggregationInput = {
   courierService?: Prisma.SortOrderInput | Prisma.SortOrder
   destinationAreaId?: Prisma.SortOrderInput | Prisma.SortOrder
   trackingNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  biteshipTrackingId?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingInfo?: Prisma.SortOrderInput | Prisma.SortOrder
+  trackingCheckedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentRemindedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   voucherCode?: Prisma.SortOrderInput | Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   paidAt?: Prisma.SortOrderInput | Prisma.SortOrder
   shippedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrderCountOrderByAggregateInput
@@ -457,12 +508,17 @@ export type OrderScalarWhereWithAggregatesInput = {
   courierService?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   destinationAreaId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   trackingNumber?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  biteshipTrackingId?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
+  trackingInfo?: Prisma.JsonNullableWithAggregatesFilter<"Order">
+  trackingCheckedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  paymentRemindedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   voucherCode?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   discountAmount?: Prisma.IntWithAggregatesFilter<"Order"> | number
   paymentUrl?: Prisma.StringNullableWithAggregatesFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Order"> | Date | string
 }
@@ -480,12 +536,17 @@ export type OrderCreateInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   User?: Prisma.UserCreateNestedOneWithoutOrderInput
@@ -506,12 +567,17 @@ export type OrderUncheckedCreateInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   OrderItem?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -530,12 +596,17 @@ export type OrderUpdateInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneWithoutOrderNestedInput
@@ -556,12 +627,17 @@ export type OrderUncheckedUpdateInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   OrderItem?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -581,12 +657,17 @@ export type OrderCreateManyInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -604,12 +685,17 @@ export type OrderUpdateManyMutationInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -628,12 +714,17 @@ export type OrderUncheckedUpdateManyInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -662,12 +753,17 @@ export type OrderCountOrderByAggregateInput = {
   courierService?: Prisma.SortOrder
   destinationAreaId?: Prisma.SortOrder
   trackingNumber?: Prisma.SortOrder
+  biteshipTrackingId?: Prisma.SortOrder
+  trackingInfo?: Prisma.SortOrder
+  trackingCheckedAt?: Prisma.SortOrder
+  paymentRemindedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   voucherCode?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   shippedAt?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -692,12 +788,16 @@ export type OrderMaxOrderByAggregateInput = {
   courierService?: Prisma.SortOrder
   destinationAreaId?: Prisma.SortOrder
   trackingNumber?: Prisma.SortOrder
+  biteshipTrackingId?: Prisma.SortOrder
+  trackingCheckedAt?: Prisma.SortOrder
+  paymentRemindedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   voucherCode?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   shippedAt?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -716,12 +816,16 @@ export type OrderMinOrderByAggregateInput = {
   courierService?: Prisma.SortOrder
   destinationAreaId?: Prisma.SortOrder
   trackingNumber?: Prisma.SortOrder
+  biteshipTrackingId?: Prisma.SortOrder
+  trackingCheckedAt?: Prisma.SortOrder
+  paymentRemindedAt?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   voucherCode?: Prisma.SortOrder
   discountAmount?: Prisma.SortOrder
   paymentUrl?: Prisma.SortOrder
   paidAt?: Prisma.SortOrder
   shippedAt?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -783,10 +887,6 @@ export type EnumOrderStatusFieldUpdateOperationsInput = {
   set?: $Enums.OrderStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type OrderCreateNestedOneWithoutOrderItemInput = {
   create?: Prisma.XOR<Prisma.OrderCreateWithoutOrderItemInput, Prisma.OrderUncheckedCreateWithoutOrderItemInput>
   connectOrCreate?: Prisma.OrderCreateOrConnectWithoutOrderItemInput
@@ -814,12 +914,17 @@ export type OrderCreateWithoutUserInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   OrderItem?: Prisma.OrderItemCreateNestedManyWithoutOrderInput
@@ -838,12 +943,17 @@ export type OrderUncheckedCreateWithoutUserInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   OrderItem?: Prisma.OrderItemUncheckedCreateNestedManyWithoutOrderInput
@@ -892,12 +1002,17 @@ export type OrderScalarWhereInput = {
   courierService?: Prisma.StringNullableFilter<"Order"> | string | null
   destinationAreaId?: Prisma.StringNullableFilter<"Order"> | string | null
   trackingNumber?: Prisma.StringNullableFilter<"Order"> | string | null
+  biteshipTrackingId?: Prisma.StringNullableFilter<"Order"> | string | null
+  trackingInfo?: Prisma.JsonNullableFilter<"Order">
+  trackingCheckedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  paymentRemindedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   notes?: Prisma.StringNullableFilter<"Order"> | string | null
   voucherCode?: Prisma.StringNullableFilter<"Order"> | string | null
   discountAmount?: Prisma.IntFilter<"Order"> | number
   paymentUrl?: Prisma.StringNullableFilter<"Order"> | string | null
   paidAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   shippedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"Order"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Order"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Order"> | Date | string
 }
@@ -915,12 +1030,17 @@ export type OrderCreateWithoutOrderItemInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   User?: Prisma.UserCreateNestedOneWithoutOrderInput
@@ -940,12 +1060,17 @@ export type OrderUncheckedCreateWithoutOrderItemInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -979,12 +1104,17 @@ export type OrderUpdateWithoutOrderItemInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   User?: Prisma.UserUpdateOneWithoutOrderNestedInput
@@ -1004,12 +1134,17 @@ export type OrderUncheckedUpdateWithoutOrderItemInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1027,12 +1162,17 @@ export type OrderCreateManyUserInput = {
   courierService?: string | null
   destinationAreaId?: string | null
   trackingNumber?: string | null
+  biteshipTrackingId?: string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Date | string | null
+  paymentRemindedAt?: Date | string | null
   notes?: string | null
   voucherCode?: string | null
   discountAmount?: number
   paymentUrl?: string | null
   paidAt?: Date | string | null
   shippedAt?: Date | string | null
+  completedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1050,12 +1190,17 @@ export type OrderUpdateWithoutUserInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   OrderItem?: Prisma.OrderItemUpdateManyWithoutOrderNestedInput
@@ -1074,12 +1219,17 @@ export type OrderUncheckedUpdateWithoutUserInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   OrderItem?: Prisma.OrderItemUncheckedUpdateManyWithoutOrderNestedInput
@@ -1098,12 +1248,17 @@ export type OrderUncheckedUpdateManyWithoutUserInput = {
   courierService?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   destinationAreaId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trackingNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  biteshipTrackingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  trackingInfo?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  trackingCheckedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  paymentRemindedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   discountAmount?: Prisma.IntFieldUpdateOperationsInput | number
   paymentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   paidAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   shippedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1153,12 +1308,17 @@ export type OrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   courierService?: boolean
   destinationAreaId?: boolean
   trackingNumber?: boolean
+  biteshipTrackingId?: boolean
+  trackingInfo?: boolean
+  trackingCheckedAt?: boolean
+  paymentRemindedAt?: boolean
   notes?: boolean
   voucherCode?: boolean
   discountAmount?: boolean
   paymentUrl?: boolean
   paidAt?: boolean
   shippedAt?: boolean
+  completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   User?: boolean | Prisma.Order$UserArgs<ExtArgs>
@@ -1180,12 +1340,17 @@ export type OrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   courierService?: boolean
   destinationAreaId?: boolean
   trackingNumber?: boolean
+  biteshipTrackingId?: boolean
+  trackingInfo?: boolean
+  trackingCheckedAt?: boolean
+  paymentRemindedAt?: boolean
   notes?: boolean
   voucherCode?: boolean
   discountAmount?: boolean
   paymentUrl?: boolean
   paidAt?: boolean
   shippedAt?: boolean
+  completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   User?: boolean | Prisma.Order$UserArgs<ExtArgs>
@@ -1205,12 +1370,17 @@ export type OrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   courierService?: boolean
   destinationAreaId?: boolean
   trackingNumber?: boolean
+  biteshipTrackingId?: boolean
+  trackingInfo?: boolean
+  trackingCheckedAt?: boolean
+  paymentRemindedAt?: boolean
   notes?: boolean
   voucherCode?: boolean
   discountAmount?: boolean
   paymentUrl?: boolean
   paidAt?: boolean
   shippedAt?: boolean
+  completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   User?: boolean | Prisma.Order$UserArgs<ExtArgs>
@@ -1230,17 +1400,22 @@ export type OrderSelectScalar = {
   courierService?: boolean
   destinationAreaId?: boolean
   trackingNumber?: boolean
+  biteshipTrackingId?: boolean
+  trackingInfo?: boolean
+  trackingCheckedAt?: boolean
+  paymentRemindedAt?: boolean
   notes?: boolean
   voucherCode?: boolean
   discountAmount?: boolean
   paymentUrl?: boolean
   paidAt?: boolean
   shippedAt?: boolean
+  completedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "status" | "totalAmount" | "shippingName" | "shippingPhone" | "shippingEmail" | "shippingAddress" | "shippingCost" | "courier" | "courierService" | "destinationAreaId" | "trackingNumber" | "notes" | "voucherCode" | "discountAmount" | "paymentUrl" | "paidAt" | "shippedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
+export type OrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "status" | "totalAmount" | "shippingName" | "shippingPhone" | "shippingEmail" | "shippingAddress" | "shippingCost" | "courier" | "courierService" | "destinationAreaId" | "trackingNumber" | "biteshipTrackingId" | "trackingInfo" | "trackingCheckedAt" | "paymentRemindedAt" | "notes" | "voucherCode" | "discountAmount" | "paymentUrl" | "paidAt" | "shippedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["order"]>
 export type OrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   User?: boolean | Prisma.Order$UserArgs<ExtArgs>
   OrderItem?: boolean | Prisma.Order$OrderItemArgs<ExtArgs>
@@ -1273,12 +1448,17 @@ export type $OrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     courierService: string | null
     destinationAreaId: string | null
     trackingNumber: string | null
+    biteshipTrackingId: string | null
+    trackingInfo: runtime.JsonValue | null
+    trackingCheckedAt: Date | null
+    paymentRemindedAt: Date | null
     notes: string | null
     voucherCode: string | null
     discountAmount: number
     paymentUrl: string | null
     paidAt: Date | null
     shippedAt: Date | null
+    completedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["order"]>
@@ -1719,12 +1899,17 @@ export interface OrderFieldRefs {
   readonly courierService: Prisma.FieldRef<"Order", 'String'>
   readonly destinationAreaId: Prisma.FieldRef<"Order", 'String'>
   readonly trackingNumber: Prisma.FieldRef<"Order", 'String'>
+  readonly biteshipTrackingId: Prisma.FieldRef<"Order", 'String'>
+  readonly trackingInfo: Prisma.FieldRef<"Order", 'Json'>
+  readonly trackingCheckedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly paymentRemindedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly notes: Prisma.FieldRef<"Order", 'String'>
   readonly voucherCode: Prisma.FieldRef<"Order", 'String'>
   readonly discountAmount: Prisma.FieldRef<"Order", 'Int'>
   readonly paymentUrl: Prisma.FieldRef<"Order", 'String'>
   readonly paidAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly shippedAt: Prisma.FieldRef<"Order", 'DateTime'>
+  readonly completedAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Order", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Order", 'DateTime'>
 }

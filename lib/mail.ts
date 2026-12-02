@@ -207,7 +207,82 @@ export async function sendOrderStatusEmail(
   );
 }
 
+/** Pengingat bayar — dikirim sekali untuk pesanan yang belum dibayar dan link bayarnya masih berlaku. */
+export async function sendPaymentReminderEmail(
+  to: string,
+  data: { orderId: string; customerName: string; totalAmount: number; deadlineText: string; items: { name: string; quantity: number }[] }
+): Promise<SendResult> {
+  const first = esc(data.customerName.split(" ")[0] || "Kak");
+  const items = data.items.map((it) => `${esc(it.name)} × ${it.quantity}`).join("<br />");
+  const bodyHtml = `
+    <p style="margin:12px 0 0;">Halo ${first}, pesananmu sudah kami simpan, tinggal dibayar. Selesaikan sebelum <strong>${esc(data.deadlineText)}</strong>. Lewat dari itu, pesanan batal otomatis.</p>
+    ${panel("Pesananmu", items)}
+    ${panel("Total", `<strong>${formatRupiah(data.totalAmount)}</strong>`)}
+    ${panel("Nomor pesanan", `<span style="font-family:monospace;">#${shortId(data.orderId)}</span>`)}
+    <p style="margin:20px 0 0;font-size:13px;color:#8a879c;">Sudah membayar? Abaikan email ini. Statusnya diperbarui begitu pembayaran terkonfirmasi.</p>`;
+
+  return sendMail(
+    to,
+    `Pesanan #${shortId(data.orderId)} menunggu pembayaran`,
+    brandEmail({ eyebrow: "Menunggu pembayaran", title: "Pesananmu tinggal dibayar.", bodyHtml, cta: { href: orderUrl(data.orderId), label: "Lanjutkan pembayaran" } })
+  );
+}
+
 /* ----------------------- Akun ----------------------- */
+
+/** Link verifikasi email setelah daftar atau ganti email. */
+export async function sendVerifyEmail(to: string, opts: { name: string; url: string }): Promise<SendResult> {
+  const first = esc(opts.name.split(" ")[0] || "Kak");
+  return sendMail(
+    to,
+    "Verifikasi emailmu di Cleanova Circle",
+    brandEmail({
+      brand: "Circle",
+      eyebrow: "Verifikasi email",
+      title: "Benar ini emailmu?",
+      bodyHtml: `<p style="margin:12px 0 0;">Halo ${first}, email ini dipakai untuk akun Cleanova Circle. Konfirmasi lewat tombol di bawah supaya invoice, nomor resi, dan pengingat rawat sampai ke kamu.</p>
+        <p style="margin:12px 0 0;font-size:13px;color:#8a879c;">Tidak merasa mendaftar? Abaikan saja email ini.</p>`,
+      cta: { href: opts.url, label: "Verifikasi email" },
+    }),
+    { fromName: "Cleanova Circle" }
+  );
+}
+
+/** Kabar ke email lama saat email akun diganti, supaya pemilik tahu kalau itu bukan dirinya. */
+export async function sendEmailChangedNotice(to: string, opts: { name: string; newEmail: string }): Promise<SendResult> {
+  const first = esc(opts.name.split(" ")[0] || "Kak");
+  return sendMail(
+    to,
+    "Email akun Cleanova Circle-mu diganti",
+    brandEmail({
+      brand: "Circle",
+      eyebrow: "Keamanan akun",
+      title: "Email akunmu diganti.",
+      bodyHtml: `<p style="margin:12px 0 0;">Halo ${first}, email akun Cleanova Circle-mu baru saja diganti menjadi <strong>${esc(opts.newEmail)}</strong>.</p>
+        <p style="margin:12px 0 0;">Kalau bukan kamu yang mengganti, segera hubungi kami.</p>`,
+      cta: { href: `${siteUrl()}/kontak`, label: "Hubungi kami" },
+    }),
+    { fromName: "Cleanova Circle" }
+  );
+}
+
+/** Konfirmasi terakhir setelah akun dihapus. */
+export async function sendAccountDeletedEmail(to: string, opts: { name: string }): Promise<SendResult> {
+  const first = esc(opts.name.split(" ")[0] || "Kak");
+  return sendMail(
+    to,
+    "Akun Cleanova Circle-mu sudah dihapus",
+    brandEmail({
+      brand: "Circle",
+      eyebrow: "Akun dihapus",
+      title: "Sampai jumpa lagi.",
+      bodyHtml: `<p style="margin:12px 0 0;">Halo ${first}, akunmu beserta Lemari, Galeri, ulasan, komentar, dan fotonya sudah kami hapus.</p>
+        <p style="margin:12px 0 0;">Catatan pesanan tetap kami simpan untuk pembukuan dan garansi. Pesanan yang masih berjalan bisa dilacak dengan nomor pesanan dan email ini.</p>`,
+      cta: { href: `${siteUrl()}/shop/pesanan`, label: "Lacak pesanan" },
+    }),
+    { fromName: "Cleanova Circle" }
+  );
+}
 
 /** Link atur/ganti password. `welcome` = akun baru dibuatkan admin. */
 export async function sendPasswordLinkEmail(to: string, opts: { name: string; url: string; welcome?: boolean; validFor: string }) {

@@ -27,11 +27,11 @@ export default function ResetForm({ token }: { token: string }) {
   return (
     <form onSubmit={submit} className="space-y-6">
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Password baru</label>
+        <label className="block text-sm font-medium tracking-wide text-stone-700">Password baru</label>
         <PasswordInput value={password} onChange={setPassword} placeholder="Minimal 6 karakter" required autoComplete="new-password" />
       </div>
       <div className="space-y-1.5">
-        <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Ulangi password</label>
+        <label className="block text-sm font-medium tracking-wide text-stone-700">Ulangi password</label>
         <PasswordInput value={confirm} onChange={setConfirm} placeholder="Ketik ulang password baru" required autoComplete="new-password" />
       </div>
       <AuthSubmit loading={loading} label="Simpan password" loadingLabel="Menyimpan…" />

@@ -61,31 +61,31 @@ export default function RegisterClient({ next = "/dashboard" }: { next?: string 
     >
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Nama Lengkap</label>
+            <label className="block text-sm font-medium tracking-wide text-stone-700">Nama Lengkap</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white border border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
               placeholder="Nama Anda"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Email</label>
+            <label className="block text-sm font-medium tracking-wide text-stone-700">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white border border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
               placeholder="email@anda.com"
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Password</label>
+            <label className="block text-sm font-medium tracking-wide text-stone-700">Password</label>
             <PasswordInput
               value={password}
               onChange={setPassword}
@@ -96,7 +96,7 @@ export default function RegisterClient({ next = "/dashboard" }: { next?: string 
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Konfirmasi Password</label>
+            <label className="block text-sm font-medium tracking-wide text-stone-700">Konfirmasi Password</label>
             <PasswordInput
               value={confirmPassword}
               onChange={setConfirmPassword}
@@ -106,28 +106,28 @@ export default function RegisterClient({ next = "/dashboard" }: { next?: string 
             />
           </div>
 
-          <label className="flex items-start gap-3 cursor-pointer select-none rounded-xl bg-lavender-soft/60 dark:bg-stone-900 border border-lavender/40 dark:border-stone-800 px-4 py-3">
+          <label className="flex items-start gap-3 cursor-pointer select-none rounded-xl bg-lavender-soft/60 border border-lavender/40 px-4 py-3">
             <input
               type="checkbox"
               checked={acceptsMarketing}
               onChange={(e) => setAcceptsMarketing(e.target.checked)}
               className="mt-0.5 w-4 h-4 rounded border-stone-300 accent-plum flex-shrink-0"
             />
-            <span className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
+            <span className="text-xs text-stone-600 leading-relaxed">
               Kirimi saya promo, tips perawatan, dan penawaran dari Cleanova (opsional — bisa berhenti kapan saja).
             </span>
           </label>
 
-          <p className="text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+          <p className="text-xs leading-relaxed text-stone-500">
             Dengan mendaftar, kamu menyetujui{" "}
-            <Link href="/kebijakan/syarat" className="font-medium text-ink underline underline-offset-2 dark:text-white">Syarat &amp; Ketentuan</Link> dan{" "}
-            <Link href="/kebijakan/privasi" className="font-medium text-ink underline underline-offset-2 dark:text-white">Kebijakan Privasi</Link> Cleanova.
+            <Link href="/kebijakan/syarat" className="font-medium text-ink underline underline-offset-2">Syarat &amp; Ketentuan</Link> dan{" "}
+            <Link href="/kebijakan/privasi" className="font-medium text-ink underline underline-offset-2">Kebijakan Privasi</Link> Cleanova.
           </p>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center dark:bg-white dark:text-ink dark:hover:bg-lavender"
+            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
             {loading ? (
               <span className="flex items-center gap-3">
@@ -143,9 +143,9 @@ export default function RegisterClient({ next = "/dashboard" }: { next?: string 
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-8 text-center text-sm text-stone-500">
           Sudah punya akun?{" "}
-          <Link href={next !== "/dashboard" ? `/login?callbackUrl=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink dark:text-white">
+          <Link href={next !== "/dashboard" ? `/login?callbackUrl=${encodeURIComponent(next)}` : "/login"} className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink">
             Masuk di sini
           </Link>
         </p>

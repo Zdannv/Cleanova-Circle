@@ -25,14 +25,14 @@ export function BadgeMedal({ badge, size = 64 }: { badge: Badge; size?: number }
         </span>
       ) : (
         <>
-          <span className="absolute inset-[4px] rounded-full bg-stone-100 dark:bg-stone-800" />
+          <span className="absolute inset-[4px] rounded-full bg-stone-100" />
           <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
-            <circle cx="50" cy="50" r={r} fill="none" strokeWidth="5" className="stroke-stone-200 dark:stroke-stone-700" />
+            <circle cx="50" cy="50" r={r} fill="none" strokeWidth="5" className="stroke-stone-200" />
             {pct > 0 && <circle cx="50" cy="50" r={r} fill="none" strokeWidth="5" strokeLinecap="round" strokeDasharray={`${pct * c} ${c}`} className="stroke-amber-500" />}
           </svg>
         </>
       )}
-      <svg className={`relative ${badge.earned ? "text-[#f6e7bf]" : "text-stone-400 dark:text-stone-500"}`} style={{ width: size * 0.42, height: size * 0.42 }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
+      <svg className={`relative ${badge.earned ? "text-[#f6e7bf]" : "text-stone-400"}`} style={{ width: size * 0.42, height: size * 0.42 }} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.7} aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d={ICONS[badge.key]} />
       </svg>
     </span>
@@ -43,11 +43,11 @@ export function BadgeGrid({ badges }: { badges: Badge[] }) {
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {badges.map((b) => (
-        <li key={b.key} className={`flex flex-col items-center rounded-3xl border p-4 text-center ${b.earned ? "border-amber-300/60 bg-white dark:border-amber-500/30 dark:bg-stone-900" : "border-stone-200/80 bg-white/60 dark:border-stone-800 dark:bg-stone-900/50"}`}>
+        <li key={b.key} className={`flex flex-col items-center rounded-3xl border p-4 text-center ${b.earned ? "border-amber-300/60 bg-white" : "border-stone-200/80 bg-white/60"}`}>
           <BadgeMedal badge={b} />
           <p className={`mt-3 text-sm font-semibold ${b.earned ? "" : "text-stone-500"}`}>{b.title}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-stone-500">{b.description}</p>
-          <p className={`mt-2 text-[11px] font-semibold uppercase tracking-wider ${b.earned ? "text-amber-700 dark:text-amber-300" : "text-stone-400"}`}>
+          <p className={`mt-2 text-[11px] font-semibold uppercase tracking-wider ${b.earned ? "text-amber-700" : "text-stone-400"}`}>
             {b.earned ? "Didapat" : `${b.current} / ${b.target}`}
           </p>
         </li>

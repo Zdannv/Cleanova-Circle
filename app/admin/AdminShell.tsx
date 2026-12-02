@@ -118,7 +118,7 @@ export default function AdminShell({ adminName, pendingGlow = 0, toProcess = 0, 
   );
 
   return (
-    <div className="min-h-screen bg-mist text-ink font-sans dark:bg-stone-950 dark:text-stone-50">
+    <div className="min-h-screen bg-mist text-ink font-sans">
       {/* Sidebar desktop */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-plum-deep text-white lg:flex">
         <div className="flex h-[72px] items-center gap-3 border-b border-white/10 px-6">
@@ -130,12 +130,12 @@ export default function AdminShell({ adminName, pendingGlow = 0, toProcess = 0, 
       </aside>
 
       {/* Top bar mobile */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-stone-200/80 bg-mist/90 px-4 backdrop-blur-xl dark:border-stone-800 dark:bg-stone-950/90 lg:hidden">
-        <button type="button" onClick={() => setOpen(true)} aria-label="Buka menu" className="grid h-10 w-10 place-items-center rounded-full hover:bg-stone-200/60 dark:hover:bg-stone-800">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-stone-200/80 bg-mist/90 px-4 backdrop-blur-xl lg:hidden">
+        <button type="button" onClick={() => setOpen(true)} aria-label="Buka menu" className="grid h-10 w-10 place-items-center rounded-full hover:bg-stone-200/60">
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
         </button>
         <p className="text-sm font-semibold">{current?.label ?? "Admin"}</p>
-        <Link href="/" target="_blank" aria-label="Lihat website" className="grid h-10 w-10 place-items-center rounded-full hover:bg-stone-200/60 dark:hover:bg-stone-800">
+        <Link href="/" target="_blank" aria-label="Lihat website" className="grid h-10 w-10 place-items-center rounded-full hover:bg-stone-200/60">
           <Icon d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
         </Link>
       </header>

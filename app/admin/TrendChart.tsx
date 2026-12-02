@@ -47,7 +47,7 @@ export default function TrendChart({ data, unit, title }: { data: TrendPoint[]; 
       <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} className="block h-auto max-w-full overflow-visible" role="img" aria-label={title}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-stone-200 dark:stroke-stone-800" strokeWidth={1} />
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="stroke-stone-200" strokeWidth={1} />
             <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-stone-400 text-[11px]">
               {fmtTick(t)}
             </text>
@@ -67,9 +67,9 @@ export default function TrendChart({ data, unit, title }: { data: TrendPoint[]; 
           const isActive = active === i;
           return (
             <g key={d.range}>
-              {path && <path d={path} className={`transition-opacity ${active == null || isActive ? "opacity-100" : "opacity-45"} fill-amber-600 dark:fill-amber-500`} />}
+              {path && <path d={path} className={`transition-opacity ${active == null || isActive ? "opacity-100" : "opacity-45"} fill-amber-600`} />}
               {(band >= 52 || (data.length - 1 - i) % 2 === 0 || isActive) && (
-                <text x={cx} y={H - 8} textAnchor="middle" className={`text-[11px] ${isActive ? "fill-ink dark:fill-white" : "fill-stone-400"}`}>
+                <text x={cx} y={H - 8} textAnchor="middle" className={`text-[11px] ${isActive ? "fill-ink" : "fill-stone-400"}`}>
                   {d.label}
                 </text>
               )}
@@ -94,10 +94,10 @@ export default function TrendChart({ data, unit, title }: { data: TrendPoint[]; 
 
       {active != null && (
         <div
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs shadow-lg dark:border-stone-700 dark:bg-stone-900"
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs shadow-lg"
           style={{ left: `${((PAD.left + band * active + band / 2) / W) * 100}%`, top: `${(Math.min(y(data[active].value), y(0) - 8) / H) * 100}%` }}
         >
-          <p className="font-semibold text-ink dark:text-white">{fmtValue(data[active].value)}</p>
+          <p className="font-semibold text-ink">{fmtValue(data[active].value)}</p>
           <p className="text-stone-500">{data[active].range}</p>
         </div>
       )}

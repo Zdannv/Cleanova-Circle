@@ -6,13 +6,15 @@ Situs [www.cleanova.id](https://www.cleanova.id): landing page, toko online (Cle
 | --- | --- | --- |
 | Landing | `/` | Konten diatur dari Admin → Landing Page |
 | Shop | `/shop` | Katalog, keranjang, voucher, checkout Midtrans, ongkir Biteship, lacak pesanan |
-| Circle | `/dashboard` | Cek Kilau, Lemari Perhiasan, Galeri Kilau, video & artikel, lencana, notifikasi |
+| Circle | `/dashboard` | Cek Kilau, Lemari Perhiasan, Galeri Kilau, video & artikel, lencana, notifikasi, verifikasi email & hapus akun di Profil |
 | Artikel publik | `/artikel` | Pratinjau artikel untuk SEO, sisanya khusus member |
 | Admin | `/admin` | Pesanan, produk, voucher, member, konten, moderasi, broadcast |
 
 ## Teknologi
 
 Next.js 16 (App Router, `proxy.ts`), React 19, Tailwind CSS 4, Prisma 7 + PostgreSQL (Supabase), NextAuth 4 (kredensial), Supabase Storage, Midtrans Snap, Biteship, Nodemailer (Gmail SMTP), Vercel.
+
+Situs hanya punya tampilan terang (`color-scheme: only light`). Jangan menambah kelas `dark:`.
 
 ## Menjalankan di lokal
 
@@ -52,5 +54,7 @@ Supabase membuka semua tabel di schema `public` lewat API publiknya, dan kunci a
 
 ## Cron (Vercel)
 
-- `/api/cron/cancel-unpaid`: membatalkan pesanan belum bayar lebih dari 24 jam, setelah cek ulang ke Midtrans.
+- `/api/cron/cancel-unpaid` (±07.00 WIB): membatalkan pesanan belum bayar lebih dari 24 jam, setelah cek ulang ke Midtrans, lalu mengirim pengingat bayar pagi.
+- `/api/cron/payment-reminders` (±19.00 WIB): pengingat bayar sore. Tiap pesanan hanya diingatkan sekali.
+- `/api/cron/track-shipments` (±17.00 WIB): memperbarui perjalanan paket dari Biteship dan menyelesaikan pesanan yang sudah diterima. Tiap cek bisa dikenai biaya Biteship (±Rp10), jadi hasilnya disimpan di `Order.trackingInfo`.
 - `/api/cron/care-reminders`: email pengingat perawatan perhiasan dari Lemari.

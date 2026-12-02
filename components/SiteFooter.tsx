@@ -11,7 +11,7 @@ export default async function SiteFooter() {
   const social = "grid h-10 w-10 place-items-center rounded-full border border-white/15 text-white hover:bg-white hover:text-ink transition-colors";
 
   return (
-    <footer className="bg-ink text-stone-400 dark:bg-black">
+    <footer className="bg-ink text-stone-400">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-16 sm:px-6 lg:px-10">
         <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-12 md:gap-12">
           <div className="sm:col-span-2 md:col-span-4">

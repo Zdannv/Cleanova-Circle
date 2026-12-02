@@ -69,8 +69,8 @@ export default function PhotoUpload({ value, onChange, folder, label, aspect = "
 
   return (
     <div className={className}>
-      <span className="mb-1.5 block text-sm font-medium text-stone-600 dark:text-stone-300">{label}</span>
-      <div className={`group relative ${aspect} overflow-hidden rounded-2xl border border-dashed border-stone-300 bg-lavender-soft/50 dark:border-stone-700 dark:bg-stone-800/60 ${value ? "border-solid" : ""}`}>
+      <span className="mb-1.5 block text-sm font-medium text-stone-600">{label}</span>
+      <div className={`group relative ${aspect} overflow-hidden rounded-2xl border border-dashed border-stone-300 bg-lavender-soft/50 ${value ? "border-solid" : ""}`}>
         {value ? (
           <>
             <Image src={value} alt={label} fill unoptimized sizes="320px" className="object-cover" />
@@ -88,9 +88,9 @@ export default function PhotoUpload({ value, onChange, folder, label, aspect = "
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={busy}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-stone-500 transition-colors hover:bg-lavender-soft dark:text-stone-400 dark:hover:bg-stone-800"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center text-stone-500 transition-colors hover:bg-lavender-soft"
           >
-            <svg className="h-7 w-7 text-plum/70 dark:text-lavender/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
+            <svg className="h-7 w-7 text-plum/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316Z" />
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z" />
             </svg>
@@ -98,8 +98,8 @@ export default function PhotoUpload({ value, onChange, folder, label, aspect = "
           </button>
         )}
         {busy && (
-          <div className="absolute inset-0 grid place-items-center bg-white/70 dark:bg-stone-900/70" role="status">
-            <span className="flex items-center gap-2 text-xs font-semibold text-plum dark:text-lavender">
+          <div className="absolute inset-0 grid place-items-center bg-white/70" role="status">
+            <span className="flex items-center gap-2 text-xs font-semibold text-plum">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />
               Mengunggah…
             </span>

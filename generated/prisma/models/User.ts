@@ -33,6 +33,7 @@ export type UserMinAggregateOutputType = {
   password: string | null
   role: $Enums.Role | null
   acceptsMarketing: boolean | null
+  emailVerifiedAt: Date | null
   createdAt: Date | null
 }
 
@@ -45,6 +46,7 @@ export type UserMaxAggregateOutputType = {
   password: string | null
   role: $Enums.Role | null
   acceptsMarketing: boolean | null
+  emailVerifiedAt: Date | null
   createdAt: Date | null
 }
 
@@ -57,6 +59,7 @@ export type UserCountAggregateOutputType = {
   password: number
   role: number
   acceptsMarketing: number
+  emailVerifiedAt: number
   createdAt: number
   _all: number
 }
@@ -71,6 +74,7 @@ export type UserMinAggregateInputType = {
   password?: true
   role?: true
   acceptsMarketing?: true
+  emailVerifiedAt?: true
   createdAt?: true
 }
 
@@ -83,6 +87,7 @@ export type UserMaxAggregateInputType = {
   password?: true
   role?: true
   acceptsMarketing?: true
+  emailVerifiedAt?: true
   createdAt?: true
 }
 
@@ -95,6 +100,7 @@ export type UserCountAggregateInputType = {
   password?: true
   role?: true
   acceptsMarketing?: true
+  emailVerifiedAt?: true
   createdAt?: true
   _all?: true
 }
@@ -180,6 +186,7 @@ export type UserGroupByOutputType = {
   password: string | null
   role: $Enums.Role
   acceptsMarketing: boolean
+  emailVerifiedAt: Date | null
   createdAt: Date
   _count: UserCountAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
@@ -213,6 +220,7 @@ export type UserWhereInput = {
   password?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   acceptsMarketing?: Prisma.BoolFilter<"User"> | boolean
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   Bookmark?: Prisma.BookmarkListRelationFilter
   Comment?: Prisma.CommentListRelationFilter
@@ -236,6 +244,7 @@ export type UserOrderByWithRelationInput = {
   password?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   acceptsMarketing?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   Bookmark?: Prisma.BookmarkOrderByRelationAggregateInput
   Comment?: Prisma.CommentOrderByRelationAggregateInput
@@ -262,6 +271,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   password?: Prisma.StringNullableFilter<"User"> | string | null
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
   acceptsMarketing?: Prisma.BoolFilter<"User"> | boolean
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   Bookmark?: Prisma.BookmarkListRelationFilter
   Comment?: Prisma.CommentListRelationFilter
@@ -285,6 +295,7 @@ export type UserOrderByWithAggregationInput = {
   password?: Prisma.SortOrderInput | Prisma.SortOrder
   role?: Prisma.SortOrder
   acceptsMarketing?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
@@ -303,6 +314,7 @@ export type UserScalarWhereWithAggregatesInput = {
   password?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
   acceptsMarketing?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
 
@@ -315,6 +327,7 @@ export type UserCreateInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -338,6 +351,7 @@ export type UserUncheckedCreateInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -361,6 +375,7 @@ export type UserUpdateInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -384,6 +399,7 @@ export type UserUncheckedUpdateInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -407,6 +423,7 @@ export type UserCreateManyInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
 }
 
@@ -419,6 +436,7 @@ export type UserUpdateManyMutationInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -431,6 +449,7 @@ export type UserUncheckedUpdateManyInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -448,6 +467,7 @@ export type UserCountOrderByAggregateInput = {
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
   acceptsMarketing?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -460,6 +480,7 @@ export type UserMaxOrderByAggregateInput = {
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
   acceptsMarketing?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -472,6 +493,7 @@ export type UserMinOrderByAggregateInput = {
   password?: Prisma.SortOrder
   role?: Prisma.SortOrder
   acceptsMarketing?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -552,6 +574,10 @@ export type UserUpdateOneRequiredWithoutProgressNestedInput = {
 
 export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type UserCreateNestedOneWithoutOrderInput = {
@@ -649,6 +675,7 @@ export type UserCreateWithoutBookmarkInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
   Like?: Prisma.LikeCreateNestedManyWithoutUserInput
@@ -671,6 +698,7 @@ export type UserUncheckedCreateWithoutBookmarkInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
   Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
@@ -709,6 +737,7 @@ export type UserUpdateWithoutBookmarkInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
   Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
@@ -731,6 +760,7 @@ export type UserUncheckedUpdateWithoutBookmarkInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
   Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
@@ -753,6 +783,7 @@ export type UserCreateWithoutLikeInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -775,6 +806,7 @@ export type UserUncheckedCreateWithoutLikeInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -813,6 +845,7 @@ export type UserUpdateWithoutLikeInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -835,6 +868,7 @@ export type UserUncheckedUpdateWithoutLikeInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -857,6 +891,7 @@ export type UserCreateWithoutCommentInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Like?: Prisma.LikeCreateNestedManyWithoutUserInput
@@ -879,6 +914,7 @@ export type UserUncheckedCreateWithoutCommentInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Like?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
@@ -917,6 +953,7 @@ export type UserUpdateWithoutCommentInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Like?: Prisma.LikeUpdateManyWithoutUserNestedInput
@@ -939,6 +976,7 @@ export type UserUncheckedUpdateWithoutCommentInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Like?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
@@ -961,6 +999,7 @@ export type UserCreateWithoutNoteInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -983,6 +1022,7 @@ export type UserUncheckedCreateWithoutNoteInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1021,6 +1061,7 @@ export type UserUpdateWithoutNoteInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1043,6 +1084,7 @@ export type UserUncheckedUpdateWithoutNoteInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1065,6 +1107,7 @@ export type UserCreateWithoutProgressInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -1087,6 +1130,7 @@ export type UserUncheckedCreateWithoutProgressInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1125,6 +1169,7 @@ export type UserUpdateWithoutProgressInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1147,6 +1192,7 @@ export type UserUncheckedUpdateWithoutProgressInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1169,6 +1215,7 @@ export type UserCreateWithoutOrderInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -1191,6 +1238,7 @@ export type UserUncheckedCreateWithoutOrderInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1229,6 +1277,7 @@ export type UserUpdateWithoutOrderInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1251,6 +1300,7 @@ export type UserUncheckedUpdateWithoutOrderInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1273,6 +1323,7 @@ export type UserCreateWithoutJewelryItemInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -1295,6 +1346,7 @@ export type UserUncheckedCreateWithoutJewelryItemInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1333,6 +1385,7 @@ export type UserUpdateWithoutJewelryItemInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1355,6 +1408,7 @@ export type UserUncheckedUpdateWithoutJewelryItemInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1377,6 +1431,7 @@ export type UserCreateWithoutGlowPostInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -1399,6 +1454,7 @@ export type UserUncheckedCreateWithoutGlowPostInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1437,6 +1493,7 @@ export type UserUpdateWithoutGlowPostInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1459,6 +1516,7 @@ export type UserUncheckedUpdateWithoutGlowPostInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1481,6 +1539,7 @@ export type UserCreateWithoutGlowReactionInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -1503,6 +1562,7 @@ export type UserUncheckedCreateWithoutGlowReactionInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1541,6 +1601,7 @@ export type UserUpdateWithoutGlowReactionInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1563,6 +1624,7 @@ export type UserUncheckedUpdateWithoutGlowReactionInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1585,6 +1647,7 @@ export type UserCreateWithoutProductReviewInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -1607,6 +1670,7 @@ export type UserUncheckedCreateWithoutProductReviewInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1645,6 +1709,7 @@ export type UserUpdateWithoutProductReviewInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1667,6 +1732,7 @@ export type UserUncheckedUpdateWithoutProductReviewInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1689,6 +1755,7 @@ export type UserCreateWithoutNotificationInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentCreateNestedManyWithoutUserInput
@@ -1711,6 +1778,7 @@ export type UserUncheckedCreateWithoutNotificationInput = {
   password?: string | null
   role?: $Enums.Role
   acceptsMarketing?: boolean
+  emailVerifiedAt?: Date | string | null
   createdAt?: Date | string
   Bookmark?: Prisma.BookmarkUncheckedCreateNestedManyWithoutUserInput
   Comment?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
@@ -1749,6 +1817,7 @@ export type UserUpdateWithoutNotificationInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUpdateManyWithoutUserNestedInput
@@ -1771,6 +1840,7 @@ export type UserUncheckedUpdateWithoutNotificationInput = {
   password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
   acceptsMarketing?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   Bookmark?: Prisma.BookmarkUncheckedUpdateManyWithoutUserNestedInput
   Comment?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
@@ -1914,6 +1984,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   password?: boolean
   role?: boolean
   acceptsMarketing?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
   Bookmark?: boolean | Prisma.User$BookmarkArgs<ExtArgs>
   Comment?: boolean | Prisma.User$CommentArgs<ExtArgs>
@@ -1938,6 +2009,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   password?: boolean
   role?: boolean
   acceptsMarketing?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -1950,6 +2022,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   password?: boolean
   role?: boolean
   acceptsMarketing?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["user"]>
 
@@ -1962,10 +2035,11 @@ export type UserSelectScalar = {
   password?: boolean
   role?: boolean
   acceptsMarketing?: boolean
+  emailVerifiedAt?: boolean
   createdAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "avatar" | "phone" | "email" | "password" | "role" | "acceptsMarketing" | "createdAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "avatar" | "phone" | "email" | "password" | "role" | "acceptsMarketing" | "emailVerifiedAt" | "createdAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Bookmark?: boolean | Prisma.User$BookmarkArgs<ExtArgs>
   Comment?: boolean | Prisma.User$CommentArgs<ExtArgs>
@@ -2007,6 +2081,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     password: string | null
     role: $Enums.Role
     acceptsMarketing: boolean
+    emailVerifiedAt: Date | null
     createdAt: Date
   }, ExtArgs["result"]["user"]>
   composites: {}
@@ -2450,6 +2525,7 @@ export interface UserFieldRefs {
   readonly password: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
   readonly acceptsMarketing: Prisma.FieldRef<"User", 'Boolean'>
+  readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
 }
     

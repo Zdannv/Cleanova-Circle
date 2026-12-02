@@ -115,7 +115,7 @@ export default function LandingEditor({
           <ul className="sticky top-8 space-y-0.5">
             {SECTIONS.map((sec) => (
               <li key={sec.id}>
-                <a href={`#${sec.id}`} className="block rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-white hover:text-ink dark:text-stone-300 dark:hover:bg-stone-900">
+                <a href={`#${sec.id}`} className="block rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-white hover:text-ink">
                   {sec.label}
                 </a>
               </li>
@@ -160,9 +160,9 @@ export default function LandingEditor({
           <Card id="strip" title="Strip keunggulan" description="Teks berjalan di bawah hero.">
             <ul className="flex flex-wrap gap-2">
               {s.marquee.map((item, i) => (
-                <li key={`${item}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-lavender-soft py-1.5 pl-3.5 pr-1.5 text-sm font-medium text-plum dark:bg-stone-800 dark:text-lavender">
+                <li key={`${item}-${i}`} className="inline-flex items-center gap-1 rounded-full bg-lavender-soft py-1.5 pl-3.5 pr-1.5 text-sm font-medium text-plum">
                   {item}
-                  <button type="button" aria-label={`Hapus ${item}`} onClick={() => update((d) => { d.marquee.splice(i, 1); })} className="grid h-6 w-6 place-items-center rounded-full hover:bg-white/70 dark:hover:bg-stone-700">×</button>
+                  <button type="button" aria-label={`Hapus ${item}`} onClick={() => update((d) => { d.marquee.splice(i, 1); })} className="grid h-6 w-6 place-items-center rounded-full hover:bg-white/70">×</button>
                 </li>
               ))}
             </ul>
@@ -201,7 +201,7 @@ export default function LandingEditor({
                 </div>
               ))}
             </div>
-            <div className="mt-6 rounded-xl bg-mist p-4 dark:bg-stone-950/50">
+            <div className="mt-6 rounded-xl bg-mist p-4">
               <p className="mb-3 text-sm font-semibold">Kotak “Kenapa Cleanova”</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Judul kotak" htmlFor="valueTitle"><input id="valueTitle" className={inputCls} {...text("valueTitle")} /></Field>
@@ -221,7 +221,7 @@ export default function LandingEditor({
             </div>
             <div className="mt-6 grid gap-5 sm:grid-cols-3">
               {s.steps.items.map((step, i) => (
-                <div key={i} className="space-y-3 rounded-xl border border-stone-200 p-3 dark:border-stone-800">
+                <div key={i} className="space-y-3 rounded-xl border border-stone-200 p-3">
                   <MediaUploadField
                     label={`Langkah ${i + 1}`}
                     accept="video"
@@ -256,7 +256,7 @@ export default function LandingEditor({
             </div>
             <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
               {s.reels.items.map((reel, i) => (
-                <li key={i} className="space-y-2 rounded-xl border border-stone-200 p-3 dark:border-stone-800">
+                <li key={i} className="space-y-2 rounded-xl border border-stone-200 p-3">
                   <MediaUploadField
                     label={`Reel ${i + 1}`}
                     accept="video"
@@ -287,7 +287,7 @@ export default function LandingEditor({
             </div>
             <div className="mt-6 grid gap-5 sm:grid-cols-3">
               {([1, 2, 3] as const).map((n) => (
-                <div key={n} className="space-y-3 rounded-xl border border-stone-200 p-3 dark:border-stone-800">
+                <div key={n} className="space-y-3 rounded-xl border border-stone-200 p-3">
                   <MediaUploadField
                     label={`Kartu ${n}`}
                     accept="image"
@@ -379,9 +379,9 @@ export default function LandingEditor({
       </div>
 
       {/* Bar simpan */}
-      <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 backdrop-blur transition-transform dark:border-stone-800 dark:bg-stone-900/95 lg:left-64 ${dirty ? "translate-y-0" : "translate-y-full"}`}>
+      <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 backdrop-blur transition-transform lg:left-64 ${dirty ? "translate-y-0" : "translate-y-full"}`}>
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
-          <p className="text-sm text-stone-600 dark:text-stone-300">Ada perubahan yang belum disimpan.</p>
+          <p className="text-sm text-stone-600">Ada perubahan yang belum disimpan.</p>
           <div className="flex gap-2">
             <button type="button" className={btn.ghost} onClick={() => { setTexts(initialTexts); setS(initialSections); setDirty(false); }} disabled={isPending}>Buang</button>
             <button type="button" className={btn.primary} onClick={save} disabled={isPending}>{isPending ? "Menyimpan…" : "Simpan perubahan"}</button>

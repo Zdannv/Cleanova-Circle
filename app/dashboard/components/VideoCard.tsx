@@ -61,7 +61,7 @@ export default function VideoCard({ video, progress, likeCount, shape, className
       className={`group block ${className}`}
     >
       <div
-        className={`relative overflow-hidden rounded-2xl bg-lavender-soft dark:bg-stone-800 ${
+        className={`relative overflow-hidden rounded-2xl bg-lavender-soft ${
           vertical ? "aspect-[9/16]" : "aspect-video"
         }`}
       >
@@ -75,7 +75,7 @@ export default function VideoCard({ video, progress, likeCount, shape, className
             className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-amber-200 to-amber-400 dark:from-stone-700 dark:to-stone-800" />
+          <div className="absolute inset-0 bg-gradient-to-br from-amber-200 to-amber-400" />
         )}
 
         {canPreview && (
@@ -147,9 +147,9 @@ export default function VideoCard({ video, progress, likeCount, shape, className
       {!vertical && (
         <div className="mt-3">
           {video.categoryName && (
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">{video.categoryName}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">{video.categoryName}</p>
           )}
-          <h3 className="mt-1 font-semibold leading-snug text-ink dark:text-white line-clamp-2">{video.title}</h3>
+          <h3 className="mt-1 font-semibold leading-snug text-ink line-clamp-2">{video.title}</h3>
         </div>
       )}
     </Link>

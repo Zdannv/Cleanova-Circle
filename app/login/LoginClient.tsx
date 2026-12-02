@@ -58,13 +58,13 @@ export default function LoginClient({ next = "/dashboard" }: { next?: string }) 
     >
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Nomor Telepon / Email</label>
+            <label className="block text-sm font-medium tracking-wide text-stone-700">Nomor Telepon / Email</label>
             <input
               type="text"
               autoComplete="username"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-900 dark:text-white placeholder-stone-400 dark:placeholder-stone-600 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
+              className="w-full px-4 py-3.5 rounded-xl bg-white border border-stone-200 text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-plum/40 focus:border-transparent transition-all"
               placeholder="08123456789 atau email@anda.com"
               required
             />
@@ -72,8 +72,8 @@ export default function LoginClient({ next = "/dashboard" }: { next?: string }) 
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-3">
-              <label className="block text-sm font-medium tracking-wide text-stone-700 dark:text-stone-300">Password</label>
-              <Link href="/lupa-password" className="text-sm font-medium text-plum hover:underline underline-offset-4 dark:text-lavender">Lupa password?</Link>
+              <label className="block text-sm font-medium tracking-wide text-stone-700">Password</label>
+              <Link href="/lupa-password" className="text-sm font-medium text-plum hover:underline underline-offset-4">Lupa password?</Link>
             </div>
             <PasswordInput
               value={password}
@@ -87,7 +87,7 @@ export default function LoginClient({ next = "/dashboard" }: { next?: string }) 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center dark:bg-white dark:text-ink dark:hover:bg-lavender"
+            className="w-full py-4 px-4 rounded-full bg-ink hover:bg-plum focus:outline-none focus-visible:ring-4 focus-visible:ring-lavender text-white font-semibold transition-colors active:scale-[0.98] duration-150 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
             {loading ? (
               <span className="flex items-center gap-3">
@@ -103,9 +103,9 @@ export default function LoginClient({ next = "/dashboard" }: { next?: string }) 
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-stone-500 dark:text-stone-400">
+        <p className="mt-8 text-center text-sm text-stone-500">
           Belum punya akun?{" "}
-          <Link href={next !== "/dashboard" ? `/register?callbackUrl=${encodeURIComponent(next)}` : "/register"} className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink dark:text-white">
+          <Link href={next !== "/dashboard" ? `/register?callbackUrl=${encodeURIComponent(next)}` : "/register"} className="font-semibold text-ink underline underline-offset-4 decoration-stone-300 hover:decoration-ink">
             Daftar di sini
           </Link>
         </p>

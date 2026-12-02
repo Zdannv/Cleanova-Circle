@@ -347,16 +347,16 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-14 space-y-8">
       {/* Header */}
       <header>
-        <p className="eyebrow text-amber-700 dark:text-amber-300">Cleanova Shop</p>
+        <p className="eyebrow text-amber-700">Cleanova Shop</p>
         <h1 className="display mt-3 text-4xl sm:text-5xl">
-          Keranjang <span className="font-serif italic font-normal tracking-tight text-plum dark:text-lavender">belanja.</span>
+          Keranjang <span className="font-serif italic font-normal tracking-tight text-plum">belanja.</span>
         </h1>
-        <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">Cek kembali pesanan dan alamat pengiriman sebelum membayar.</p>
+        <p className="mt-2 text-sm text-stone-500">Cek kembali pesanan dan alamat pengiriman sebelum membayar.</p>
       </header>
 
       {items.length === 0 ? (
-        <div className="border border-dashed border-stone-300 dark:border-stone-700 rounded-3xl py-20 text-center space-y-3">
-          <div className="w-14 h-14 rounded-full bg-stone-100 dark:bg-stone-800 mx-auto grid place-items-center text-stone-400">
+        <div className="border border-dashed border-stone-300 rounded-3xl py-20 text-center space-y-3">
+          <div className="w-14 h-14 rounded-full bg-stone-100 mx-auto grid place-items-center text-stone-400">
             <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272" />
             </svg>
@@ -364,7 +364,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
           <p className="text-stone-500">Keranjang Anda masih kosong.</p>
           <Link
             href="/shop"
-            className="inline-flex items-center gap-1.5 mt-2 px-6 py-3 bg-ink text-white text-sm font-semibold rounded-full hover:bg-plum transition-colors dark:bg-white dark:text-ink"
+            className="inline-flex items-center gap-1.5 mt-2 px-6 py-3 bg-ink text-white text-sm font-semibold rounded-full hover:bg-plum transition-colors"
           >
             Mulai Belanja
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -377,8 +377,8 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
           {/* LEFT — Items + Shipping */}
           <div className="lg:col-span-2 space-y-6">
             {/* Items */}
-            <section className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
-              <div className="px-5 py-4 border-b border-stone-200 dark:border-stone-800 flex justify-between items-center">
+            <section className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+              <div className="px-5 py-4 border-b border-stone-200 flex justify-between items-center">
                 <h2 className="font-semibold text-sm">Item Pesanan ({totalQty})</h2>
                 <button
                   type="button"
@@ -388,10 +388,10 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                   Kosongkan
                 </button>
               </div>
-              <ul className="divide-y divide-stone-200 dark:divide-stone-800">
+              <ul className="divide-y divide-stone-200">
                 {items.map((it) => (
                   <li key={it.productId} className="p-5 flex gap-4 items-start">
-                    <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-stone-100 dark:bg-stone-800 flex-shrink-0">
+                    <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-stone-100 flex-shrink-0">
                       {it.imageUrl ? (
                         <Image src={it.imageUrl} alt={it.name} fill sizes="80px" className="object-cover" unoptimized />
                       ) : null}
@@ -399,7 +399,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="font-medium text-sm text-stone-900 dark:text-white line-clamp-2">{it.name}</h3>
+                          <h3 className="font-medium text-sm text-stone-900 line-clamp-2">{it.name}</h3>
                           <p className="text-xs text-stone-500 mt-0.5">{formatRupiah(it.price)} / unit</p>
                         </div>
                         <button
@@ -415,12 +415,12 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                       </div>
 
                       <div className="flex items-center justify-between gap-3 flex-wrap">
-                        <div className="inline-flex items-center border border-stone-300 dark:border-stone-700 rounded-full overflow-hidden">
+                        <div className="inline-flex items-center border border-stone-300 rounded-full overflow-hidden">
                           <button
                             type="button"
                             onClick={() => setQty(it.productId, it.quantity - 1)}
                             disabled={it.quantity <= 1}
-                            className="w-8 h-8 grid place-items-center text-stone-600 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-30"
+                            className="w-8 h-8 grid place-items-center text-stone-600 hover:bg-stone-100 disabled:opacity-30"
                             aria-label="Kurangi"
                           >
                             −
@@ -430,13 +430,13 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                             type="button"
                             onClick={() => setQty(it.productId, it.quantity + 1)}
                             disabled={it.quantity >= it.stock}
-                            className="w-8 h-8 grid place-items-center text-stone-600 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-30"
+                            className="w-8 h-8 grid place-items-center text-stone-600 hover:bg-stone-100 disabled:opacity-30"
                             aria-label="Tambah"
                           >
                             +
                           </button>
                         </div>
-                        <p className="text-sm font-semibold tabular-nums text-stone-900 dark:text-white">
+                        <p className="text-sm font-semibold tabular-nums text-stone-900">
                           {formatRupiah(it.price * it.quantity)}
                         </p>
                       </div>
@@ -451,47 +451,47 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
             </section>
 
             {/* Shipping form */}
-            <section className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
-              <div className="px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+            <section className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+              <div className="px-5 py-4 border-b border-stone-200">
                 <h2 className="font-semibold text-sm">Data Pengiriman</h2>
                 <p className="text-[11px] text-stone-500 mt-0.5">Wajib diisi sebelum checkout.</p>
               </div>
               <div className="p-5 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="ship-name" className="block text-xs font-medium text-stone-700 dark:text-stone-300">Nama Lengkap</label>
+                    <label htmlFor="ship-name" className="block text-xs font-medium text-stone-700">Nama Lengkap</label>
                     <input
                       id="ship-name"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                       placeholder="John Doe"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label htmlFor="ship-phone" className="block text-xs font-medium text-stone-700 dark:text-stone-300">No. HP</label>
+                    <label htmlFor="ship-phone" className="block text-xs font-medium text-stone-700">No. HP</label>
                     <input
                       id="ship-phone"
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       required
-                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                       placeholder="08123456789"
                     />
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="ship-email" className="block text-xs font-medium text-stone-700 dark:text-stone-300">Email</label>
+                  <label htmlFor="ship-email" className="block text-xs font-medium text-stone-700">Email</label>
                   <input
                     id="ship-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     placeholder="email@anda.com"
                   />
                   <p className="text-[11px] text-stone-500">Untuk pengiriman bukti pembayaran dan update resi.</p>
@@ -499,7 +499,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
 
                 {/* Area autocomplete */}
                 <div className="space-y-1.5 relative">
-                  <label htmlFor="ship-area" className="block text-xs font-medium text-stone-700 dark:text-stone-300">Kecamatan / Kode Pos Tujuan</label>
+                  <label htmlFor="ship-area" className="block text-xs font-medium text-stone-700">Kecamatan / Kode Pos Tujuan</label>
                   <div className="relative">
                     <input
                       id="ship-area"
@@ -513,7 +513,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                       }}
                       onFocus={() => { if (areaResults.length > 0) setAreaOpen(true); }}
                       autoComplete="off"
-                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                      className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                       placeholder="Ketik kecamatan atau kode pos, mis. Cilandak / 12430"
                     />
                     {areaLoading && (
@@ -534,13 +534,13 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                   </div>
 
                   {areaOpen && areaResults.length > 0 && !selectedArea && (
-                    <ul className="absolute z-20 mt-1 w-full max-h-60 overflow-y-auto bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded-xl shadow-lg">
+                    <ul className="absolute z-20 mt-1 w-full max-h-60 overflow-y-auto bg-white border border-stone-200 rounded-xl shadow-lg">
                       {areaResults.map((area) => (
                         <li key={area.id}>
                           <button
                             type="button"
                             onClick={() => handleSelectArea(area)}
-                            className="w-full text-left px-4 py-2.5 text-xs text-stone-700 dark:text-stone-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors border-b border-stone-100 dark:border-stone-800 last:border-0"
+                            className="w-full text-left px-4 py-2.5 text-xs text-stone-700 hover:bg-amber-50 transition-colors border-b border-stone-100 last:border-0"
                           >
                             {area.name}
                           </button>
@@ -554,14 +554,14 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="ship-address" className="block text-xs font-medium text-stone-700 dark:text-stone-300">Alamat Lengkap (Jalan, No. Rumah, RT/RW, Patokan)</label>
+                  <label htmlFor="ship-address" className="block text-xs font-medium text-stone-700">Alamat Lengkap (Jalan, No. Rumah, RT/RW, Patokan)</label>
                   <textarea
                     id="ship-address"
                     rows={3}
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     required
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent resize-y"
+                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent resize-y"
                     placeholder="Jl. Mawar No. 12, RT 8/RW 4, dekat masjid An-Nur"
                   />
                 </div>
@@ -569,7 +569,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                 {/* Courier rates */}
                 {selectedArea && (
                   <div className="space-y-2">
-                    <label className="block text-xs font-medium text-stone-700 dark:text-stone-300">Pilih Kurir</label>
+                    <label className="block text-xs font-medium text-stone-700">Pilih Kurir</label>
 
                     {ratesLoading && (
                       <div className="flex items-center gap-2 text-xs text-stone-500 py-3">
@@ -582,7 +582,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                     )}
 
                     {!ratesLoading && ratesError && (
-                      <div className="p-3 bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-900/20 dark:text-rose-300 dark:border-rose-800/40 rounded-xl text-xs">
+                      <div className="p-3 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-xs">
                         ⚠ {ratesError}
                       </div>
                     )}
@@ -590,7 +590,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                     {!ratesLoading && !ratesError && rates.length > 0 && (
                       <>
                         {ratesFallback && (
-                          <p className="text-[11px] text-amber-600 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40 rounded-lg px-3 py-2">
+                          <p className="text-[11px] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
                             Tarif kurir real-time sedang tidak tersedia. Menampilkan ongkir standar.
                           </p>
                         )}
@@ -605,22 +605,22 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                                 onClick={() => setSelectedRateKey(key)}
                                 className={`w-full text-left flex items-center gap-3 p-3 rounded-xl border transition-all ${
                                   active
-                                    ? "border-amber-500 bg-amber-50 dark:bg-amber-900/20 ring-1 ring-amber-500"
-                                    : "border-stone-200 dark:border-stone-700 hover:border-stone-300 dark:hover:border-stone-600"
+                                    ? "border-amber-500 bg-amber-50 ring-1 ring-amber-500"
+                                    : "border-stone-200 hover:border-stone-300"
                                 }`}
                               >
                                 <span className={`w-4 h-4 rounded-full border-2 flex-shrink-0 grid place-items-center ${active ? "border-amber-500" : "border-stone-300"}`}>
                                   {active && <span className="w-2 h-2 rounded-full bg-amber-500" />}
                                 </span>
                                 <span className="flex-1 min-w-0">
-                                  <span className="block text-xs font-semibold text-stone-900 dark:text-white">
+                                  <span className="block text-xs font-semibold text-stone-900">
                                     {r.courier_name} · {r.courier_service_name}
                                   </span>
                                   <span className="block text-[11px] text-stone-500">
                                     {r.duration ? `Estimasi ${r.duration}` : r.description || "—"}
                                   </span>
                                 </span>
-                                <span className="text-sm font-bold text-stone-900 dark:text-white whitespace-nowrap">
+                                <span className="text-sm font-bold text-stone-900 whitespace-nowrap">
                                   {formatRupiah(r.price)}
                                 </span>
                               </button>
@@ -634,13 +634,13 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                 )}
 
                 <div className="space-y-1.5">
-                  <label htmlFor="ship-notes" className="block text-xs font-medium text-stone-700 dark:text-stone-300">Catatan (opsional)</label>
+                  <label htmlFor="ship-notes" className="block text-xs font-medium text-stone-700">Catatan (opsional)</label>
                   <input
                     id="ship-notes"
                     type="text"
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    className="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                     placeholder="Titip ke security, dll."
                   />
                 </div>
@@ -650,8 +650,8 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
 
           {/* RIGHT — Summary */}
           <aside className="lg:sticky lg:top-24">
-            <div className="bg-white dark:bg-stone-900 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
-              <div className="px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+            <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+              <div className="px-5 py-4 border-b border-stone-200">
                 <h2 className="font-semibold text-sm">Ringkasan Pesanan</h2>
               </div>
               <div className="p-5 space-y-3 text-sm">
@@ -674,10 +674,10 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                 )}
                 {/* Voucher */}
                 {voucher && !voucherStale ? (
-                  <div className="flex items-start justify-between gap-3 rounded-xl bg-lavender-soft/70 px-3 py-2.5 dark:bg-stone-800">
+                  <div className="flex items-start justify-between gap-3 rounded-xl bg-lavender-soft/70 px-3 py-2.5">
                     <div className="min-w-0">
                       {voucher.auto && <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">Promo otomatis</p>}
-                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-plum dark:text-lavender">
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-plum">
                         <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
                         </svg>
@@ -686,18 +686,18 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                       {voucher.description && <p className="mt-0.5 truncate text-[11px] text-stone-500">{voucher.description}</p>}
                     </div>
                     <div className="flex flex-shrink-0 items-center gap-2">
-                      <span className="font-semibold tabular-nums text-plum dark:text-lavender">−{formatRupiah(voucher.discount)}</span>
-                      <button type="button" onClick={() => { if (voucher.auto) setAutoDismissed(true); setVoucher(null); setVoucherInput(""); }} aria-label="Lepas voucher" className="grid h-6 w-6 place-items-center rounded-full text-stone-400 hover:bg-white hover:text-ink dark:hover:bg-stone-700">
+                      <span className="font-semibold tabular-nums text-plum">−{formatRupiah(voucher.discount)}</span>
+                      <button type="button" onClick={() => { if (voucher.auto) setAutoDismissed(true); setVoucher(null); setVoucherInput(""); }} aria-label="Lepas voucher" className="grid h-6 w-6 place-items-center rounded-full text-stone-400 hover:bg-white hover:text-ink">
                         <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
                       </button>
                     </div>
                   </div>
                 ) : voucherStale && voucher?.auto ? (
-                  <p className="rounded-xl bg-lavender-soft/50 px-3 py-2.5 text-xs text-stone-500 dark:bg-stone-800">Menghitung ulang promo…</p>
+                  <p className="rounded-xl bg-lavender-soft/50 px-3 py-2.5 text-xs text-stone-500">Menghitung ulang promo…</p>
                 ) : voucherStale ? (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-stone-300 px-3 py-2.5 text-xs dark:border-stone-700">
-                    <span className="text-stone-500">Isi keranjang berubah — cek ulang voucher <b className="text-ink dark:text-white">{voucher!.code}</b>.</span>
-                    <button type="button" disabled={voucherLoading} onClick={() => applyVoucher(voucher!.code)} className="font-semibold text-plum hover:underline dark:text-lavender">Terapkan</button>
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-dashed border-stone-300 px-3 py-2.5 text-xs">
+                    <span className="text-stone-500">Isi keranjang berubah — cek ulang voucher <b className="text-ink">{voucher!.code}</b>.</span>
+                    <button type="button" disabled={voucherLoading} onClick={() => applyVoucher(voucher!.code)} className="font-semibold text-plum hover:underline">Terapkan</button>
                   </div>
                 ) : voucherOpen ? (
                   <form
@@ -710,16 +710,16 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                       onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
                       placeholder="Kode voucher"
                       aria-label="Kode voucher"
-                      className="min-w-0 flex-1 rounded-full border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-semibold uppercase tracking-wider placeholder:font-normal placeholder:normal-case placeholder:tracking-normal focus:border-plum/40 focus:outline-none focus:ring-2 focus:ring-lavender/50 dark:border-stone-700 dark:bg-stone-800"
+                      className="min-w-0 flex-1 rounded-full border border-stone-200 bg-stone-50 px-4 py-2.5 text-sm font-semibold uppercase tracking-wider placeholder:font-normal placeholder:normal-case placeholder:tracking-normal focus:border-plum/40 focus:outline-none focus:ring-2 focus:ring-lavender/50"
                     />
-                    <button type="submit" disabled={voucherLoading || !voucherInput.trim()} className="rounded-full bg-ink px-4 text-sm font-semibold text-white disabled:opacity-40 dark:bg-white dark:text-ink">
+                    <button type="submit" disabled={voucherLoading || !voucherInput.trim()} className="rounded-full bg-ink px-4 text-sm font-semibold text-white disabled:opacity-40">
                       {voucherLoading ? "…" : "Pakai"}
                     </button>
                   </form>
                 ) : (
-                  <button type="button" onClick={() => setVoucherOpen(true)} className="flex w-full items-center justify-between rounded-xl border border-dashed border-stone-300 px-3 py-2.5 text-left text-sm text-stone-600 transition-colors hover:border-plum/50 hover:text-ink dark:border-stone-700 dark:text-stone-300">
+                  <button type="button" onClick={() => setVoucherOpen(true)} className="flex w-full items-center justify-between rounded-xl border border-dashed border-stone-300 px-3 py-2.5 text-left text-sm text-stone-600 transition-colors hover:border-plum/50 hover:text-ink">
                     <span className="flex items-center gap-2">
-                      <svg className="h-4 w-4 text-plum dark:text-lavender" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+                      <svg className="h-4 w-4 text-plum" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
                       </svg>
                       Punya kode voucher?
@@ -739,7 +739,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
                   </div>
                 )}
 
-                <div className="border-t border-stone-200 dark:border-stone-800 pt-3 flex justify-between items-baseline">
+                <div className="border-t border-stone-200 pt-3 flex justify-between items-baseline">
                   <span className="font-semibold">Total</span>
                   <span className="text-lg font-bold text-amber-600 tabular-nums">{formatRupiah(grandTotal)}</span>
                 </div>
@@ -781,7 +781,7 @@ export default function CartClient({ isAuthenticated, hasAutoVoucher, memberPerk
 
             <Link
               href="/shop"
-              className="block text-center mt-4 text-xs text-stone-500 hover:text-stone-900 dark:hover:text-white transition-colors"
+              className="block text-center mt-4 text-xs text-stone-500 hover:text-stone-900 transition-colors"
             >
               ← Lanjutkan belanja
             </Link>

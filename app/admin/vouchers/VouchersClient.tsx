@@ -107,15 +107,15 @@ export default function VouchersClient({ vouchers, now }: { vouchers: VoucherRow
       />
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+        <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
           <p className="text-sm text-stone-500">Voucher aktif</p>
           <p className="mt-1 text-2xl font-semibold">{active}</p>
         </div>
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+        <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
           <p className="text-sm text-stone-500">Dipakai (pesanan lunas)</p>
           <p className="mt-1 text-2xl font-semibold">{vouchers.reduce((a, v) => a + v.usedCount, 0)}×</p>
         </div>
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-4 dark:border-stone-800 dark:bg-stone-900">
+        <div className="rounded-2xl border border-stone-200/80 bg-white p-4">
           <p className="text-sm text-stone-500">Total potongan diberikan</p>
           <p className="mt-1 text-2xl font-semibold">{rupiah(totalSaved)}</p>
         </div>
@@ -131,9 +131,9 @@ export default function VouchersClient({ vouchers, now }: { vouchers: VoucherRow
             const st = state(v, now);
             const pct = v.quota ? Math.min(100, Math.round((v.usedCount / v.quota) * 100)) : null;
             return (
-              <li key={v.id} className="flex flex-col rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
+              <li key={v.id} className="flex flex-col rounded-2xl border border-stone-200/80 bg-white">
                 <div className="flex items-start gap-4 p-5">
-                  <span className="grid h-12 min-w-[3rem] place-items-center rounded-xl border-2 border-dashed border-plum/30 bg-lavender-soft px-2 text-sm font-bold text-plum dark:border-lavender/30 dark:bg-stone-800 dark:text-lavender">
+                  <span className="grid h-12 min-w-[3rem] place-items-center rounded-xl border-2 border-dashed border-plum/30 bg-lavender-soft px-2 text-sm font-bold text-plum">
                     {v.type === "PERCENT" ? `${v.value}%` : `${Math.round(v.value / 1000)}rb`}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -143,7 +143,7 @@ export default function VouchersClient({ vouchers, now }: { vouchers: VoucherRow
                       {v.membersOnly && <Badge tone="brand">Khusus member</Badge>}
                       {v.autoApply && <Badge tone="info">Otomatis</Badge>}
                     </div>
-                    <p className="mt-1 text-sm text-stone-600 dark:text-stone-300">{ruleText(v)}</p>
+                    <p className="mt-1 text-sm text-stone-600">{ruleText(v)}</p>
                     {v.description && <p className="mt-0.5 truncate text-xs text-stone-400">{v.description}</p>}
                     <p className="mt-2 text-xs text-stone-400">
                       {v.startsAt || v.endsAt
@@ -152,10 +152,10 @@ export default function VouchersClient({ vouchers, now }: { vouchers: VoucherRow
                     </p>
                   </div>
                 </div>
-                <div className="mt-auto border-t border-stone-100 px-5 py-3 dark:border-stone-800">
+                <div className="mt-auto border-t border-stone-100 px-5 py-3">
                   <div className="flex items-center justify-between gap-3 text-xs text-stone-500">
                     <span>
-                      Dipakai <b className="text-ink dark:text-white">{v.usedCount}</b>
+                      Dipakai <b className="text-ink">{v.usedCount}</b>
                       {v.quota ? ` / ${v.quota}` : "×"} · hemat {rupiah(v.totalDiscount)}
                     </span>
                     <span className="flex gap-1">
@@ -166,8 +166,8 @@ export default function VouchersClient({ vouchers, now }: { vouchers: VoucherRow
                     </span>
                   </div>
                   {pct != null && (
-                    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
-                      <span className="block h-full rounded-full bg-plum dark:bg-lavender" style={{ width: `${pct}%` }} />
+                    <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-stone-100">
+                      <span className="block h-full rounded-full bg-plum" style={{ width: `${pct}%` }} />
                     </span>
                   )}
                 </div>
@@ -225,7 +225,7 @@ function VoucherDialog({
           e.preventDefault();
           onSave(d);
         }}
-        className="relative max-h-[92svh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl animate-rise [animation-duration:300ms] sm:rounded-3xl dark:bg-stone-900"
+        className="relative max-h-[92svh] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl animate-rise [animation-duration:300ms] sm:rounded-3xl"
       >
         <h2 className="text-xl font-semibold">{id ? "Ubah voucher" : "Voucher baru"}</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -236,9 +236,9 @@ function VoucherDialog({
             <input id="v-desc" value={d.description} onChange={(e) => set("description", e.target.value)} className={inputCls} placeholder="Diskon member Cleanova Circle" maxLength={140} />
           </Field>
           <Field label="Jenis potongan">
-            <div className="flex gap-1 rounded-full bg-stone-100 p-1 dark:bg-stone-800">
+            <div className="flex gap-1 rounded-full bg-stone-100 p-1">
               {(["PERCENT", "FIXED"] as const).map((t) => (
-                <button key={t} type="button" onClick={() => set("type", t)} className={`flex-1 rounded-full px-3 py-1.5 text-sm font-semibold ${d.type === t ? "bg-white text-ink shadow-sm dark:bg-stone-950 dark:text-white" : "text-stone-500"}`}>
+                <button key={t} type="button" onClick={() => set("type", t)} className={`flex-1 rounded-full px-3 py-1.5 text-sm font-semibold ${d.type === t ? "bg-white text-ink shadow-sm" : "text-stone-500"}`}>
                   {t === "PERCENT" ? "Persen" : "Nominal"}
                 </button>
               ))}

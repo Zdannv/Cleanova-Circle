@@ -171,8 +171,8 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((a) => (
-            <li key={a.id} className="group overflow-hidden rounded-2xl border border-stone-200/80 bg-white dark:border-stone-800 dark:bg-stone-900">
-              <button type="button" onClick={() => openEdit(a)} className="relative block aspect-[16/10] w-full bg-lavender-soft dark:bg-stone-800">
+            <li key={a.id} className="group overflow-hidden rounded-2xl border border-stone-200/80 bg-white">
+              <button type="button" onClick={() => openEdit(a)} className="relative block aspect-[16/10] w-full bg-lavender-soft">
                 {a.coverImage && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={a.coverImage} alt="" className="h-full w-full object-cover" loading="lazy" />
@@ -182,10 +182,10 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
               <div className="p-4">
                 <Badge tone="brand">{a.tag}</Badge>
                 <button type="button" onClick={() => openEdit(a)} className="mt-2 block text-left">
-                  <p className="line-clamp-2 font-semibold leading-snug hover:text-plum dark:hover:text-lavender">{a.title}</p>
+                  <p className="line-clamp-2 font-semibold leading-snug hover:text-plum">{a.title}</p>
                 </button>
                 <p className="mt-1 text-xs text-stone-400">{new Date(a.createdAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</p>
-                <div className="mt-3 flex flex-wrap items-center gap-0.5 border-t border-stone-100 pt-3 dark:border-stone-800">
+                <div className="mt-3 flex flex-wrap items-center gap-0.5 border-t border-stone-100 pt-3">
                   <button type="button" className={btn.mini} onClick={() => openEdit(a)}>Edit</button>
                   <button
                     type="button"
@@ -207,8 +207,8 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
       {open && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={editing ? "Edit artikel" : "Tulis artikel"}>
           <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <form onSubmit={save} className="absolute inset-y-0 right-0 flex w-full max-w-4xl flex-col bg-mist shadow-2xl dark:bg-stone-950">
-            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+          <form onSubmit={save} className="absolute inset-y-0 right-0 flex w-full max-w-4xl flex-col bg-mist shadow-2xl">
+            <div className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4">
               <h2 className="text-lg font-semibold">{editing ? "Edit artikel" : "Tulis artikel"}</h2>
               <button type="button" onClick={() => setOpen(false)} className={btn.icon} aria-label="Tutup panel">
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
@@ -224,9 +224,9 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
 
                   <div>
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <div className="inline-flex rounded-full bg-stone-200/70 p-1 dark:bg-stone-800" role="tablist">
+                      <div className="inline-flex rounded-full bg-stone-200/70 p-1" role="tablist">
                         {(["write", "preview"] as const).map((t) => (
-                          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? "bg-white text-ink shadow-sm dark:bg-stone-900 dark:text-white" : "text-stone-500"}`}>
+                          <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? "bg-white text-ink shadow-sm" : "text-stone-500"}`}>
                             {t === "write" ? "Tulis" : "Pratinjau"}
                           </button>
                         ))}
@@ -238,10 +238,10 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
                     </div>
 
                     {tab === "write" ? (
-                      <div className="overflow-hidden rounded-xl border border-stone-200 bg-white focus-within:border-amber-400 focus-within:ring-4 focus-within:ring-amber-200/60 dark:border-stone-700 dark:bg-stone-900">
-                        <div className="flex flex-wrap gap-1 border-b border-stone-100 px-2 py-1.5 dark:border-stone-800">
+                      <div className="overflow-hidden rounded-xl border border-stone-200 bg-white focus-within:border-amber-400 focus-within:ring-4 focus-within:ring-amber-200/60">
+                        <div className="flex flex-wrap gap-1 border-b border-stone-100 px-2 py-1.5">
                           {TOOLBAR.map((b) => (
-                            <button key={b.label} type="button" onClick={() => insert(b.before, b.after, b.placeholder)} className="rounded-md px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800">
+                            <button key={b.label} type="button" onClick={() => insert(b.before, b.after, b.placeholder)} className="rounded-md px-2.5 py-1 text-xs font-semibold text-stone-600 hover:bg-stone-100">
                               {b.label}
                             </button>
                           ))}
@@ -251,12 +251,12 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
                           value={draft.content}
                           onChange={(e) => set("content", e.target.value)}
                           rows={18}
-                          className="block w-full resize-y bg-transparent px-4 py-3 font-mono text-sm text-ink focus:outline-none dark:text-white"
+                          className="block w-full resize-y bg-transparent px-4 py-3 font-mono text-sm text-ink focus:outline-none"
                           placeholder={"Tulis isi artikel di sini…\n\n## Subjudul\nParagraf biasa, **tebal**, *miring*\n- poin daftar"}
                         />
                       </div>
                     ) : (
-                      <div className="min-h-[420px] rounded-xl border border-stone-200 bg-white px-5 py-4 dark:border-stone-700 dark:bg-stone-900">
+                      <div className="min-h-[420px] rounded-xl border border-stone-200 bg-white px-5 py-4">
                         {draft.content.trim() ? <MarkdownPreview content={draft.content} /> : <p className="text-sm text-stone-400">Belum ada isi.</p>}
                       </div>
                     )}
@@ -282,7 +282,7 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-stone-200 bg-white px-5 py-4 dark:border-stone-800 dark:bg-stone-900">
+            <div className="flex items-center justify-between gap-3 border-t border-stone-200 bg-white px-5 py-4">
               {editing ? <button type="button" onClick={() => remove(editing)} className={btn.danger} disabled={isPending}>Hapus</button> : <span />}
               <div className="flex gap-2">
                 <button type="button" onClick={() => setOpen(false)} className={btn.secondary}>Batal</button>

@@ -31,22 +31,22 @@ export default async function StopPromoPage({ searchParams }: { searchParams: Pr
   }
 
   return (
-    <main className="grid min-h-svh place-items-center bg-mist px-4 py-16 font-sans text-ink dark:bg-stone-950 dark:text-white">
-      <div className="w-full max-w-md rounded-[2rem] border border-stone-200/80 bg-white p-8 text-center shadow-xl shadow-plum/5 sm:p-10 dark:border-stone-800 dark:bg-stone-900">
-        <Link href="/" className="inline-block text-plum dark:text-lavender">
+    <main className="grid min-h-svh place-items-center bg-mist px-4 py-16 font-sans text-ink">
+      <div className="w-full max-w-md rounded-[2rem] border border-stone-200/80 bg-white p-8 text-center shadow-xl shadow-plum/5 sm:p-10">
+        <Link href="/" className="inline-block text-plum">
           <Wordmark className="text-[15px]" />
         </Link>
         <h1 className="mt-8 text-2xl font-semibold tracking-tight">{title}</h1>
-        <p className="mt-3 leading-relaxed text-stone-500 dark:text-stone-400">{text}</p>
+        <p className="mt-3 leading-relaxed text-stone-500">{text}</p>
         {status !== "done" && valid ? (
           <form action={stopPromo} className="mt-8 flex flex-col gap-2">
             <input type="hidden" name="u" value={u} />
             <input type="hidden" name="t" value={t} />
-            <button type="submit" className="rounded-full bg-ink py-3.5 text-sm font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink">Ya, berhenti berlangganan</button>
-            <Link href="/" className="rounded-full py-3 text-sm font-semibold text-stone-500 hover:text-ink dark:hover:text-white">Tetap berlangganan</Link>
+            <button type="submit" className="rounded-full bg-ink py-3.5 text-sm font-semibold text-white hover:bg-plum">Ya, berhenti berlangganan</button>
+            <Link href="/" className="rounded-full py-3 text-sm font-semibold text-stone-500 hover:text-ink">Tetap berlangganan</Link>
           </form>
         ) : (
-          <Link href="/dashboard/profile" className="mt-8 inline-flex rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white hover:bg-plum dark:bg-white dark:text-ink">Buka Profil</Link>
+          <Link href="/dashboard/profile" className="mt-8 inline-flex rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white hover:bg-plum">Buka Profil</Link>
         )}
       </div>
     </main>

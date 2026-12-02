@@ -24,11 +24,11 @@ export default async function PublicArticlesPage() {
   return (
     <PublicShell isMember={!!session?.user}>
       <div className="mx-auto max-w-7xl px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:px-10">
-        <p className="eyebrow text-plum dark:text-lavender">Bacaan Cleanova</p>
+        <p className="eyebrow text-plum">Bacaan Cleanova</p>
         <h1 className="display mt-4 max-w-3xl text-4xl sm:text-6xl">
-          Rawat koleksimu <span className="font-serif font-normal italic tracking-tight text-plum dark:text-lavender">dengan benar.</span>
+          Rawat koleksimu <span className="font-serif font-normal italic tracking-tight text-plum">dengan benar.</span>
         </h1>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-stone-600 dark:text-stone-300">
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-stone-600">
           Panduan singkat dari tim Cleanova — dari perak yang menghitam sampai mutiara yang butuh perlakuan khusus.
         </p>
 
