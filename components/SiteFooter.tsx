@@ -2,6 +2,7 @@ import Link from "next/link";
 import Wordmark from "./Wordmark";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "./SocialIcons";
 import { getContact } from "../lib/contact";
+import CollabDialog from "./CollabDialog";
 
 const linkCls = "hover:text-white transition-colors";
 
@@ -42,6 +43,8 @@ export default async function SiteFooter() {
               <li><Link href="/dashboard/cek-kilau" className={linkCls}>Cek Kilau</Link></li>
               <li><Link href="/dashboard/lemari" className={linkCls}>Lemari Perhiasan</Link></li>
               <li><Link href="/dashboard/galeri" className={linkCls}>Galeri Kilau</Link></li>
+              <li><Link href="/dashboard/harga-emas" className={linkCls}>Harga emas live</Link></li>
+              <li><Link href="/dashboard/zodiak" className={linkCls}>Zodiak Kilau</Link></li>
               <li><Link href="/artikel" className={linkCls}>Artikel perawatan</Link></li>
               <li><Link href="/register" className={linkCls}>Daftar gratis</Link></li>
             </ul>
@@ -53,7 +56,7 @@ export default async function SiteFooter() {
               <li><Link href="/kebijakan/pengembalian" className={linkCls}>Pengembalian &amp; refund</Link></li>
               <li><Link href="/kebijakan/syarat" className={linkCls}>Syarat &amp; ketentuan</Link></li>
               <li><Link href="/kebijakan/privasi" className={linkCls}>Kebijakan privasi</Link></li>
-              <li><a href={c.collabUrl} target="_blank" rel="noopener noreferrer" className={linkCls}>Kolaborasi &amp; kerja sama</a></li>
+              <li><CollabDialog className={`${linkCls} text-left`} waNumber={c.collabNumber} /></li>
             </ul>
           </nav>
         </div>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { CareStatus, JewelryType } from "../../../lib/care";
 import { SWATCH, typePhoto } from "./Swatch";
+import { shelfOf, shelfPhoto, type ShelfKey } from "../../../lib/lemari";
 
 /**
  * Kotak perhiasan berlapis beludru: cangkang kulit dengan jahitan emas, plakat kuningan,
@@ -118,7 +119,7 @@ export function Compartment({
           className="absolute inset-[11%] overflow-hidden rounded-full ring-2 ring-white/70 shadow-[0_12px_18px_-6px_rgba(0,0,0,0.7)] transition-transform duration-500 group-hover:-translate-y-1"
           style={{ background: SWATCH[type] }}
         >
-          <Image src={photoUrl || typePhoto(type)} alt="" fill unoptimized={!!photoUrl} sizes={compact ? "96px" : "180px"} className="object-cover" />
+          <Image src={photoUrl || shelfPhoto(shelfOf({ name, type }), type) || typePhoto(type)} alt="" fill unoptimized={!!photoUrl} sizes={compact ? "96px" : "180px"} className="object-cover" />
         </span>
         {reminder && !compact && (
           <span className="absolute right-[2%] top-[2%] grid h-6 w-6 place-items-center rounded-full bg-white text-plum shadow" title="Pengingat email aktif">
@@ -159,6 +160,86 @@ export function EmptySlot({ compact = false, label = "Slot kosong" }: { compact?
         </svg>
       </span>
       {!compact && <span className="text-xs font-medium">{label}</span>}
+    </span>
+  );
+}
+
+/**
+ * Satu barang di rak Lemari: foto bulat dengan cincin "sisa kilau" dan label gantung.
+ * `dim` dipakai saat filter aktif (barang tetap di raknya, hanya diredupkan).
+ */
+export function Piece({
+  name,
+  type,
+  photoUrl,
+  status,
+  statusLabel,
+  reminder,
+  dim = false,
+  size = 76,
+  tag = true,
+  shape,
+}: {
+  name: string;
+  type: JewelryType;
+  photoUrl: string | null;
+  status: CareStatus;
+  statusLabel: string;
+  reminder?: boolean;
+  dim?: boolean;
+  size?: number;
+  tag?: boolean;
+  /** Bentuk barang: tanpa foto, dipakai foto contoh sesuai bentuk & bahannya. */
+  shape?: ShelfKey;
+}) {
+  const ring = RING[status.state];
+  const src = photoUrl || (shape && shelfPhoto(shape, type)) || typePhoto(type);
+  const shine = status.state === "baru" ? 1 : Math.max(0, 1 - status.progress);
+  const r = 46;
+  const c = 2 * Math.PI * r;
+  const due = isDueState(status.state);
+
+  return (
+    <span className={`relative flex flex-col items-center text-center transition-[opacity,filter] duration-300 ${dim ? "opacity-30 grayscale" : ""}`}>
+      <span className="relative" style={{ width: size, height: size }}>
+        <span aria-hidden="true" className={`absolute inset-[6%] rounded-full ${ring.glow} ${due && status.state !== "baru" ? "animate-pulse" : ""}`} />
+        <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden="true">
+          <circle cx="50" cy="50" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="4" />
+          <circle
+            cx="50"
+            cy="50"
+            r={r}
+            fill="none"
+            stroke={ring.stroke}
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray={status.state === "baru" ? "4 6" : `${Math.max(0.001, shine) * c} ${c}`}
+            className="transition-[stroke-dasharray] duration-700"
+          />
+        </svg>
+        <span
+          className="absolute inset-[10%] overflow-hidden rounded-full ring-2 ring-white/75 shadow-[0_12px_18px_-6px_rgba(0,0,0,0.75)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-105"
+          style={{ background: SWATCH[type] }}
+        >
+          <Image src={src} alt="" fill unoptimized={!!photoUrl} sizes={`${size}px`} className="object-cover" />
+        </span>
+        {reminder && (
+          <span className="absolute -right-0.5 top-0 grid h-5 w-5 place-items-center rounded-full bg-white text-plum shadow" title="Pengingat email aktif">
+            <svg className="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.6} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+            </svg>
+          </span>
+        )}
+      </span>
+      {tag && (
+        <span className="relative mt-2 flex max-w-full flex-col items-center">
+          <span aria-hidden="true" className="h-2 w-px bg-[#e9d7a8]/60" />
+          <span className="relative max-w-full rounded-md bg-[#f7f1e4] px-2.5 pb-1 pt-1.5 shadow-[0_8px_14px_-8px_rgba(0,0,0,0.7)]">
+            <span className="block max-w-[6.5rem] truncate text-[11px] font-semibold text-[#2a1a10] sm:max-w-[7.5rem] sm:text-xs">{name}</span>
+            <span className={`block whitespace-nowrap text-[9px] font-semibold uppercase tracking-[0.08em] ${ring.label}`}>{statusLabel}</span>
+          </span>
+        </span>
+      )}
     </span>
   );
 }

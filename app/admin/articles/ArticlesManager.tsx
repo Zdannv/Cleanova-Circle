@@ -8,6 +8,10 @@ import { toast } from "sonner";
 import { addArticleAction, updateArticleAction, deleteArticleAction, setArticleFeaturedAction, type ActionResult } from "../actions";
 import MediaUploadField from "../MediaUploadField";
 import { AdminPageHeader, Badge, EmptyRow, Field, Switch, btn, inputCls } from "../ui";
+import { uploadMedia } from "../../../lib/upload-client";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, VIDEO_TYPES } from "../../../lib/upload-rules";
+import { mediaMarkdown, youTubeId } from "../../../lib/article-media";
+import { stripMarkdown } from "../../../lib/utils";
 
 const MarkdownPreview = dynamic(() => import("../../dashboard/articles/MarkdownContent"), { ssr: false });
 
@@ -77,6 +81,11 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
   const [docxLoading, setDocxLoading] = useState(false);
   const docxRef = useRef<HTMLInputElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const imageRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  // Posisi kursor saat tombol media ditekan (dialog file membuat textarea kehilangan fokus).
+  const caretRef = useRef<[number, number] | null>(null);
+  const [mediaBusy, setMediaBusy] = useState<"image" | "video" | null>(null);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }));
   const tags = useMemo(() => Array.from(new Set(articles.map((a) => a.tag).filter(Boolean))), [articles]);
@@ -111,6 +120,65 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
       el.focus();
       el.setSelectionRange(s + before.length, s + before.length + selected.length);
     });
+  };
+
+  const rememberCaret = () => {
+    const el = textRef.current;
+    caretRef.current = el ? [el.selectionStart, el.selectionEnd] : null;
+  };
+
+  // Sisipkan media sebagai paragraf sendiri, lalu pilih teks keterangannya supaya langsung bisa diganti.
+  const insertMedia = (src: string, caption: string) => {
+    const el = textRef.current;
+    const [s0, e0] = caretRef.current ?? [Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER];
+    caretRef.current = null;
+    const block = mediaMarkdown(src, caption);
+    let capStart = 0;
+    setDraft((d) => {
+      const s = Math.min(s0, d.content.length);
+      const e = Math.min(Math.max(e0, s), d.content.length);
+      const before = d.content.slice(0, s);
+      const after = d.content.slice(e);
+      const lead = !before ? "" : before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+      const tail = after.startsWith("\n\n") ? "" : after.startsWith("\n") ? "\n" : "\n\n";
+      capStart = s + lead.length + 2;
+      return { ...d, content: before + lead + block + tail + after };
+    });
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(capStart, capStart + caption.length);
+    });
+  };
+
+  const uploadInline = async (e: React.ChangeEvent<HTMLInputElement>, kind: "image" | "video") => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const types = kind === "image" ? IMAGE_TYPES : VIDEO_TYPES;
+    const max = kind === "image" ? MAX_IMAGE_BYTES : MAX_VIDEO_BYTES;
+    if (!types[file.type]) return void toast.error(kind === "image" ? "Pilih gambar JPG, PNG, WEBP, GIF, atau AVIF." : "Pilih video MP4, WEBM, atau MOV.");
+    if (file.size > max) return void toast.error(kind === "image" ? "Ukuran gambar maksimal 5 MB." : "Ukuran video maksimal 50 MB.");
+    setMediaBusy(kind);
+    const id = toast.loading(kind === "image" ? "Mengunggah gambar…" : "Mengunggah video…");
+    try {
+      const url = await uploadMedia(file, "articles", file.type);
+      insertMedia(url, kind === "image" ? "Keterangan gambar" : "Keterangan video");
+      toast.success(kind === "image" ? "Gambar disisipkan. Ganti keterangannya, ya." : "Video disisipkan. Ganti keterangannya, ya.", { id });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengunggah.", { id });
+    } finally {
+      setMediaBusy(null);
+    }
+  };
+
+  const insertYouTube = () => {
+    rememberCaret();
+    const link = window.prompt("Tempel link video YouTube (youtube.com/watch?v=… atau youtu.be/…):");
+    if (!link) return;
+    const id = youTubeId(link);
+    if (!id) return void toast.error("Itu bukan link video YouTube.");
+    insertMedia(`https://youtu.be/${id}`, "Keterangan video");
   };
 
   const importDocx = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -154,7 +222,7 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
     });
   };
 
-  const words = draft.content.trim() ? draft.content.trim().split(/\s+/).length : 0;
+  const words = stripMarkdown(draft.content).split(/\s+/).filter(Boolean).length;
 
   return (
     <>
@@ -245,6 +313,34 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
                               {b.label}
                             </button>
                           ))}
+                          <span aria-hidden="true" className="mx-1 my-1 w-px bg-stone-200" />
+                          <button
+                            type="button"
+                            disabled={!!mediaBusy}
+                            onClick={() => {
+                              rememberCaret();
+                              imageRef.current?.click();
+                            }}
+                            className="rounded-md bg-lavender-soft px-2.5 py-1 text-xs font-semibold text-plum hover:bg-lavender disabled:opacity-50"
+                          >
+                            {mediaBusy === "image" ? "Mengunggah…" : "+ Gambar"}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={!!mediaBusy}
+                            onClick={() => {
+                              rememberCaret();
+                              videoRef.current?.click();
+                            }}
+                            className="rounded-md bg-lavender-soft px-2.5 py-1 text-xs font-semibold text-plum hover:bg-lavender disabled:opacity-50"
+                          >
+                            {mediaBusy === "video" ? "Mengunggah…" : "+ Video"}
+                          </button>
+                          <button type="button" onClick={insertYouTube} className="rounded-md bg-lavender-soft px-2.5 py-1 text-xs font-semibold text-plum hover:bg-lavender">
+                            + YouTube
+                          </button>
+                          <input ref={imageRef} type="file" accept={Object.keys(IMAGE_TYPES).join(",")} className="hidden" onChange={(e) => uploadInline(e, "image")} />
+                          <input ref={videoRef} type="file" accept={Object.keys(VIDEO_TYPES).join(",")} className="hidden" onChange={(e) => uploadInline(e, "video")} />
                         </div>
                         <textarea
                           ref={textRef}
@@ -260,7 +356,9 @@ export default function ArticlesManager({ articles, openNew }: { articles: Artic
                         {draft.content.trim() ? <MarkdownPreview content={draft.content} /> : <p className="text-sm text-stone-400">Belum ada isi.</p>}
                       </div>
                     )}
-                    <p className="mt-1.5 text-xs text-stone-400">{words} kata · ± {Math.max(1, Math.round(words / 200))} menit baca</p>
+                    <p className="mt-1.5 text-xs text-stone-400">
+                      {words} kata · ± {Math.max(1, Math.round(words / 200))} menit baca · Taruh kursor di tempat yang diinginkan, lalu tekan + Gambar / + Video / + YouTube untuk menyisipkan media di tengah artikel.
+                    </p>
                   </div>
                 </div>
 

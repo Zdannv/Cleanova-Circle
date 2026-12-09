@@ -7,6 +7,7 @@ import prisma from "../../../lib/prisma";
 import { INTERVAL_OPTIONS, isJewelryType, isMemberPhotoUrl } from "../../../lib/care";
 import { earnedKeys, userBadges } from "../../../lib/badges";
 import { notify } from "../../../lib/notify";
+import { LEMARI_CAPACITY } from "../../../lib/lemari";
 
 /** Bandingkan lencana sebelum/sesudah aksi; simpan notifikasi untuk yang baru didapat. */
 async function awardNewBadges(userId: string, before: Set<string>): Promise<string[]> {
@@ -46,7 +47,7 @@ export type ItemDTO = {
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
-const MAX_ITEMS = 40;
+const MAX_ITEMS = LEMARI_CAPACITY;
 
 async function requireUser(): Promise<string> {
   const session = await getServerSession(authOptions);

@@ -15,13 +15,14 @@ import { BoxShell, Compartment, EmptySlot, isDueState } from "./components/Jewel
 import { getVideoThumbnail, isFileVideo, isVerticalVideo } from "../../lib/video";
 import { stripMarkdown } from "../../lib/utils";
 import { CARE_MAP, CARE_PROFILES, careStatus, formatDateID, isJewelryType, matchVideos, statusText, type JewelryType } from "../../lib/care";
+import { jakartaYearMonth } from "../../lib/zodiac";
+import { LEMARI_CAPACITY } from "../../lib/lemari";
+import { FEATURE_GRID, NAV } from "./components/nav-items";
+import { GoldWidget, ZodiacWidget } from "./components/HomeWidgets";
 
 export const metadata: Metadata = { title: "Beranda · Cleanova Circle", robots: { index: false } };
 
 const ICON = {
-  sparkle:
-    "M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z",
-  box: "m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z",
   camera:
     "M6.827 6.175A2.31 2.31 0 0 1 5.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 0 0-1.134-.175 2.31 2.31 0 0 1-1.64-1.055l-.822-1.316a2.192 2.192 0 0 0-1.736-1.039 48.774 48.774 0 0 0-5.232 0 2.192 2.192 0 0 0-1.736 1.039l-.821 1.316ZM16.5 12.75a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z",
 };
@@ -151,16 +152,23 @@ export default async function DashboardPage() {
 
   const latestArticles = articles.slice(0, 3).map((a) => ({ ...a, excerpt: a.excerpt || stripMarkdown(a.content).slice(0, 140) }));
 
-  const quickActions = [
-    { href: "/dashboard/cek-kilau", label: "Cek Kilau", hint: "Cara rawat yang pas", icon: ICON.sparkle },
-    { href: "/dashboard/lemari?baru=1", label: "Tambah koleksi", hint: "Isi lemarimu", icon: ICON.box },
-    { href: "/dashboard/galeri?unggah=1", label: "Unggah hasil", hint: "Pamer kilaunya", icon: ICON.camera },
-  ];
+  /* --------------------------- Meter kilau --------------------------- */
+  const total = jewelry.length;
+  const kilauPct = total ? Math.round(((total - dueCare.length) / total) * 100) : 0;
+  const watched = progressRecords.filter((p) => p.isCompleted).length;
+  const primaryCta =
+    total === 0
+      ? { href: "/dashboard/cek-kilau", label: "Mulai Cek Kilau" }
+      : dueCare.length
+        ? { href: "/dashboard/lemari", label: `Rawat ${dueCare.length} koleksi` }
+        : { href: "/dashboard/lemari?baru=1", label: "Tambah koleksi" };
+  const secondaryCta = total === 0 ? { href: "/dashboard/lemari?baru=1", label: "Isi lemari" } : { href: "/dashboard/videos", label: "Tonton tutorial" };
+  const { year, month, day } = jakartaYearMonth(now);
 
   return (
     <div className="mx-auto max-w-6xl space-y-12 sm:space-y-14">
-      {/* Sapaan + aksi cepat */}
-      <header className="flex flex-col gap-6">
+      {/* Pembuka: verifikasi email, sapaan, semua fitur */}
+      <div className="space-y-4 sm:space-y-5">
         {account?.email && !account.emailVerifiedAt && (
           <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm sm:flex-row sm:items-center sm:justify-between">
             <p className="text-amber-900">
@@ -170,40 +178,155 @@ export default async function DashboardPage() {
             <VerifyEmailButton label="Kirim link verifikasi" className="flex-shrink-0 self-start rounded-full bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-plum disabled:opacity-50 sm:self-auto" />
           </div>
         )}
-        <div>
-          <p className="eyebrow text-amber-700">{formatDateID(now, { weekday: "long", day: "numeric", month: "long" })}</p>
-          <h1 className="display mt-3 text-4xl text-ink sm:text-5xl">
-            {greeting}, <span className="font-serif italic font-normal tracking-tight text-plum">{firstName}.</span>
-          </h1>
-          <p className="mt-3 flex items-center gap-2 text-stone-500">
-            {dueCare.length > 0 && <span aria-hidden="true" className="h-2 w-2 flex-shrink-0 animate-pulse rounded-full bg-amber-500" />}
-            {contextLine}
-          </p>
-        </div>
-        <nav aria-label="Aksi cepat" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-          <ul className="flex w-max gap-2">
-            {quickActions.map((a) => (
-              <li key={a.href}>
-                <Link
-                  href={a.href}
-                  className="group flex items-center gap-3 rounded-2xl border border-stone-200/80 bg-white py-2.5 pl-2.5 pr-4 transition-all hover:-translate-y-0.5 hover:border-plum/30 hover:shadow-lg hover:shadow-plum/5"
-                >
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-lavender-soft text-plum transition-colors group-hover:bg-plum group-hover:text-white">
-                    <Icon d={a.icon} />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-semibold">{a.label}</span>
-                    <span className="block text-xs text-stone-500">{a.hint}</span>
-                  </span>
+
+        {/* Sapaan + meter kilau */}
+        <section
+          aria-labelledby="sapaan"
+          className="relative overflow-hidden rounded-[2rem] p-6 text-white shadow-[0_30px_60px_-36px_rgba(42,23,72,0.95)] sm:p-8 lg:p-10"
+          style={{ background: "radial-gradient(70% 110% at 100% 0%, rgba(240,212,140,0.24) 0%, transparent 55%), radial-gradient(130% 120% at 0% 100%, #5a3596 0%, #2a1748 55%, #170b2c 100%)" }}
+        >
+          {[[97, 5, 9], [52, 6, 7], [78, 3, 6], [33, 4, 5]].map(([x, y, size], i) => (
+            <span key={i} aria-hidden="true" className="pointer-events-none absolute animate-twinkle font-serif leading-none text-[#f0d48c]" style={{ left: `${x}%`, top: `${y}%`, fontSize: size * 2, animationDelay: `${i * 0.8}s` }}>
+              ✦
+            </span>
+          ))}
+          <div className="relative grid items-center gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10">
+            <div>
+              <p className="eyebrow text-[#f0d48c]">{formatDateID(now, { weekday: "long", day: "numeric", month: "long" })}</p>
+              <h1 id="sapaan" className="display mt-3 text-[2.5rem] leading-[1.05] sm:text-5xl">
+                {greeting}, <span className="font-serif font-normal italic tracking-tight text-lavender">{firstName}.</span>
+              </h1>
+              <p className="mt-3 flex items-center gap-2 text-sm text-white/75 sm:text-base">
+                {dueCare.length > 0 && <span aria-hidden="true" className="h-2 w-2 flex-shrink-0 animate-pulse rounded-full bg-[#f0d48c]" />}
+                {contextLine}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <Link href={primaryCta.href} className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-[#f0d48c]">
+                  {primaryCta.label} <span aria-hidden="true">→</span>
                 </Link>
-              </li>
-            ))}
+                <Link href={secondaryCta.href} className="inline-flex items-center rounded-full border border-white/30 px-5 py-3 text-sm font-semibold transition-colors hover:border-white">
+                  {secondaryCta.label}
+                </Link>
+              </div>
+            </div>
+
+            <Link
+              href="/dashboard/lemari"
+              aria-label="Meter kilau, buka Lemari Perhiasan"
+              className="group flex items-center gap-5 rounded-[1.5rem] bg-white/[0.07] p-4 ring-1 ring-white/10 transition-colors hover:bg-white/[0.11] md:w-60 md:flex-col md:gap-4 md:p-5"
+            >
+              <span className="relative h-24 w-24 flex-shrink-0 md:h-32 md:w-32">
+                <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="meter-emas" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#fff1c7" />
+                      <stop offset="55%" stopColor="#e2bb63" />
+                      <stop offset="100%" stopColor="#b48a45" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="10" />
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="url(#meter-emas)" strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(kilauPct / 100) * 314.16} 314.16`} />
+                </svg>
+                <span className="absolute inset-0 grid place-content-center text-center">
+                  <span className="font-serif text-2xl leading-none md:text-3xl">{total ? `${kilauPct}%` : "–"}</span>
+                  <span className="mt-1 text-[10px] uppercase tracking-wider text-white/60">{total ? "terawat" : "kosong"}</span>
+                </span>
+              </span>
+              <dl className="grid flex-1 grid-cols-3 gap-2 text-center md:w-full">
+                {[
+                  [`${total}/${LEMARI_CAPACITY}`, "koleksi"],
+                  [`${dueCare.length}`, "perlu rawat"],
+                  [`${watched}`, "video selesai"],
+                ].map(([n, l]) => (
+                  <div key={l}>
+                    <dt className="sr-only">{l}</dt>
+                    <dd className="font-serif text-xl leading-none text-[#f3dc9f]">{n}</dd>
+                    <dd className="mt-1 text-[10px] leading-tight text-white/60">{l}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Link>
+          </div>
+        </section>
+
+        {/* Semua fitur */}
+        <nav aria-labelledby="semua-fitur" className="rounded-[1.75rem] border border-stone-200/80 bg-white p-4 sm:p-6">
+          <div className="flex items-baseline justify-between gap-3 px-1">
+            <h2 id="semua-fitur" className="text-lg font-semibold tracking-tight sm:text-xl">
+              Semua <span className="font-serif font-normal italic text-plum">fitur</span>
+            </h2>
+            <p className="text-xs text-stone-500">Ketuk untuk mulai</p>
+          </div>
+          <ul className="mt-5 grid grid-cols-4 gap-x-2 gap-y-5 md:grid-cols-8">
+            {FEATURE_GRID.map((item) => {
+              const [bg, bg2, fg] = item.tone;
+              const badge = item.href === NAV.lemari.href ? dueCare.length : 0;
+              return (
+                <li key={item.href}>
+                  <Link href={item.href} className="group flex flex-col items-center gap-2 text-center">
+                    <span
+                      className="relative grid h-14 w-14 place-items-center rounded-[1.2rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_18px_-14px_rgba(42,23,72,0.7)] transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_16px_24px_-14px_rgba(42,23,72,0.7)] sm:h-16 sm:w-16"
+                      style={{ background: `linear-gradient(150deg, ${bg} 10%, ${bg2})`, color: fg }}
+                    >
+                      <Icon d={item.icon} className="h-6 w-6 sm:h-7 sm:w-7" />
+                      {item.badge === "live" && (
+                        <span aria-hidden="true" className="absolute right-1.5 top-1.5 flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white" />
+                        </span>
+                      )}
+                      {badge > 0 && (
+                        <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                          {badge}
+                          <span className="sr-only"> perlu dirawat</span>
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-[11.5px] font-semibold leading-tight text-ink sm:text-xs">{item.short ?? item.label}</span>
+                    <span className="hidden text-[11px] leading-tight text-stone-500 lg:block">{item.hint}</span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
-      </header>
+      </div>
 
-      {/* Hari ini: sorotan + lemari + tip */}
-      <section aria-label="Hari ini" className="grid gap-4 lg:grid-cols-12 lg:gap-5">
+      {/* Kilau hari ini */}
+      <section aria-labelledby="hari-ini">
+        <div className="mb-4 flex items-end justify-between gap-4 sm:mb-5">
+          <h2 id="hari-ini" className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+            Kilau <span className="font-serif font-normal italic text-plum">hari ini</span>
+          </h2>
+          <p className="text-xs text-stone-500 md:hidden">Geser →</p>
+        </div>
+        <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:overflow-visible md:px-0 md:pb-0 [&::-webkit-scrollbar]:hidden">
+          <div className="flex w-max snap-x snap-mandatory gap-3 md:grid md:w-auto md:grid-cols-3 md:gap-4">
+            <div className="w-[78vw] max-w-[330px] snap-start md:w-auto md:max-w-none">
+              <GoldWidget />
+            </div>
+            <div className="w-[78vw] max-w-[330px] snap-start md:w-auto md:max-w-none">
+              <ZodiacWidget year={year} month={month} day={day} />
+            </div>
+            <div className="w-[78vw] max-w-[330px] snap-start md:w-auto md:max-w-none">
+              <Link href="/dashboard/cek-kilau" className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white">
+                <span className="relative block h-28 flex-shrink-0 overflow-hidden">
+                  <Image src={typePhoto(tipType)} alt="" fill sizes="330px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 to-transparent" />
+                  <span className="absolute bottom-3 left-4 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-plum">Tip kilau · {tipProfile.label}</span>
+                </span>
+                <span className="flex flex-1 flex-col p-5">
+                  <span className="flex-1 font-serif text-lg italic leading-snug text-ink">“{tipText}”</span>
+                  <span className="mt-4 text-sm font-semibold text-plum group-hover:underline">Cek kondisi {tipProfile.short.toLowerCase()}-mu →</span>
+                </span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Sorotan + lemari */}
+      <section aria-label="Sorotan dan lemari" className="grid gap-4 lg:grid-cols-12 lg:gap-5">
         <div className="lg:col-span-8">
           {spotlight.length > 0 ? (
             <HeroCarouselClient items={spotlight} compact />
@@ -241,21 +364,6 @@ export default async function DashboardPage() {
             </BoxShell>
           </Link>
 
-          <article className="relative flex flex-1 flex-col overflow-hidden rounded-[1.75rem] border border-stone-200/80 bg-white p-5">
-            <div className="flex items-center gap-3">
-              <span className="relative h-12 w-12 flex-shrink-0 overflow-hidden rounded-2xl">
-                <Image src={typePhoto(tipType)} alt="" fill sizes="48px" className="object-cover" />
-              </span>
-              <div>
-                <p className="eyebrow text-amber-700">Tip kilau hari ini</p>
-                <p className="text-sm font-semibold">{tipProfile.label}</p>
-              </div>
-            </div>
-            <p className="mt-4 flex-1 font-serif text-lg italic leading-snug text-ink">“{tipText}”</p>
-            <Link href="/dashboard/cek-kilau" className="mt-4 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-plum hover:underline">
-              Cek kondisi {tipProfile.short.toLowerCase()}-mu <span aria-hidden="true">→</span>
-            </Link>
-          </article>
         </div>
       </section>
 

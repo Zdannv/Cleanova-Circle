@@ -9,6 +9,8 @@ export type Contact = {
   shopee: string;
   tiktokShop: string;
   collabUrl: string;
+  /** Nomor WA kolaborasi (62xxxxxxxx) bila bisa dibaca dari collabUrl. */
+  collabNumber: string | null;
 };
 
 /** Kontak resmi diambil dari pengaturan Landing Page (bisa diubah admin). */
@@ -25,6 +27,7 @@ export async function getContact(): Promise<Contact> {
     shopee: links.shopee,
     tiktokShop: links.tiktokShop,
     collabUrl: links.waCollab,
+    collabNumber: links.waCollab.match(/wa\.me\/(\d{8,})/)?.[1] ?? links.waCollab.match(/[?&]phone=(\d{8,})/)?.[1] ?? number,
   };
 }
 

@@ -71,8 +71,8 @@ export const DEFAULT_SECTIONS: LandingSections = {
   },
   reels: {
     eyebrow: "#CleanovaMoment",
-    title: "Lihat",
-    accent: "bukti nyatanya.",
+    title: "Bukti",
+    accent: "nyata.",
     items: [
       { video: "/media/reel-hasil.mp4", poster: "/media/reel-hasil.jpg", caption: "OMG, ini hasilnya?" },
       { video: "/media/reel-unboxing.mp4", poster: "/media/reel-unboxing.jpg", caption: "Before & after di rumah" },

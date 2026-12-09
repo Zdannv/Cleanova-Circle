@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import PhotoUpload from "../../../components/PhotoUpload";
 import { Swatch, SWATCH, typePhoto } from "../components/Swatch";
-import { BoxShell, Compartment, EmptySlot, isDueState } from "../components/JewelryBox";
+import { isDueState } from "../components/JewelryBox";
+import Wardrobe, { type Filter } from "./Wardrobe";
+import { LEMARI_CAPACITY, SHELVES, SHELF_ICON, SHELF_MAP, autoName, nameForShelf, shelfOf, shelfPhoto, type ShelfKey } from "../../../lib/lemari";
 import {
   CARE_MAP,
   CARE_PROFILES,
@@ -34,7 +36,6 @@ import type { Badge } from "../../../lib/badges";
 import { BadgeMedal } from "../components/BadgeMedal";
 
 type Refill = { name: string; slug: string; imageUrl: string; price: number } | null;
-type Filter = "semua" | "perlu" | "terawat";
 
 const DAY = 86400000;
 const asType = (t: string): JewelryType => (isJewelryType(t) ? t : "perak");
@@ -63,12 +64,11 @@ export default function LemariClient({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("semua");
+  const [newShelf, setNewShelf] = useState<ShelfKey | null>(null);
 
   const withStatus = items.map((it) => ({ it, s: careStatus(it, now) })).sort((a, b) => a.s.dueAt - b.s.dueAt);
   const due = withStatus.filter(({ s }) => isDueState(s.state));
   const cared = withStatus.filter(({ s }) => !isDueState(s.state));
-  const shown = filter === "perlu" ? due : filter === "terawat" ? cared : withStatus;
-  const emptySlots = filter !== "semua" ? 0 : items.length === 0 ? 4 : Math.max(1, (4 - (items.length % 4)) % 4);
   const selected = withStatus.find(({ it }) => it.id === selectedId) ?? null;
 
   const replace = (dto: ItemDTO) => setItems((prev) => prev.map((x) => (x.id === dto.id ? dto : x)));
@@ -107,6 +107,15 @@ export default function LemariClient({
     } else toast(on ? "Pengingat email dinyalakan" : "Pengingat email dimatikan", { description: item.name });
   };
 
+  const openAdd = (shelf: ShelfKey | null) => {
+    if (items.length >= LEMARI_CAPACITY) {
+      toast.error(`Lemari sudah penuh (${LEMARI_CAPACITY} koleksi). Hapus yang tidak dipakai dulu.`);
+      return;
+    }
+    setNewShelf(shelf);
+    setEditing("new");
+  };
+
   const tabs: { key: Filter; label: string; n: number }[] = [
     { key: "semua", label: "Semua", n: items.length },
     { key: "perlu", label: "Perlu dirawat", n: due.length },
@@ -121,9 +130,9 @@ export default function LemariClient({
           <h1 className="display mt-3 text-4xl sm:text-5xl text-ink">
             Koleksi <span className="font-serif italic font-normal tracking-tight text-plum">kesayanganmu.</span>
           </h1>
-          <p className="mt-3 leading-relaxed text-stone-500">Simpan perhiasan, jam, dan aksesorimu di sini. Kami jaga jadwal rawatnya.</p>
+          <p className="mt-3 leading-relaxed text-stone-500">Taruh tiap perhiasan di raknya: kalung digantung, cincin di bantalan, jam di laci. Muat sampai {LEMARI_CAPACITY} koleksi, kami jaga jadwal rawatnya.</p>
         </div>
-        <button type="button" onClick={() => setEditing("new")} className="inline-flex items-center gap-2 self-start rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum sm:self-auto">
+        <button type="button" onClick={() => openAdd(null)} className="inline-flex items-center gap-2 self-start rounded-full bg-ink px-5 py-3 text-sm font-semibold text-white hover:bg-plum sm:self-auto">
           <span aria-hidden="true" className="text-lg leading-none">+</span> Tambah koleksi
         </button>
       </header>
@@ -152,41 +161,20 @@ export default function LemariClient({
         </div>
       )}
 
-      <BoxShell
-        title={`Lemari ${ownerName}`}
-        subtitle={items.length ? `${items.length} koleksi · ${due.length ? `${due.length} perlu dirawat` : "semua terawat"}` : "Masih kosong"}
-      >
-        {items.length === 0 && (
-          <div className="mb-4 text-center sm:mb-5">
-            <p className="text-sm text-white/80">Isi sekat pertamamu, atau mulai dari Cek Kilau untuk tahu jadwal yang pas.</p>
-            <Link href="/dashboard/cek-kilau" className="mt-3 inline-flex rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-plum-deep hover:bg-lavender">
-              Mulai Cek Kilau
-            </Link>
-          </div>
-        )}
-        {shown.length === 0 && items.length > 0 ? (
-          <p className="py-14 text-center text-sm text-white/75">{filter === "perlu" ? "Tidak ada yang perlu dirawat. Semua kinclong ✨" : "Belum ada koleksi yang terawat. Tandai setelah dibersihkan."}</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {shown.map(({ it, s }) => (
-              <li key={it.id}>
-                <button type="button" onClick={() => setSelectedId(it.id)} aria-label={`${it.name}: ${statusText(s)}`} className="group block w-full rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/70">
-                  <Compartment name={it.name} type={asType(it.type)} photoUrl={it.photoUrl} status={s} statusLabel={statusText(s)} reminder={it.remindersOn} />
-                </button>
-              </li>
-            ))}
-            {Array.from({ length: emptySlots }, (_, i) => (
-              <li key={`slot-${i}`}>
-                <button type="button" onClick={() => setEditing("new")} aria-label="Tambah koleksi" className="group block w-full rounded-2xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-300/70">
-                  <EmptySlot label={i === 0 ? "Tambah koleksi" : "Slot kosong"} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </BoxShell>
+      {items.length === 0 && (
+        <div className="flex flex-col items-start gap-3 rounded-3xl bg-lavender-soft/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-relaxed text-stone-600">
+            <b className="font-semibold text-ink">Lemarimu masih kosong.</b> Pilih rak di bawah untuk menaruh perhiasan pertama, atau mulai dari Cek Kilau untuk tahu jadwal rawat yang pas.
+          </p>
+          <Link href="/dashboard/cek-kilau" className="whitespace-nowrap rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white hover:bg-plum">
+            Mulai Cek Kilau
+          </Link>
+        </div>
+      )}
 
-      {items.length > 0 && <p className="text-center text-xs text-stone-500">Ketuk sekat untuk melihat tips, riwayat, dan menandai sudah dibersihkan.</p>}
+      <Wardrobe ownerName={ownerName} entries={withStatus} filter={filter} onSelect={setSelectedId} onAdd={openAdd} />
+
+      {items.length > 0 && <p className="text-center text-xs text-stone-500">Ketuk perhiasan untuk melihat tips, riwayat, dan menandai sudah dibersihkan. Geser rak ke samping kalau isinya banyak.</p>}
 
       {badges.length > 0 && (() => {
         const earned = badges.filter((b) => b.earned);
@@ -240,6 +228,7 @@ export default function LemariClient({
       {editing && (
         <ItemDialog
           item={editing === "new" ? null : editing}
+          shelf={editing === "new" ? newShelf : null}
           onClose={() => {
             setEditing(null);
             if (openNew) window.history.replaceState(null, "", "/dashboard/lemari");
@@ -300,13 +289,13 @@ function DetailSheet({
       <button type="button" aria-label="Tutup" onClick={onClose} className="absolute inset-0 bg-ink/50 backdrop-blur-sm" />
       <div className="relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-2xl animate-rise [animation-duration:350ms] sm:max-h-none sm:max-w-md sm:rounded-none sm:rounded-l-[1.75rem]">
         <div className="relative h-60 flex-shrink-0 sm:h-72" style={{ background: SWATCH[type] }}>
-          <Image src={item.photoUrl || typePhoto(type)} alt={item.name} fill unoptimized={!!item.photoUrl} sizes="448px" className="object-cover" />
+          <Image src={item.photoUrl || shelfPhoto(shelfOf(item), type) || typePhoto(type)} alt={item.name} fill unoptimized={!!item.photoUrl} sizes="448px" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/30" />
           <button type="button" onClick={onClose} aria-label="Tutup" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink backdrop-blur hover:bg-white">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
           </button>
           <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">{profile.label}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/70">{SHELF_MAP[shelfOf(item)].title} · {profile.short}</p>
             <h2 id="detail-title" className="mt-1 text-2xl font-semibold tracking-tight">{item.name}</h2>
           </div>
         </div>
@@ -417,17 +406,22 @@ const todayISO = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/
 
 function ItemDialog({
   item,
+  shelf: initialShelf = null,
   onClose,
   onSaved,
   onDeleted,
 }: {
   item: ItemDTO | null;
+  shelf?: ShelfKey | null;
   onClose: () => void;
   onSaved: (dto: ItemDTO, isNew: boolean) => void;
   onDeleted: (id: string) => void;
 }) {
-  const [name, setName] = useState(item?.name ?? "");
-  const [type, setType] = useState<JewelryType | null>(item && isJewelryType(item.type) ? item.type : null);
+  const [name, setName] = useState(item?.name ?? (initialShelf ? autoName(initialShelf, null, null) : ""));
+  // Nama bawaan lama ("Perak saya") dianggap otomatis, jadi ikut berubah saat bentuk dipilih.
+  const [nameTouched, setNameTouched] = useState(!!item && !CARE_PROFILES.some((p) => item.name === `${p.short} saya`));
+  const [type, setType] = useState<JewelryType | null>(item && isJewelryType(item.type) ? item.type : initialShelf === "jam" ? "jam" : null);
+  const [shape, setShape] = useState<ShelfKey | null>(item ? shelfOf(item) : initialShelf);
   const [intervalDays, setIntervalDays] = useState(item?.intervalDays ?? 14);
   const [intervalTouched, setIntervalTouched] = useState(!!item);
   const [photoUrl, setPhotoUrl] = useState(item?.photoUrl ?? "");
@@ -449,8 +443,27 @@ function ItemDialog({
   const chooseType = (t: JewelryType) => {
     setType(t);
     if (!intervalTouched) setIntervalDays(suggestedInterval(t));
-    if (!name.trim() || CARE_PROFILES.some((p) => name === `${p.short} saya`)) setName(`${CARE_MAP[t].short} saya`);
+    // Jam & gelang charm punya rak tetap.
+    const nextShape = t === "jam" ? "jam" : t === "charm" ? "gelang" : shape === "jam" ? null : shape;
+    setShape(nextShape);
+    if (!nameTouched) setName(autoName(nextShape, t, CARE_MAP[t].short));
   };
+
+  const chooseShape = (sh: ShelfKey) => {
+    setShape(sh);
+    let nextType = type;
+    if (sh === "jam") nextType = "jam";
+    else if (type === "jam" || (type === "charm" && sh !== "gelang")) nextType = null;
+    if (nextType !== type) {
+      setType(nextType);
+      if (nextType && !intervalTouched) setIntervalDays(suggestedInterval(nextType));
+    }
+    if (!nameTouched) setName(autoName(sh, nextType, nextType ? CARE_MAP[nextType].short : null));
+  };
+
+  // Nama akhir memuat kata bentuknya supaya barang masuk ke rak yang dipilih.
+  const finalName = shape ? nameForShelf(name, shape, type ?? "") : name.trim();
+  const destination = SHELF_MAP[shelfOf({ name: finalName, type: type ?? "" })];
 
   const save = () =>
     startTransition(async () => {
@@ -458,7 +471,7 @@ function ItemDialog({
         toast.error("Pilih jenis perhiasan.");
         return;
       }
-      const input = { name, type, intervalDays, photoUrl, notes, remindersOn, lastCleaned: lastMode === "date" ? lastDate : lastMode };
+      const input = { name: finalName, type, intervalDays, photoUrl, notes, remindersOn, lastCleaned: lastMode === "date" ? lastDate : lastMode };
       const res = item ? await updateJewelryAction(item.id, input) : await addJewelryAction(input);
       if (!res.ok) {
         toast.error(res.error);
@@ -498,7 +511,29 @@ function ItemDialog({
 
         <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-stone-600">Jenis</legend>
+            <legend className="mb-2 text-sm font-medium text-stone-600">Bentuk <span className="font-normal text-stone-400">· menentukan raknya di lemari</span></legend>
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+              {SHELVES.map((sh) => (
+                <button
+                  key={sh.key}
+                  type="button"
+                  aria-pressed={shape === sh.key}
+                  onClick={() => chooseShape(sh.key)}
+                  className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-semibold transition-colors ${
+                    shape === sh.key ? "border-plum bg-lavender-soft/70 text-plum" : "border-stone-200 text-stone-600 hover:border-stone-300"
+                  }`}
+                >
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d={SHELF_ICON[sh.key]} />
+                  </svg>
+                  {sh.key === "lainnya" ? "Lainnya" : sh.noun}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-stone-600">Bahan <span className="font-normal text-stone-400">· menentukan cara & jadwal rawat</span></legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {CARE_PROFILES.map((p) => (
                 <button
@@ -522,7 +557,22 @@ function ItemDialog({
             <div className="space-y-4">
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-stone-600">Nama</span>
-                <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="mis. Cincin perak dari Ibu" className={inputCls} />
+                <input
+                  value={name}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setNameTouched(true);
+                  }}
+                  maxLength={60}
+                  placeholder="mis. Cincin perak dari Ibu"
+                  className={inputCls}
+                />
+                {finalName && (
+                  <span className="mt-1.5 block text-xs text-stone-500">
+                    {finalName !== name.trim() ? <>Tersimpan sebagai “<b className="font-semibold text-ink">{finalName}</b>” · </> : null}
+                    Masuk ke <b className="font-semibold text-plum">{destination.title.toLowerCase()}</b>
+                  </span>
+                )}
               </label>
               <label className="block">
                 <span className="mb-1.5 block text-sm font-medium text-stone-600">Catatan (opsional)</span>
@@ -607,7 +657,7 @@ function ItemDialog({
             ))}
           <div className="ml-auto flex gap-2">
             <button type="button" onClick={onClose} className="rounded-full px-5 py-2.5 text-sm font-semibold text-stone-600 hover:bg-stone-100">Batal</button>
-            <button type="button" onClick={save} disabled={pending || !type || !name.trim()} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-40">
+            <button type="button" onClick={save} disabled={pending || !type || !finalName} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-40">
               {pending ? "Menyimpan…" : "Simpan"}
             </button>
           </div>

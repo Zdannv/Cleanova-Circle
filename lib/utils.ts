@@ -5,6 +5,9 @@ export function stripMarkdown(text: string): string {
   if (!text) return "";
   
   return text
+    // 0. Hapus media (![keterangan](url)) dan tautan video yang berdiri sendiri
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/^\s*https?:\/\/\S+\s*$/gm, "")
     // 1. Hapus header (# Judul) - hanya di awal baris
     .replace(/^#{1,6}\s+/gm, "")
     // 2. Hapus bold & italic (**teks**, *teks*, __teks__, _teks_)
