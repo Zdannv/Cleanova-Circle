@@ -158,9 +158,10 @@ describe("foto contoh lemari", () => {
     expect(shelfPhoto("anting", "mutiara")).toBe("/media/lemari/anting-mutiara.jpg");
     expect(shelfPhoto("gelang", "charm")).toBe("/media/lemari/gelang-charm.jpg");
     expect(shelfPhoto("lainnya", "jam")).toBe("/media/lemari/jam.jpg");
-    expect(shelfPhoto("lainnya", "perak")).toBeNull();
+    expect(shelfPhoto("lainnya", "perak")).toBe("/media/lemari/lainnya-perak.jpg");
+    expect(shelfPhoto("lainnya", "lapis")).toBe("/media/lemari/lainnya-emas.jpg");
     const types = ["perak", "emas", "lapis", "berlian", "mutiara", "charm", "jam", "stainless", "imitasi"];
-    for (const shelf of ["kalung", "anting", "cincin", "gelang", "jam"] as const)
+    for (const shelf of ["kalung", "anting", "cincin", "gelang", "jam", "lainnya"] as const)
       for (const t of types) {
         const src = shelfPhoto(shelf, t);
         expect(src && existsSync(`public${src}`)).toBeTruthy();

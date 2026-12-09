@@ -119,7 +119,7 @@ export function Compartment({
           className="absolute inset-[11%] overflow-hidden rounded-full ring-2 ring-white/70 shadow-[0_12px_18px_-6px_rgba(0,0,0,0.7)] transition-transform duration-500 group-hover:-translate-y-1"
           style={{ background: SWATCH[type] }}
         >
-          <Image src={photoUrl || shelfPhoto(shelfOf({ name, type }), type) || typePhoto(type)} alt="" fill unoptimized={!!photoUrl} sizes={compact ? "96px" : "180px"} className="object-cover" />
+          <Image src={photoUrl || shelfPhoto(shelfOf({ name, type }), type)} alt="" fill unoptimized={!!photoUrl} sizes={compact ? "96px" : "180px"} className="object-cover" />
         </span>
         {reminder && !compact && (
           <span className="absolute right-[2%] top-[2%] grid h-6 w-6 place-items-center rounded-full bg-white text-plum shadow" title="Pengingat email aktif">

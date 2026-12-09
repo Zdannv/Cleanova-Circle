@@ -20,6 +20,7 @@ import {
   type JewelryType,
 } from "../../../lib/care";
 import { discountPercent, formatRupiah } from "../../../lib/shop";
+import { SHELVES, SHELF_ICON, SHELF_MAP, autoName, nameForShelf, shelfOf, type ShelfKey } from "../../../lib/lemari";
 
 export type QuizVideo = CardVideo & { description: string };
 export type QuizProduct = { id: string; name: string; slug: string; imageUrl: string; price: number; compareAtPrice: number | null; highlights: string[] };
@@ -239,15 +240,27 @@ function Result({
   const profile = CARE_MAP[type];
   const recVideos = matchVideos(videos, type, conditions, 3);
   const recProducts = matchProducts(products, result.needs, 3);
-  const [name, setName] = useState(`${profile.short} saya`);
+  // Jam & charm punya rak tetap; selain itu member memilih bentuknya supaya masuk rak yang pas.
+  const fixedShape: ShelfKey | null = type === "jam" ? "jam" : type === "charm" ? "gelang" : null;
+  const [shape, setShape] = useState<ShelfKey | null>(fixedShape);
+  const [name, setName] = useState(fixedShape ? autoName(fixedShape, type, profile.short) : "");
+  const [nameTouched, setNameTouched] = useState(false);
   const [cleanedToday, setCleanedToday] = useState(false);
   const [saved, setSaved] = useState(false);
   const [pending, startTransition] = useTransition();
 
+  const chooseShape = (sh: ShelfKey) => {
+    setShape(sh);
+    if (!nameTouched) setName(autoName(sh, type, profile.short));
+  };
+  const finalName = shape ? nameForShelf(name, shape, type) : name.trim();
+  const destination = SHELF_MAP[shelfOf({ name: finalName, type })];
+
   const save = () =>
     startTransition(async () => {
-      const res = await addJewelryAction({ name, type, intervalDays: result.intervalDays, lastCleaned: cleanedToday ? "today" : "never" });
+      const res = await addJewelryAction({ name: finalName, type, intervalDays: result.intervalDays, lastCleaned: cleanedToday ? "today" : "never" });
       if (res.ok) {
+        setName(res.data.name);
         setSaved(true);
         toast.success("Tersimpan di Lemari Perhiasan", { description: `Kami ingatkan setiap ${result.intervalDays} hari.` });
         res.data.newBadges.forEach((t) => toast(`🏅 Lencana baru: ${t}`));
@@ -353,15 +366,49 @@ function Result({
               </div>
             ) : (
               <div className="mt-5 space-y-3">
+                {!fixedShape && (
+                  <fieldset>
+                    <legend className="mb-1.5 text-sm font-medium text-stone-600">Bentuknya <span className="font-normal text-stone-400">· menentukan raknya</span></legend>
+                    <div className="grid grid-cols-5 gap-1.5">
+                      {SHELVES.filter((sh) => sh.key !== "jam").map((sh) => (
+                        <button
+                          key={sh.key}
+                          type="button"
+                          aria-pressed={shape === sh.key}
+                          onClick={() => chooseShape(sh.key)}
+                          className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11px] font-semibold transition-colors ${
+                            shape === sh.key ? "border-plum bg-lavender-soft/70 text-plum" : "border-stone-200 bg-white text-stone-600 hover:border-stone-300"
+                          }`}
+                        >
+                          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
+                            <path strokeLinecap="round" strokeLinejoin="round" d={SHELF_ICON[sh.key]} />
+                          </svg>
+                          {sh.key === "lainnya" ? "Lainnya" : sh.noun}
+                        </button>
+                      ))}
+                    </div>
+                  </fieldset>
+                )}
                 <label className="block">
                   <span className="mb-1.5 block text-sm font-medium text-stone-600">Nama perhiasan</span>
                   <input
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setNameTouched(true);
+                    }}
                     maxLength={60}
                     placeholder={type === "jam" ? "mis. Jam tangan kerja" : "mis. Cincin perak dari Ibu"}
                     className="w-full rounded-xl border border-stone-200 bg-white px-4 py-3 text-sm focus:border-amber-400 focus:outline-none focus:ring-4 focus:ring-amber-200/60"
                   />
+                  {shape && finalName ? (
+                    <span className="mt-1.5 block text-xs text-stone-500">
+                      {finalName !== name.trim() ? <>Tersimpan sebagai “<b className="font-semibold text-ink">{finalName}</b>” · </> : null}
+                      Masuk ke <b className="font-semibold text-plum">{destination.title.toLowerCase()}</b>
+                    </span>
+                  ) : !shape ? (
+                    <span className="mt-1.5 block text-xs text-stone-500">Pilih bentuknya dulu supaya masuk ke rak yang pas.</span>
+                  ) : null}
                 </label>
                 <label className="flex cursor-pointer items-center gap-2.5 text-sm text-stone-600">
                   <input type="checkbox" checked={cleanedToday} onChange={(e) => setCleanedToday(e.target.checked)} className="h-4 w-4 rounded accent-plum" />
@@ -370,7 +417,7 @@ function Result({
                 <button
                   type="button"
                   onClick={save}
-                  disabled={pending || !name.trim()}
+                  disabled={pending || !shape || !finalName}
                   className="w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-white transition-colors hover:bg-plum disabled:opacity-50"
                 >
                   {pending ? "Menyimpan…" : "Simpan ke Lemari Perhiasan"}

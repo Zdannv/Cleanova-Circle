@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import PhotoUpload from "../../../components/PhotoUpload";
-import { Swatch, SWATCH, typePhoto } from "../components/Swatch";
+import { Swatch, SWATCH } from "../components/Swatch";
 import { isDueState } from "../components/JewelryBox";
 import Wardrobe, { type Filter } from "./Wardrobe";
 import { LEMARI_CAPACITY, SHELVES, SHELF_ICON, SHELF_MAP, autoName, nameForShelf, shelfOf, shelfPhoto, type ShelfKey } from "../../../lib/lemari";
@@ -289,7 +289,7 @@ function DetailSheet({
       <button type="button" aria-label="Tutup" onClick={onClose} className="absolute inset-0 bg-ink/50 backdrop-blur-sm" />
       <div className="relative flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-2xl animate-rise [animation-duration:350ms] sm:max-h-none sm:max-w-md sm:rounded-none sm:rounded-l-[1.75rem]">
         <div className="relative h-60 flex-shrink-0 sm:h-72" style={{ background: SWATCH[type] }}>
-          <Image src={item.photoUrl || shelfPhoto(shelfOf(item), type) || typePhoto(type)} alt={item.name} fill unoptimized={!!item.photoUrl} sizes="448px" className="object-cover" />
+          <Image src={item.photoUrl || shelfPhoto(shelfOf(item), type)} alt={item.name} fill unoptimized={!!item.photoUrl} sizes="448px" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/30" />
           <button type="button" onClick={onClose} aria-label="Tutup" className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-ink backdrop-blur hover:bg-white">
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
@@ -464,6 +464,8 @@ function ItemDialog({
   // Nama akhir memuat kata bentuknya supaya barang masuk ke rak yang dipilih.
   const finalName = shape ? nameForShelf(name, shape, type ?? "") : name.trim();
   const destination = SHELF_MAP[shelfOf({ name: finalName, type: type ?? "" })];
+  // Nama otomatis tanpa bentuk ("Emas saya") selalu jatuh ke rak serbaguna, jadi bentuk wajib dipilih dulu.
+  const needsShape = !shape && !nameTouched;
 
   const save = () =>
     startTransition(async () => {
@@ -567,7 +569,9 @@ function ItemDialog({
                   placeholder="mis. Cincin perak dari Ibu"
                   className={inputCls}
                 />
-                {finalName && (
+                {needsShape ? (
+                  <span className="mt-1.5 block text-xs text-stone-500">Pilih bentuknya di atas supaya masuk ke rak yang pas.</span>
+                ) : finalName && (
                   <span className="mt-1.5 block text-xs text-stone-500">
                     {finalName !== name.trim() ? <>Tersimpan sebagai “<b className="font-semibold text-ink">{finalName}</b>” · </> : null}
                     Masuk ke <b className="font-semibold text-plum">{destination.title.toLowerCase()}</b>
@@ -657,7 +661,7 @@ function ItemDialog({
             ))}
           <div className="ml-auto flex gap-2">
             <button type="button" onClick={onClose} className="rounded-full px-5 py-2.5 text-sm font-semibold text-stone-600 hover:bg-stone-100">Batal</button>
-            <button type="button" onClick={save} disabled={pending || !type || !finalName} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-40">
+            <button type="button" onClick={save} disabled={pending || !type || !finalName || needsShape} className="rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-white hover:bg-plum disabled:opacity-40">
               {pending ? "Menyimpan…" : "Simpan"}
             </button>
           </div>

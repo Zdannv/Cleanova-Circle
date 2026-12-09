@@ -74,9 +74,9 @@ export function nameForShelf(name: string, shelf: ShelfKey, type: string): strin
  * Foto contoh untuk barang tanpa foto, sesuai bentuk + bahan (public/media/lemari).
  * Sumber: Unsplash (Unsplash License, bebas dipakai). Fotografer: Paul Lora, FANQI,
  * Paige Johnson, Diego Castañeda, Johny Silver, Nataliia Hordiiuk, Mariano Rivas,
- * Sabrianna, David Sykes, César O'neill, Ian Talmacs, Harper Sunday, Lai Yan Chan.
+ * Sabrianna, David Sykes, César O'neill, Ian Talmacs, Harper Sunday, Lai Yan Chan, parisa safaei (bros).
  */
-export function shelfPhoto(shelf: ShelfKey, type: string): string | null {
+export function shelfPhoto(shelf: ShelfKey, type: string): string {
   const gold = type === "emas" || type === "lapis" || type === "imitasi";
   const file = (name: string) => `/media/lemari/${name}.jpg`;
   if (shelf === "jam" || type === "jam") return file("jam");
@@ -88,8 +88,9 @@ export function shelfPhoto(shelf: ShelfKey, type: string): string | null {
       return file(`cincin-${type === "berlian" ? "berlian" : gold ? "emas" : "perak"}`);
     case "gelang":
       return file(type === "charm" ? "gelang-charm" : `gelang-${gold ? "emas" : "perak"}`);
-    default:
-      return null;
+    // Rak serbaguna: bros, sesuai isi raknya (bukan cincin/kalung yang bikin bingung).
+    case "lainnya":
+      return file(`lainnya-${type === "mutiara" ? "mutiara" : gold ? "emas" : "perak"}`);
   }
 }
 
